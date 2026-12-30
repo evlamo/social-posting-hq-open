@@ -29,7 +29,7 @@ npm run check
 | `npm run build` | Writes the static site to `dist/` |
 | `npm test` | Unit tests |
 | `npm run e2e` | Browser tests in Chromium, at computer and phone size. Run the build first |
-| `npm run e2e:more` | The main ones in Google Chrome, Firefox and WebKit. Needs Chrome, and `npx playwright install firefox webkit` |
+| `npm run e2e:more` | The main ones in Google Chrome, Firefox and WebKit. Needs Chrome, and `npx playwright install firefox webkit`. WebKit did not start on the Mac this was made on, so its tests have never run |
 | `npm run preview` | Serves `dist/` at `http://localhost:4392/social-posting-hq-open/`, as a static host would |
 | `npm run picture` | Makes the pictures in `docs/images` again. Run the build first. Needs Google Chrome |
 

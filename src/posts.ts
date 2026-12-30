@@ -66,6 +66,14 @@ export const isOut = (post: Post) => PLACES.some((p) => post.spots[p].posted)
 /** A post that went out keeps its video, or its mark would stand next to a video that was never posted. */
 export const swapVideo = (post: Post, video: Facts, now: string): Post => (isOut(post) && video.print !== post.video.print ? post : touch({ ...post, video }, now))
 
+const hasWords = (post: Post) => [post.words, ...PLACES.map((p) => post.spots[p].own)].some((w) => w && Object.values(w).some((t) => t.trim()))
+/** The newest post made before this one that has words. Only while nothing is written here yet, so nothing can be lost. */
+export const lastWords = (post: Post, all: Post[]) =>
+  hasWords(post) || isOut(post) ? undefined : all.filter((p) => p.id !== post.id && p.made < post.made && hasWords(p)).toSorted((a, b) => (a.made < b.made ? 1 : -1))[0]
+/** Takes the words and places of another post. Its video, approvals and marks stay with it. */
+export const startFrom = (post: Post, last: Post, now: string): Post =>
+  touch({ ...post, words: last.words, spots: Object.fromEntries(PLACES.map((p) => [p, { ...post.spots[p], on: last.spots[p].on, own: last.spots[p].own }])) as Post['spots'] }, now)
+
 const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text
 /** Done with something that was kept beside the post. */
 export function dropAside(post: Post, a: Aside, now: string): Post {

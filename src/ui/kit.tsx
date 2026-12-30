@@ -1,5 +1,5 @@
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
-import type { Check, State } from '../checks.ts'
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { aged, type Check, type State } from '../checks.ts'
 import type { Read } from '../media.ts'
 import { NAME } from '../site.ts'
 import { LONGEST } from '../text.ts'
@@ -13,10 +13,15 @@ export function Checks({ checks }: { checks: Check[] }) {
   if (!checks.length) return null
   return (
     <ul className="checks">
-      {checks.map((c) => <li key={c.about + c.says} className={c.state}><b>{c.about}</b><span className="hidden">, {SAID[c.state]}: </span><span>{c.says}</span></li>)}
+      {checks.map((c) => <li key={c.about + c.says} className={c.state}><b>{c.about}</b><span className="hidden">, {SAID[c.state]}: </span><span>{c.says}{c.state === 'bad' && ` ${aged(c.limit, new Date())}`.trimEnd()}</span></li>)}
     </ul>
   )
 }
+
+const small = window.matchMedia('(max-width: 760px) and (pointer: coarse)')
+const turned = (fn: () => void) => { small.addEventListener('change', fn); return () => small.removeEventListener('change', fn) }
+/** A small screen that is used with a finger: most likely a phone, with the app of each place on it. */
+export const useOnPhone = () => useSyncExternalStore(turned, () => small.matches)
 
 /** A button that opens the file picker, reads the video, and says how far it is. */
 export function PickVideo({ label, main, done }: { label: string; main?: boolean; done: (file: File, read: Extract<Read, { facts: unknown }>) => void }) {

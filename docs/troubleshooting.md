@@ -32,6 +32,8 @@
 
 **"This browser cannot play this video."** You can't see it here, but the checks still count and you can still post it. Look at it in your video app before you approve.
 
+**"This limit was read in ... and may have changed."** It is more than six months since that limit was read on the site's own page. Look at the page linked under **Limits**.
+
 **The page says it doesn't fit, but the site takes it.** The limit may have changed. The **Limits** page shows where each one was read. Please [tell us](https://github.com/evlamo/social-posting-hq-open/issues).
 
 **The site refuses it, but the page says it fits.** The page knows only the limits the platforms write down. Sites also have rules for new accounts, music and content. YouTube, for example, asks you to verify your account before you upload anything over 15 minutes.
@@ -52,7 +54,7 @@
 
 **"This browser blocked copying."** The text is selected for you. Press Ctrl+C, or Cmd+C on a Mac. On a phone, press and hold it, then choose Copy.
 
-**The save button is missing.** The page asks for the video again after a reload. You can also use the file you already have.
+**The save button is missing.** The page asks for the video again after a reload. Skip that step if you still have the video. You can copy the text and mark the post without it.
 
 **"That is not a link to a post on ..."** The link goes to another site, or to a front page or an upload page. Open your post and copy its own link.
 
@@ -90,7 +92,7 @@
 
 **"This post went out to ..., so it keeps its video."** You chose a different file. Press **Make a new post with it**, or keep the first one.
 
-**A posted mark went away by mistake.** Press **Mark as posted** again. The link that went with it is still in the field if you have not left the **Post** screen. Otherwise paste it again.
+**A posted mark went away by mistake.** Press **Mark as posted** again. The link that went with it is still in the field if you have not closed or reloaded the tab. Otherwise paste it again.
 
 **"This post was changed in another tab or by a backup. Nothing is deleted yet."** It changed while the page was asking you. Look at it, then answer again.
 

@@ -17,7 +17,7 @@ Press **Choose a video** and pick the file. The page reads it on your device and
 The page lists what it found in your file. Each place has one of these beside it:
 
 - **Fits**: nothing to do.
-- **Worth a look**: it can be posted, but there is something to know, such as no sound. You can approve it anyway.
+- **Worth a look**: it can be posted, but there is something to know, such as no sound, or a wide video for TikTok, which gives no rule about shape that we could find. You can approve it anyway.
 - **Does not fit**: it is outside that place's limit, and you can't approve it there. The line below says why.
 - **Not fully checked**: your browser couldn't tell something. That is not a pass. Check it yourself before you post.
 
@@ -32,6 +32,8 @@ Press **Next: write**.
 Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit. Under the hashtags you see what they become: `mill lane` is two hashtags, `#mill` and `#lane`. One that is in your caption already is not added again.
 
 Want other words in one place? Press **Change for Instagram**, **Change for YouTube** or **Change for TikTok**. That place now has its own text, starting from a copy of yours. **Use the shared text** throws the separate text away.
+
+Posting something like last time? While nothing is written yet, press **Start from the last post**. It copies the words and the places of your newest earlier post that has words. It never copies an approval, so you still read and approve them.
 
 Everything you type is saved in this browser as you go.
 
@@ -55,7 +57,7 @@ Press **Next: post**.
 
 The page doesn't post for you. Do these steps for each place:
 
-1. Press **Save the video**. You get the same file you chose, named after your post. If you still have the first file, you can use that instead.
+1. Press **Save the video**. You get the same file you chose, named after your post. Skip this if you still have the video.
 2. Press **Copy caption**.
 3. Press **Open Instagram** or **Open TikTok**. It opens in a new tab. Sign in there as you always do, add the video, paste the text and post it.
 4. Once it is posted, copy its link and paste it under **Link to the post**. You can leave this empty and add it later.
@@ -63,13 +65,13 @@ The page doesn't post for you. Do these steps for each place:
 
 YouTube has two texts, so there you open the site first. Then press **Copy title**, paste it, come back, and do the same with **Copy description**.
 
-On a phone, save the video, then post from the Instagram, YouTube or TikTok app.
+On a phone the steps for Instagram and TikTok start with **Copy caption**, and then name the app to open. If you don't have the app, there is a link to the site.
 
 If the approved text was changed after you copied it, the page says so once before it marks anything, so you can check what is on the site.
 
 The mark gets today's date. If you posted it on another day, press **Change the day** and choose the real one.
 
-If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field until you leave the **Post** screen, in case you mark it again. Nothing on the site is deleted.
+If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field while this tab is open, in case you mark it again. Nothing on the site is deleted.
 
 You can also set a time on the site itself instead of posting right away. Mark it as posted here once it is out, or mark it now and change the day later.
 

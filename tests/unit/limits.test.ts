@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { checkText, checkVideo, clock, countText, type Facts, weight } from '../../src/checks.ts'
+import { aged, checkText, checkVideo, clock, countText, type Facts, lengthName, weight } from '../../src/checks.ts'
 import { LIMITS, MAX, PLACE, type PlaceId, PLACES } from '../../src/limits.ts'
 import { compose } from '../../src/text.ts'
 import { facts } from './make.ts'
@@ -70,7 +70,9 @@ describe('the video', () => {
     expect(see('instagram', 'Shape', square)).toBe('warn')
     expect(see('instagram', 'Shape', { width: 720, height: 1280 })).toBe('ok')
     expect(see('instagram', 'Shape', { width: 1080, height: 2400 })).toBe('warn')
-    expect(see('tiktok', 'Shape', wide)).toBe('open')
+    // No rule was found, so it is no stop. It is no "Fits" either, and the person sees it without opening anything.
+    expect(see('tiktok', 'Shape', wide)).toBe('warn')
+    expect(see('tiktok', 'Shape', square)).toBe('open')
   })
   test('size', () => {
     expect(see('instagram', 'Picture size', { width: 720, height: 1280 })).toBe('ok')
@@ -140,6 +142,15 @@ describe('the video', () => {
     expect(see('instagram', 'Frame rate', { rate: 24 })).toBe('warn')
     expect(see('tiktok', 'Frame rate', { rate: 23.976 })).toBe('ok')
     expect(see('tiktok', 'Frame rate', { rate: 120 })).toBe('warn')
+  })
+  test('a length that is a bit over a limit does not read like the limit', () => {
+    expect(see('youtube', 'Length', { seconds: 180.6 })).toBe('bad')
+    expect([lengthName(180.6), lengthName(180.11), lengthName(180), lengthName(180.05), lengthName(2.04), lengthName(3661.25)]).toEqual(['3:00.6', '3:00.1', '3:00', '3:00', '0:02', '1:01:01.2'])
+  })
+  test('a limit that was read more than six months ago says when', () => {
+    expect(aged('ytShape', new Date('2027-06-28T12:00:00'))).toBe('')
+    expect(aged('ytShape', new Date('2027-06-30T12:00:00'))).toBe('This limit was read in Dec 2026 and may have changed.')
+    expect(aged(undefined, new Date('2030-01-01T12:00:00'))).toBe('')
   })
   test('lengths and sizes read well', () => {
     expect([clock(0.4), clock(59.9), clock(180), clock(3661)]).toEqual(['0:00', '0:59', '3:00', '1:01:01'])

@@ -42,10 +42,11 @@ const TT_POST: Source = { title: 'Content Posting API, Direct Post', url: 'https
 const TT_TAGS: Source = { title: 'Social Media Today, Aug 17, 2025', url: 'https://www.socialmediatoday.com/news/tiktok-implements-five-hashtag-limit-per-post/757857/', kind: 'news' }
 
 const GB = 1e9
+const MB = 1e6
 
 /** The limits as numbers, for the code that compares and for every sentence that names one. */
 export const MAX = {
-  igCaption: 2200, igTags: 5, igWidest: 1.91, igTallest: 9 / 16, igPixels: 720, igRate: 30, igSeconds: 20 * 60, igReachSeconds: 3 * 60, igShortest: 3,
+  igCaption: 2200, igTags: 5, igWidest: 1.91, igTallest: 9 / 16, igPixels: 720, igRate: 30, igSeconds: 20 * 60, igReachSeconds: 3 * 60, igShortest: 3, igSlowest: 23, igFastest: 60, igApiBytes: 300 * MB,
   ytTitle: 100, ytText: 5000, ytTags: 60, ytSeconds: 3 * 60, ytBytes: 256 * GB,
   ttCaption: 2200, ttTags: 5, ttShort: 720, ttLong: 1280, ttSmallest: 360, ttBiggest: 4096, ttSeconds: 30 * 60, ttBytes: 10 * GB, ttSlowest: 23, ttFastest: 60,
 } as const
@@ -69,6 +70,8 @@ export const LIMITS = list({
   igReach: { place: 'instagram', about: 'Length for new audiences', says: `Over ${minutes(MAX.igReachSeconds)} is not recommended to new audiences`, source: IG_LENGTH, checked: READ, confirmed: true },
   igTagsApi: { place: 'instagram', about: 'Hashtags, for software that posts', says: 'Up to 30', source: IG_API, checked: AGAIN, confirmed: true },
   igLengthApi: { place: 'instagram', about: 'Length, for software that posts', says: `${MAX.igShortest} seconds to 15 minutes`, source: IG_API, checked: AGAIN, confirmed: true },
+  igRateApi: { place: 'instagram', about: 'Frame rate, for software that posts', says: `${MAX.igSlowest} to ${MAX.igFastest} a second`, source: IG_API, checked: AGAIN, confirmed: true },
+  igBytesApi: { place: 'instagram', about: 'File size, for software that posts', says: `Up to ${num(MAX.igApiBytes / MB)} MB`, source: IG_API, checked: AGAIN, confirmed: true },
   igType: { place: 'instagram', about: 'File type', says: 'MP4 or MOV', source: IG_API, checked: READ, confirmed: true },
   igCodec: { place: 'instagram', about: 'Video format', says: 'H.264 or HEVC', source: IG_API, checked: READ, confirmed: true },
 

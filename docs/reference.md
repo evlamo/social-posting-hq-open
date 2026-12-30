@@ -8,7 +8,7 @@ The page looks inside the file. It doesn't go by the file's name.
 
 | Check | Instagram Reels | YouTube Shorts | TikTok |
 |---|---|---|---|
-| Shape | Warns if it is not the tall shape Instagram fills the screen with | Stops a wide video | Shows it. No rule found |
+| Shape | Warns if it is not the tall shape Instagram fills the screen with | Stops a wide video | Warns if it is wide, because TikTok gives no rule we could find. Shows the others |
 | Picture size | Warns if the short side is too small | No rule found | Warns if only one of its two pages takes it, either way up. Stops if neither does |
 | Length | Warns if it is very short, or too long to be shown to new audiences. Stops over the limit | Stops over the limit | Stops over the limit |
 | File size | No rule found | Stops over the limit | Stops at the limit |
@@ -19,7 +19,9 @@ The page looks inside the file. It doesn't go by the file's name.
 
 One more warning shows when part of the file is missing: it holds much less video than it says it should, or an MP4, MOV or WebM file says that it goes on after its own end. This can't always be told. A file cut off exactly between two of its parts, and other file types, can pass without a warning. Play a downloaded video to the end before you approve it.
 
-"Stops" means that you can't approve the video for that place. "Warns" never stops you. A length may be off by a tenth of a second, because the last frame often is, and 29.97 frames a second counts as 30. A GB is 1,000,000,000 bytes.
+"Stops" means that you can't approve the video for that place. "Warns" never stops you. A length may be off by a tenth of a second, because the last frame often is, and 29.97 frames a second counts as 30. A GB is 1,000,000,000 bytes. A length with part of a second over is shown with it, such as 3:00.6.
+
+Each limit has the day it was read. Six months after that day, the line that stops a video or text also says when its limit was read and that it may have changed.
 
 Anything your browser can't read says **Could not check**. It is never shown as a pass.
 
@@ -33,6 +35,8 @@ Each platform has pages for people who post and pages for software that posts. S
 | TikTok, file type | [MP4 or WebM](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) | [MP4, WebM or MOV](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Warns for MOV |
 | TikTok, length | [Up to 30 minutes](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) | [Up to 10 minutes, and 3 or 5 for some accounts](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Uses 30, because you post by hand |
 | Instagram, length | [Up to 20 minutes](https://help.instagram.com/270963803047681) | [3 seconds to 15 minutes](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Uses 20, and warns under 3 seconds |
+| Instagram, frame rate | [At least 30 a second](https://help.instagram.com/1038071743007909) | [23 to 60 a second](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Warns under 30, and says under 23 that it may be refused |
+| Instagram, file size | No number found | [Up to 300 MB](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Doesn't warn, because you post by hand |
 | Instagram, hashtags | [Up to 5](https://help.instagram.com/351460621611097) | [Up to 30](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Uses 5, because you post by hand |
 
 ## Text
@@ -80,6 +84,8 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 - An approval counts only for the text and video on your screen. If another tab changed them a moment ago, nothing is approved, and the page asks you to look again.
 
 ## Links
+
+A link you pasted stays in its field while this tab is open, also after a look at another place or step, until you mark the post or reload.
 
 A link has to be on that place's own site, and not its front page, its upload page, or a profile or channel. `https://` is added if you leave it out. One link can belong to one post only, and a link counts as the same one however it was shared: `youtu.be/...`, `/watch?v=...` and `/shorts/...` with the same video are one link. A short TikTok link hides the video it goes to, so it is only compared with other short links. The page doesn't open the link to see if it works.
 

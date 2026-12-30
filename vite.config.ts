@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { FOLDER, NAME } from './src/site.ts'
+import { FOLDER, NAME, TITLE } from './src/site.ts'
 
 /** What the built page may load: its own files and nothing else. The browser refuses every other address, whatever the code asks for. */
 const RULES = [
@@ -18,7 +18,7 @@ const rules: Plugin = {
   ],
 }
 
-const name: Plugin = { name: 'page-name', transformIndexHtml: (html) => html.replaceAll('%NAME%', NAME) }
+const name: Plugin = { name: 'page-name', transformIndexHtml: (html) => html.replaceAll('%NAME%', NAME).replaceAll('%TITLE%', TITLE) }
 
 export default defineConfig({
   plugins: [react(), name, rules],

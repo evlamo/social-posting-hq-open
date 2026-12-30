@@ -97,6 +97,11 @@ const copies = new Map<string, Partial<Record<Part, string>>>()
 const at = (post: Post, place: PlaceId) => `${post.id}/${place}`
 export const copied = (post: Post, place: PlaceId, part: Part, text: string) => { copies.set(at(post, place), { ...copies.get(at(post, place)), [part]: text }) }
 
+/** Links that were pasted and not marked yet, or whose mark was taken back. They stay while this tab is open, so a look at another place or step loses nothing. */
+const links = new Map<string, string>()
+export const linkFor = (post: Post, place: PlaceId) => links.get(at(post, place)) ?? ''
+export const keepLink = (post: Post, place: PlaceId, link: string) => { links.set(at(post, place), link) }
+
 /** Says once that the approved text is not the one that was copied, so a mark never records other words without the person knowing. */
 export function copiedOld(seen: Post, place: PlaceId): string | null {
   store.refresh()

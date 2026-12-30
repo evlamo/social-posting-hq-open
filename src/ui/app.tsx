@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { NAME, REPO } from '../site.ts'
 import { Backup } from './backup.tsx'
 import { Home } from './home.tsx'
@@ -12,9 +12,23 @@ const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); 
 
 function Trouble() {
   const { trouble, damaged } = useSaved()
+  const note = useRef<HTMLDivElement>(null)
+  const stay = trouble === 'full' || trouble === 'refused'
+  // The message stays at the top of the window. If it lands on the field that is being typed in, the page moves so both are in sight.
+  // It waits a moment, because browsers move the page themselves first when something is added above.
+  useEffect(() => {
+    if (!stay) return
+    const wait = setTimeout(() => {
+      const field = document.activeElement
+      if (!note.current || !field?.matches('input, textarea')) return
+      const over = note.current.getBoundingClientRect().bottom + 40 - field.getBoundingClientRect().top
+      if (over > 0) window.scrollBy(0, -over)
+    }, 60)
+    return () => clearTimeout(wait)
+  }, [stay])
   if (!trouble || SAMPLE) return null
   return (
-    <div className="trouble" role="alert">
+    <div ref={note} className={stay ? 'trouble stay' : 'trouble'} role="alert">
       {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your posts will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
       {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a>, then delete old posts.</p>}
       {trouble === 'refused' && <p><b>Your last change could not be saved, so it was not made.</b> Your posts are as they were.</p>}

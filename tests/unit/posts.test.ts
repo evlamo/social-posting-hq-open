@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { addLink, approve, exact, markPosted, nameOf, newPost, postedBefore, readLink, shareText, statusOf, swapVideo, turn, unapprove, unpost, write } from '../../src/posts.ts'
+import { addLink, approve, exact, lastWords, markPosted, nameOf, newPost, postedBefore, readLink, shareText, startFrom, statusOf, swapVideo, turn, unapprove, unpost, write } from '../../src/posts.ts'
 import { A, approved, B, facts, must, posted, ready, T1, T2, T3 } from './make.ts'
+import { PLACES } from '../../src/limits.ts'
 
 const LINK = 'https://www.instagram.com/reel/abc/'
 
@@ -124,5 +125,28 @@ describe('the list', () => {
     expect(nameOf(ready())).toBe('How we sharpen a chisel')
     expect(nameOf(write(ready(), null, { title: '', caption: 'One\nTwo' }, T1))).toBe('One')
     expect(nameOf(newPost(facts(), 'x', T1))).toBe('clip.mp4')
+  })
+})
+
+describe('start from the last post', () => {
+  const last = turn(write(posted('instagram', ready('old')), 'tiktok', { caption: 'Only for TikTok.' }, T2), 'youtube', false, T2)
+  const blank = newPost(facts({ name: 'new.mp4', print: B }), 'new', T3)
+  test('takes its words and places, and never its video, approval or mark', () => {
+    const out = startFrom(blank, last, T3)
+    expect(out.words).toEqual(last.words)
+    expect(out.spots.tiktok.own).toEqual({ ...last.words, caption: 'Only for TikTok.' })
+    expect(PLACES.map((p) => out.spots[p].on)).toEqual([true, false, true])
+    expect(PLACES.flatMap((p) => [out.spots[p].approved, out.spots[p].posted, out.spots[p].cleared])).toEqual(Array(9).fill(null))
+    expect([out.id, out.made, out.video]).toEqual([blank.id, blank.made, blank.video])
+    expect(last.spots.instagram.posted).not.toBeNull()
+  })
+  test('is offered for the newest other post that has words, and only while nothing is written yet', () => {
+    const older = { ...ready('older'), made: '2026-11-01T10:00:00.000Z' }
+    const empty = { ...newPost(facts(), 'empty', T2) }
+    expect(lastWords(blank, [older, empty, blank, last])?.id).toBe('old')
+    expect(lastWords(blank, [blank, empty])).toBeUndefined()
+    expect(lastWords(write(blank, null, { tags: 'x' }, T3), [last])).toBeUndefined()
+    expect(lastWords(write(blank, 'tiktok', { caption: 'x' }, T3), [last])).toBeUndefined()
+    expect(lastWords(blank, [{ ...last, made: '2026-12-09T10:00:00.000Z' }])).toBeUndefined()
   })
 })

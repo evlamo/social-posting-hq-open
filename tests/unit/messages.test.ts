@@ -15,7 +15,7 @@ const many = (n: number) => Array.from({ length: n }, (_, i) => `t${i}`).join(' 
 
 test('the Limits page', () => {
   expect(Object.fromEntries(Object.entries(LIMITS).map(([id, l]) => [id, l.says]))).toEqual({
-    igCaption: '2,200 characters', igTags: 'Up to 5', igShape: 'Between 1.91:1 and 9:16', igFill: '9:16, to avoid cropping or blank space', igPixels: 'At least 720 pixels', igRate: 'At least 30 a second',
+    igCaption: '2,200 characters', igTags: 'Up to 5', igShape: 'Between 1.91:1 and 9:16', igFill: '9:16, to avoid cropping or blank space', igPixels: 'At least 720 pixels', igRate: 'At least 30 a second', igRateApi: '23 to 60 a second', igBytesApi: 'Up to 300 MB',
     igLength: 'Up to 20 minutes', igReach: 'Over 3 minutes is not recommended to new audiences', igTagsApi: 'Up to 30', igLengthApi: '3 seconds to 15 minutes', igType: 'MP4 or MOV', igCodec: 'H.264 or HEVC',
     ytTitle: '100 characters', ytText: '5,000 characters', ytSigns: 'No < or >', ytTags: 'Over 60 and all are ignored', ytShape: 'Square or tall', ytLength: 'Up to 3 minutes', ytBytes: 'Up to 256 GB', ytType: 'MP4, MOV, WebM and others', ytCodec: 'H.264 recommended',
     ttCaption: '2,200 characters', ttTags: 'Up to 5', ttPixels: '720 x 1280 or higher', ttLength: 'Up to 30 minutes', ttBytes: 'Less than 10 GB', ttType: 'MP4 or WebM', ttPixelsApi: '360 to 4,096 pixels on each side',
@@ -29,6 +29,7 @@ describe('the messages', () => {
     expect(says('instagram', 'Shape', { width: 1080, height: 2400 })).toBe('Taller than 9:16. Instagram may crop it.')
     expect(says('instagram', 'Shape', { width: 1080, height: 1080 })).toBe('Square. Instagram may crop it or leave blank space. 9:16 fills the screen.')
     expect(says('instagram', 'Shape', {})).toBe('9:16. Fits.')
+    expect(says('tiktok', 'Shape', { width: 1920, height: 1080 })).toBe('Wide. TikTok gives no rule we could find.')
     expect(says('instagram', 'Picture size', { width: 360, height: 640 })).toBe('Small. Instagram asks for at least 720 pixels, so it may look blurry.')
     expect(says('tiktok', 'Picture size', { width: 200, height: 640 })).toBe('Too small. TikTok needs at least 360 pixels on each side.')
     expect(says('tiktok', 'Picture size', { width: 360, height: 640 })).toBe('TikTok asks for 720 x 1280 or higher on its website, but takes smaller ones elsewhere. It may be refused.')
@@ -44,8 +45,12 @@ describe('the messages', () => {
     expect(says('tiktok', 'File size', { bytes: 10e9 })).toBe('Too big. TikTok takes less than 10 GB.')
   })
   test('about frame rate', () => {
-    expect(says('instagram', 'Frame rate', { rate: 24 })).toContain('Instagram asks for at least 30 frames a second')
+    expect(says('instagram', 'Frame rate', { rate: 24 })).toBe('Instagram asks for at least 30 frames a second. Its page for software takes 23 to 60. It may look less smooth. You can still post it.')
+    expect(says('instagram', 'Frame rate', { rate: 15 })).toBe('Instagram asks for at least 30 frames a second. Its page for software takes 23 to 60. It may look less smooth, or be refused.')
     expect(says('tiktok', 'Frame rate', { rate: 120 })).toBe('TikTok lists 23 to 60 frames a second.')
+  })
+  test('about the file type', () => {
+    expect(says('tiktok', 'File type', { type: 'MOV' })).toBe('TikTok lists MP4 and WebM for its website, not MOV. Another of its pages does list MOV. If the website refuses it, save the video as MP4.')
   })
   test('about the text', () => {
     expect(typed('instagram', 'x'.repeat(2201))).toEqual(['1 character too long.'])

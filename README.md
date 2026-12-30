@@ -72,9 +72,9 @@ GitHub Pages, which serves the page, can see that your browser asked for it, as 
 
 **Is it really free?** Yes. There is no paid version.
 
-**Does it work on a phone?** It is made to: save the video, then post it from the Instagram, YouTube or TikTok app. It was tested at phone size on a computer, not on a real phone.
+**Does it work on a phone?** It is made to: copy the text, then post the video from the Instagram, YouTube or TikTok app. It was tested at phone size on a computer, not on a real phone.
 
-**Which browsers were tested?** On December 30, 2026, on a Mac, with automated tests: Chromium at computer and phone size, and Firefox at computer size. The Firefox run covers the whole way from a video to a link, the video checks and two open tabs. Safari was not tested. If you use it, please tell us how it goes.
+**Which browsers were tested?** On December 30, 2026, on a Mac, with automated tests: Chromium at computer and phone size. Firefox was tested at computer size with version 1.1.0, on the same day, and not again with 1.2.0. That run covered the whole way from a video to a link, the video checks and two open tabs. Safari was not tested: its test engine did not start on the Mac this was made on, and nobody has opened the page in Safari on a real iPhone or Mac yet. If you do, please tell us how it goes.
 
 **It says something does not fit, but the site takes it.** Then the limit may have changed. Please [tell us](https://github.com/evlamo/social-posting-hq-open/issues) with a link to the platform's page.
 

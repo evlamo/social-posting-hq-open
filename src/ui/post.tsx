@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { type Check, checkText, checkVideo, clock, codecName, countText, type Facts, rateName, weight } from '../checks.ts'
+import { type Check, checkText, checkVideo, codecName, countText, type Facts, lengthName, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, setDay, shareText, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
+  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, lastWords, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, setDay, shareText, startFrom, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
 } from '../posts.ts'
 import { LONGEST_LINK, tagsOf, type Words } from '../text.ts'
-import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
+import { Ask, Badge, Checks, Field, Heading, PickVideo, useOnPhone, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, begin, copied, copiedOld, handOver, hold, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
+import { attempt, begin, copied, copiedOld, handOver, hold, keepLink, linkFor, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -34,8 +34,10 @@ function Different({ post, other, details, close }: { post: Post; other: Picked;
   )
 }
 
+const SKIP = 'Skip this if you still have the video.'
+
 /** Asks for the video again after a reload or a change in another tab, and refuses to pretend a different file is the same one. */
-function Again({ post, main, details }: { post: Post; main?: boolean; details?: boolean }) {
+function Again({ post, main, details, skip }: { post: Post; main?: boolean; details?: boolean; skip?: boolean }) {
   const { moved } = useFile(post)
   const [other, setOther] = useState<Picked | null>(null)
   if (other) return <Different post={post} other={other} details={details} close={() => setOther(null)} />
@@ -45,7 +47,7 @@ function Again({ post, main, details }: { post: Post; main?: boolean; details?: 
     <div className="again" role={moved ? 'alert' : undefined}>
       {moved
         ? <p><b>{MOVED}</b> Choose <b>{post.video.name}</b> again to go on.</p>
-        : <p>This page does not keep your video. Choose <b>{post.video.name}</b> again and it checks that it is the same file.</p>}
+        : <p>{skip && <><b>{SKIP}</b> </>}This page does not keep your video. Choose <b>{post.video.name}</b> again and it checks that it is the same file.</p>}
       <PickVideo label="Choose the video again" main={main} done={(file, { facts }) => done(file, facts)} />
     </div>
   )
@@ -59,7 +61,7 @@ function FactList({ f }: { f: Facts }) {
   const unknown = 'Could not check'
   const rows: [string, string][] = [
     ['Picture size', f.width && f.height ? `${f.width} x ${f.height}` : unknown],
-    ['Length', f.seconds ? clock(f.seconds) : unknown],
+    ['Length', f.seconds ? lengthName(f.seconds) : unknown],
     ['File size', weight(f.bytes)],
     ['File type', f.type ?? unknown],
     ['Video format', codecName(f.codec) ?? unknown],
@@ -152,10 +154,19 @@ function hasField(post: Post, { what, place }: Aside): boolean {
 function WriteStep({ post }: { post: Post }) {
   const on = placesOn(post)
   const sharing = sharingIn(post)
+  const last = lastWords(post, useSaved().posts)
+  const fields = useRef<HTMLDivElement>(null)
   return (
     <>
       <div className="split words">
-        <div>
+        <div ref={fields}>
+          {last && (
+            <div className="last">
+              {/* The button goes away once there are words, so the focus moves to the first field. */}
+              <button type="button" className="button" onClick={() => { update(post.id, (p) => (lastWords(p, [last]) ? startFrom(p, last, now()) : p)); fields.current?.querySelector<HTMLElement>('input, textarea')?.focus() }}>Start from the last post</button>
+              <p className="note">Copies the words and places of {nameOf(last)}. You approve them again.</p>
+            </div>
+          )}
           {sharing.length > 0
             ? <Fields post={post} words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()))} />
             : <p>{on.length ? 'Every place has its own text.' : 'No place is chosen.'} {!on.length && <a href={`#/post/${post.id}/check`}>Choose where to post</a>}</p>}
@@ -295,10 +306,11 @@ function Day({ post, place, at }: { post: Post; place: PlaceId; at: string }) {
   )
 }
 
-/** `was` is the link of a mark that was just taken back, so it does not have to be pasted again. */
-function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; was: string; done: () => void; undone: (link: string) => void }) {
+function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done: () => void; undone: () => void }) {
+  const phone = useOnPhone()
   const { file, moved } = useFile(post)
-  const [link, setLink] = useState(was)
+  const [link, setText] = useState(() => linkFor(post, place))
+  const setLink = (to: string) => { setText(to); keepLink(post, place, to) }
   /** Why the last button did nothing, and which one it was. The next button that is pressed takes its place. */
   const [no, setNo] = useState<{ at: 'title' | 'text' | 'save' | 'mark'; why: string } | null>(null)
   const why = (at: NonNullable<typeof no>['at']) => (no?.at === at ? no.why : '')
@@ -321,7 +333,7 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
         )}
         <p role="alert" className="refused">{why('mark')}</p>
         <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
-          of={post} onYes={(seen) => { const says = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) undone(posted.link); return says }} />
+          of={post} onYes={(seen) => { const says = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) { keepLink(post, place, posted.link); undone() } return says }} />
       </>
     )
   }
@@ -344,20 +356,27 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
   const mark = () => {
     const says = copiedOld(post, place) ?? attempt(post, place, (p, all) => markPosted(p, place, link, all, now()))
     setNo(says ? { at: 'mark', why: says } : null)
-    if (!says) done()
+    if (!says) { keepLink(post, place, ''); done() }
   }
   // One text can wait on the clipboard while the site opens. Of two, the second copy would wipe the first, so then the site comes first.
-  const site = <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
+  const app = `Open the ${short} app. ${s.approved.title ? how : 'Add the video, then paste the caption.'}`
+  const video = (
+    <li key="video">
+      {why('save') && <p role="alert" className="refused">{why('save')}</p>}
+      {file
+        ? <><div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div><p className="note">{SKIP}</p></>
+        : <Again post={post} skip />}
+    </li>
+  )
+  const text = s.approved.text && <li key="text"><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>
+  const visit = <a className={phone ? '' : 'button'} href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a>
+  const site = <li key="site">{phone ? <><p>{app}</p><p className="note">No app? {visit}</p></> : <>{visit}<p className="note">{how}</p></>}</li>
   return (
     <form onSubmit={(e) => { e.preventDefault(); mark() }}>
       <ol className="hand">
-        <li>
-          {why('save') && <p role="alert" className="refused">{why('save')}</p>}
-          {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}
-        </li>
-        {s.approved.title && site}
-        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>}
-        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>}
+        {phone && !s.approved.title ? [text, video] : video}
+        {s.approved.title && [site, <li key="title"><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>]}
+        {(s.approved.title || !phone) && text}
         {!s.approved.title && site}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
       </ol>
@@ -373,7 +392,6 @@ function PostStep({ post }: { post: Post }) {
   const [picked, setPicked] = useState<PlaceId | null>(null)
   const open = picked ?? ready ?? on[0]
   const heads = useRef<Partial<Record<PlaceId, HTMLButtonElement | null>>>({})
-  const [was, setWas] = useState<Partial<Record<PlaceId, string>>>({})
   const show = (place: PlaceId) => { setPicked(place); heads.current[place]?.focus() }
   /** After one is posted, the next approved one opens. */
   const finish = (place: PlaceId) => show(on.find((p) => p !== place && post.spots[p].approved && !post.spots[p].posted) ?? place)
@@ -390,7 +408,7 @@ function PostStep({ post }: { post: Post }) {
                 <h2><button type="button" ref={(b) => { heads.current[place] = b }} aria-expanded={open === place} onClick={() => setPicked(place)}>{PLACE[place].name}</button></h2>
                 {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : <Badge kind="plain">Draft</Badge>}
               </div>
-              {open === place && <div className="body"><Hand key={`${place}${!!s.posted}`} post={post} place={place} was={was[place] ?? ''} done={() => finish(place)} undone={(link) => { setWas({ ...was, [place]: link }); show(place) }} /></div>}
+              {open === place && <div className="body"><Hand key={`${place}${!!s.posted}`} post={post} place={place} done={() => finish(place)} undone={() => show(place)} /></div>}
             </section>
           )
         })}

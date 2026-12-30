@@ -1,5 +1,7 @@
 /** What a copy of this page changes to make it its own: the name, the link to its source, and the folder it is served from. */
 export const NAME = 'Social Posting HQ'
+/** What the first screen is called in a browser tab and in search results. */
+export const TITLE = 'Video checker for Reels, Shorts and TikTok'
 export const REPO = 'https://github.com/evlamo/social-posting-hq-open'
 export const FOLDER = '/social-posting-hq-open/'
 

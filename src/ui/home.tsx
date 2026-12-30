@@ -1,3 +1,4 @@
+import { TITLE } from '../site.ts'
 import { about, nameOf, placesOn, type Post, statusOf } from '../posts.ts'
 import { LastBackup } from './backup.tsx'
 import { Badge, Heading, PickVideo } from './kit.tsx'
@@ -32,8 +33,8 @@ export function Home() {
   const start = <PickVideo label="Choose a video" main done={(file, { facts }) => begin(file, facts)} />
   if (!posts.length) return (
     <section className="start">
-      <Heading title="Start">Get a short video ready to post</Heading>
-      <p>Check it for Instagram Reels, YouTube Shorts and TikTok. Approve the exact words. Then post it yourself.</p>
+      <Heading title={TITLE}>Get a short video ready to post</Heading>
+      <p>Check it for Instagram Reels, YouTube Shorts and TikTok. It also finds missing sound and files that stop early. Approve the exact words. Then post it yourself.</p>
       {start}
       <p className="note">The video never leaves this device.</p>
       <p>No video at hand? <a href="?sample">Look around with a sample</a></p>

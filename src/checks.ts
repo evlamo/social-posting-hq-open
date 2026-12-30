@@ -1,4 +1,4 @@
-import { gb, type LimitId, MAX, minutes, num, PLACE, type PlaceId, TALLEST, TT_SIZE } from './limits.ts'
+import { gb, type LimitId, LIMITS, MAX, minutes, num, PLACE, type PlaceId, TALLEST, TT_SIZE } from './limits.ts'
 import { brokenTags, countTags, type Exact, size, type Words } from './text.ts'
 
 /** What could be read from the video file. Null means it could not be read, and is never treated as fine. */
@@ -33,6 +33,11 @@ export function clock(seconds: number) {
   const m = Math.floor((s % 3600) / 60)
   return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s % 60).padStart(2, '0')}`
 }
+/** For the length on screen. A bit over a limit must not read like the limit itself, so what is left of a second is shown. */
+export function lengthName(seconds: number) {
+  const tenths = Math.floor(seconds * 10 + 1e-6) % 10
+  return `${clock(seconds)}${tenths ? `.${tenths}` : ''}`
+}
 export function weight(bytes: number) {
   if (bytes < 1e6) return `${Math.max(1, Math.round(bytes / 1e3))} KB`
   return bytes < 1e9 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(2)} GB`
@@ -52,7 +57,7 @@ function shape(place: PlaceId, f: Facts): Check {
   const r = f.width / f.height
   const word = r > 1.01 ? 'Wide' : r < 0.99 ? 'Tall' : 'Square'
   if (place === 'youtube') return r > 1 ? { about, state: 'bad', says: 'Wide. A Short has to be square or tall.', limit: 'ytShape' } : { about, state: 'ok', says: `${word}. Fits.`, limit: 'ytShape' }
-  if (place === 'tiktok') return { about, state: 'open', says: `${word}. TikTok gives no rule we could find.` }
+  if (place === 'tiktok') return { about, state: word === 'Wide' ? 'warn' : 'open', says: `${word}. TikTok gives no rule we could find.` }
   if (r > MAX.igWidest + 0.01) return { about, state: 'warn', says: `Very wide. Instagram takes up to ${MAX.igWidest}:1, so it may be cropped.`, limit: 'igShape' }
   if (r < MAX.igTallest - 0.005) return { about, state: 'warn', says: `Taller than ${TALLEST}. Instagram may crop it.`, limit: 'igShape' }
   if (r > MAX.igTallest + 0.005) return { about, state: 'warn', says: `${word}. Instagram may crop it or leave blank space. ${TALLEST} fills the screen.`, limit: 'igFill' }
@@ -117,7 +122,7 @@ function type(place: PlaceId, f: Facts): Check {
   if (place === 'instagram') return f.type === 'MOV' ? fits : { about, state: 'warn', says: `Instagram lists MP4 and MOV, not ${f.type}. Save the video as MP4 to be safe.`, limit }
   if (f.type === 'WebM') return fits
   // TikTok's two pages disagree about MOV: the web upload page leaves it out, the page for software lists it.
-  if (f.type === 'MOV') return { about, state: 'warn', says: 'TikTok lists MP4 and WebM for its website, not MOV. If it is refused, save the video as MP4.', limit }
+  if (f.type === 'MOV') return { about, state: 'warn', says: 'TikTok lists MP4 and WebM for its website, not MOV. Another of its pages does list MOV. If the website refuses it, save the video as MP4.', limit }
   return { about, state: 'bad', says: `TikTok takes MP4 or WebM, not ${f.type}.`, limit }
 }
 
@@ -139,8 +144,17 @@ function rate(place: PlaceId, f: Facts): Check | null {
   const about = 'Frame rate'
   const limit = place === 'instagram' ? 'igRate' : 'ttRate'
   if (!f.rate) return cannot(about, limit)
-  if (place === 'instagram') return f.rate < MAX.igRate - NEAR ? { about, state: 'warn', says: `Instagram asks for at least ${MAX.igRate} frames a second.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
+  if (place === 'instagram') return f.rate < MAX.igRate - NEAR ? { about, state: 'warn', says: `Instagram asks for at least ${MAX.igRate} frames a second. Its page for software takes ${MAX.igSlowest} to ${MAX.igFastest}. It may look less smooth${f.rate < MAX.igSlowest - NEAR ? ', or be refused.' : '. You can still post it.'}`, limit } : { about, state: 'ok', says: 'Fits.', limit }
   return f.rate < MAX.ttSlowest - NEAR || f.rate > MAX.ttFastest + NEAR ? { about, state: 'warn', says: `TikTok lists ${MAX.ttSlowest} to ${MAX.ttFastest} frames a second.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
+}
+
+/** Platforms change their limits. Half a year after a limit was read, a stop says when that was. */
+export function aged(id: LimitId | undefined, now: Date): string {
+  if (!id) return ''
+  const read = new Date(`${LIMITS[id].checked}T12:00:00`)
+  const old = new Date(read)
+  old.setMonth(old.getMonth() + 6)
+  return now < old ? '' : `This limit was read in ${read.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} and may have changed.`
 }
 
 export const checkVideo = (place: PlaceId, f: Facts): Check[] =>
