@@ -109,6 +109,9 @@ export class Store {
     }
   }
 
+  /** Changes one post. */
+  readonly edit = (id: string, fn: (post: Post) => Post): boolean => this.change((posts) => posts.map((p) => (p.id === id ? fn(p) : p)))
+
   /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown. */
   readonly drop = () => {
     if (!this.box) return

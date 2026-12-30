@@ -40,8 +40,7 @@ export const now = () => new Date().toISOString()
 
 const GONE = 'This post is no longer in your list.'
 
-/** Changes one post, starting from the newest saved copy of it. */
-export const update = (id: string, fn: (post: Post) => Post) => { store.change((posts) => posts.map((p) => (p.id === id ? fn(p) : p))) }
+export const update = store.edit
 
 /**
  * Runs a rule that can refuse, for one place of a post. `seen` is the post as it was drawn when the person pressed.
