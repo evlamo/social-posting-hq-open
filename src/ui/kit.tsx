@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { Check, State } from '../checks.ts'
 import type { Read } from '../media.ts'
 import { LONGEST } from '../text.ts'
@@ -91,7 +91,10 @@ export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { la
   /** `seen` is null for a moment, until the question is drawn with the newest `of`. */
   const [asked, setAsked] = useState<{ why: string; seen: { of: T } | null }>({ why: '', seen: null })
   if (!asked.seen) setAsked({ ...asked, seen: { of } })
-  const ask = (why: string) => { setAsked({ why, seen: null }); box.current?.showModal() }
+  const opened = useRef(0)
+  const ask = (why: string) => { setAsked({ why, seen: null }); opened.current = performance.now(); box.current?.showModal() }
+  /** The second tap of a double tap can land on the yes button before anyone has read the question. */
+  const tooSoon = (e: MouseEvent<HTMLElement>) => e.detail > 1 || ((e.nativeEvent as PointerEvent).pointerType === 'touch' && e.timeStamp - opened.current < 500)
   return (
     <>
       <button type="button" className={quiet ? 'quiet' : 'button'} onClick={() => ask('')}>{label}</button>
@@ -101,7 +104,7 @@ export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { la
         <p>{text}</p>
         <div className="row">
           <button type="button" className="button" onClick={() => box.current?.close()}>{keep}</button>
-          <button type="button" className="button danger" onClick={() => { box.current?.close(); const why = onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
+          <button type="button" className="button danger" onClick={(e) => { if (tooSoon(e)) return; box.current?.close(); const why = onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
         </div>
       </dialog>
     </>

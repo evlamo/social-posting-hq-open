@@ -92,9 +92,9 @@ export const MAX = {
 
 /** What the tool could not find on any page of the platform, said openly. */
 export const NOT_FOUND: Record<PlaceId, string> = {
-  instagram: 'No file size limit for posting by hand.',
-  youtube: 'No smallest picture size for Shorts.',
-  tiktok: 'No rule about shape. The hashtag limit comes from news reports.',
+  instagram: 'a file size limit for posting by hand.',
+  youtube: 'a smallest picture size for Shorts.',
+  tiktok: 'a rule about shape. The hashtag limit comes from news reports.',
 }
 
 export type Place = {

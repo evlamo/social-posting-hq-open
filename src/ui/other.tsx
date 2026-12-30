@@ -18,7 +18,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
   if (what === 'posted') return text && text !== post.spots[place!].posted?.link
     ? <><p><b>There is another link for {on}.</b> It was changed in two tabs, or by a backup.</p><Text>{text}</Text></>
     : <p><b>{on} is still marked as posted.</b> The mark was removed in one tab and changed in another.</p>
-  return <><p><b>There {what === 'tags' ? 'are other' : 'is another'} {FIELD[what]}{on && ` for ${on}`}.</b> {what === 'tags' ? 'They were' : 'It was'} changed in two tabs, or by a backup.</p><Text>{text}</Text></>
+  return <><p><b>There {what === 'tags' ? 'are other' : 'is another'} {FIELD[what]}{on && ` for ${on}`}.</b> {what === 'tags' ? 'They were' : 'It was'} changed in two tabs, or by a backup. If you delete {what === 'tags' ? 'them' : 'it'}, the text in your post stays.</p><Text>{text}</Text></>
 }
 
 /** What two tabs, or this browser and a backup, had differently, with a way to use it or be done with it. */

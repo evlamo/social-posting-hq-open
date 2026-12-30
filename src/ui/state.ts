@@ -71,6 +71,25 @@ export function stopped(seen: Post, place: PlaceId): string | null {
   return changedSince(seen, post, place) ?? (post.spots[place].approved ? null : 'This is not approved any more.')
 }
 
+/**
+ * What this tab copied last for each place of a post. That is most likely what was pasted on the site.
+ * It outlives the step, because words can also be changed and approved again in this same tab.
+ */
+type Part = 'title' | 'text'
+const copies = new Map<string, Partial<Record<Part, string>>>()
+const at = (post: Post, place: PlaceId) => `${post.id}/${place}`
+export const copied = (post: Post, place: PlaceId, part: Part, text: string) => { copies.set(at(post, place), { ...copies.get(at(post, place)), [part]: text }) }
+
+/** Says once that the approved text is not the one that was copied, so a mark never records other words without the person knowing. */
+export function copiedOld(seen: Post, place: PlaceId): string | null {
+  store.refresh()
+  const approved = newest(seen.id)?.spots[place].approved
+  const mine = copies.get(at(seen, place))
+  if (!approved || !mine || ((mine.title ?? approved.title) === approved.title && (mine.text ?? approved.text) === approved.text)) return null
+  copies.delete(at(seen, place))
+  return 'The text was changed after you copied it. Nothing is marked yet. If the old text is on the site, change it there. Then press Mark as posted again, and the text you see here is kept as what you posted.'
+}
+
 /** Hands over the approved file, after reading it once more. Returns the reason when it does not. */
 export async function handOver(seen: Post, place: PlaceId, name: string): Promise<string | null> {
   const mine = held.get(seen.id)

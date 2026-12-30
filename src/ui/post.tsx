@@ -7,7 +7,7 @@ import {
 import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, handOver, hold, newest, now, remove, stopped, store, update, useFile, useSaved } from './state.ts'
+import { attempt, copied, copiedOld, handOver, hold, newest, now, remove, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -179,6 +179,8 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
   const before = s.posted ? undefined : postedBefore(post, place, posts)
   const stuck = blockers(post, place).length > 0
+  /** Only the text is in the way, so it can be fixed in Write. */
+  const words = !checkVideo(place, post.video).some((c) => c.state === 'bad')
   // The button that was pressed goes away, so the focus moves to the name of the place.
   const say = () => {
     const no = attempt(post, place, (p, all, fileHere) => approve(p, place, all, fileHere, now()))
@@ -200,7 +202,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         {before && !s.approved && <p className="cleared">You posted this video to {short} on {day(before.spots[place].posted!.at)}, with other text.</p>}
         <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
         {!s.posted && !s.approved && (stuck
-          ? <p className="note">Fix this first, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
+          ? <p className="note">Fix this first{words && <> in <a href={`#/post/${post.id}/write`}>Write</a></>}, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
           : file && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
         {s.approved && !s.posted && <button type="button" className="quiet" onClick={() => { update(post.id, (p) => unapprove(p, place, now())); head.current?.focus() }}>Take back approval<span className="hidden"> for {short}</span></button>}
         <p role="alert" className="refused">{why}</p>
@@ -223,16 +225,13 @@ function ApproveStep({ post }: { post: Post }) {
   )
 }
 
-/** `stop` looks at the newest list and says why this text may not be copied, or null. */
-function Copy({ label, text, stop }: { label: string; text: string; stop: () => string | null }) {
+/** `start` looks at the newest list and returns false when this text may not be copied. The reason is shown as `why`. */
+function Copy({ label, text, why, start }: { label: string; text: string; why: string; start: () => boolean }) {
   /** What was said, and about which text. It does not count for another one. */
   const [said, setSaid] = useState({ text, says: '' })
-  const [why, setWhy] = useState('')
   const box = useRef<HTMLParagraphElement>(null)
   const copy = async () => {
-    const no = stop()
-    setWhy(no ?? '')
-    if (no) return
+    if (!start()) return
     try { await navigator.clipboard.writeText(text); setSaid({ text, says: 'Copied' }) } catch {
       window.getSelection()?.selectAllChildren(box.current!)
       setSaid({ text, says: 'This browser blocked copying. The text is selected, so copy it with your keyboard or a long press.' })
@@ -249,28 +248,32 @@ function Copy({ label, text, stop }: { label: string; text: string; stop: () => 
 
 const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 
-function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done: () => void; undone: () => void }) {
+/** `was` is the link of a mark that was just taken back, so it does not have to be pasted again. */
+function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; was: string; done: () => void; undone: (link: string) => void }) {
   const { file, moved } = useFile(post)
-  const [link, setLink] = useState('')
-  const [why, setWhy] = useState('')
-  const [lost, setLost] = useState('')
+  const [link, setLink] = useState(was)
+  /** Why the last button did nothing, and which one it was. The next button that is pressed takes its place. */
+  const [no, setNo] = useState<{ at: 'title' | 'text' | 'save' | 'mark'; why: string } | null>(null)
+  const why = (at: NonNullable<typeof no>['at']) => (no?.at === at ? no.why : '')
   const [busy, setBusy] = useState(false)
   const s = post.spots[place]
   const { short, textName, opens, how, example } = PLACE[place]
   if (s.posted) {
     const { posted } = s
+    const today = exact(post, place)
+    const sameText = posted.title === today.title && posted.text === today.text
     return (
       <>
         <p>Posted {day(posted.at)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
         {!posted.link && (
-          <form className="link" onSubmit={(e) => { e.preventDefault(); setWhy(attempt(post, place, (p, all) => addLink(p, place, link, all, now())) ?? '') }}>
+          <form className="link" onSubmit={(e) => { e.preventDefault(); const says = attempt(post, place, (p, all) => addLink(p, place, link, all, now())); setNo(says ? { at: 'mark', why: says } : null) }}>
             <Field label="Link to the post" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} />
             <button type="submit" className="button">Add the link</button>
           </form>
         )}
-        <p role="alert" className="refused">{why}</p>
-        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark"
-          of={post} onYes={(seen) => { const no = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!no) undone(); return no }} />
+        <p role="alert" className="refused">{why('mark')}</p>
+        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark and the link go away, and you can post it again. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
+          of={post} onYes={(seen) => { const says = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) undone(posted.link); return says }} />
       </>
     )
   }
@@ -280,24 +283,35 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   const save = async () => {
     if (busy) return
     setBusy(true)
-    const no = await handOver(post, place, `${slug(nameOf(post)) || 'video'}${ending}`)
+    const says = await handOver(post, place, `${slug(nameOf(post)) || 'video'}${ending}`)
     setBusy(false)
-    setLost(no ?? '')
+    setNo(says ? { at: 'save', why: says } : null)
+  }
+  const copy = (at: 'title' | 'text', text: string) => () => {
+    const says = stopped(post, place)
+    setNo(says ? { at, why: `Not copied. ${says}` } : null)
+    if (!says) copied(post, place, at, text)
+    return !says
+  }
+  const mark = () => {
+    const says = copiedOld(post, place) ?? attempt(post, place, (p, all) => markPosted(p, place, link, all, now()))
+    setNo(says ? { at: 'mark', why: says } : null)
+    if (!says) done()
   }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); const no = attempt(post, place, (p, all) => markPosted(p, place, link, all, now())); setWhy(no ?? ''); if (!no) done() }}>
+    <form onSubmit={(e) => { e.preventDefault(); mark() }}>
       <ol className="hand">
-        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} stop={() => stopped(post, place)} /></li>}
-        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} stop={() => stopped(post, place)} /></li>}
+        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>}
+        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>}
         <li>
-          {lost && <p role="alert" className="refused">{lost}</p>}
+          {why('save') && <p role="alert" className="refused">{why('save')}</p>}
           {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}
         </li>
         <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
       </ol>
       <button type="submit" className="button main">Mark as posted</button>
-      <p role="alert" className="refused">{why}</p>
+      <p role="alert" className="refused">{why('mark')}</p>
     </form>
   )
 }
@@ -308,13 +322,14 @@ function PostStep({ post }: { post: Post }) {
   const [picked, setPicked] = useState<PlaceId | null>(null)
   const open = picked ?? ready ?? on[0]
   const heads = useRef<Partial<Record<PlaceId, HTMLButtonElement | null>>>({})
+  const [was, setWas] = useState<Partial<Record<PlaceId, string>>>({})
   const show = (place: PlaceId) => { setPicked(place); heads.current[place]?.focus() }
   /** After one is posted, the next approved one opens. */
   const finish = (place: PlaceId) => show(on.find((p) => p !== place && post.spots[p].approved && !post.spots[p].posted) ?? place)
   const left = on.filter((p) => !post.spots[p].posted)
   return (
     <>
-      <p>{!on.length ? 'No place is chosen.' : left.length ? 'Nothing is posted for you. Do these steps on each site.' : `All done. You posted this to ${list(on)}.`}</p>
+      <p>{!on.length ? 'No place is chosen.' : left.length ? 'You post it yourself. Do these steps on each site.' : `All done. You posted this to ${list(on)}.`}</p>
       <div className="stack">
         {on.map((place) => {
           const s = post.spots[place]
@@ -324,7 +339,7 @@ function PostStep({ post }: { post: Post }) {
                 <h2><button type="button" ref={(b) => { heads.current[place] = b }} aria-expanded={open === place} onClick={() => setPicked(place)}>{PLACE[place].name}</button></h2>
                 {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : <Badge kind="plain">Draft</Badge>}
               </div>
-              {open === place && <div className="body"><Hand key={`${place}${!!s.posted}`} post={post} place={place} done={() => finish(place)} undone={() => show(place)} /></div>}
+              {open === place && <div className="body"><Hand key={`${place}${!!s.posted}`} post={post} place={place} was={was[place] ?? ''} done={() => finish(place)} undone={(link) => { setWas({ ...was, [place]: link }); show(place) }} /></div>}
             </section>
           )
         })}

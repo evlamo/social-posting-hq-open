@@ -24,7 +24,7 @@ export function Limits() {
               </div>
             ))}
           </dl>
-          <p className="note">Not found: {NOT_FOUND[place]}</p>
+          <p className="note">What we could not find: {NOT_FOUND[place]}</p>
         </section>
       ))}
     </>

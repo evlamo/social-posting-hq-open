@@ -82,7 +82,7 @@ function length(place: PlaceId, f: Facts): Check {
   if (place === 'tiktok' && over(f.seconds, MAX.ttSeconds)) return { about, state: 'bad', says: 'Too long. TikTok takes up to 30 minutes.', limit }
   if (place === 'instagram' && over(f.seconds, MAX.igSeconds)) return { about, state: 'bad', says: 'Too long. A reel can be 20 minutes at most.', limit }
   if (place === 'instagram' && over(f.seconds, MAX.igReachSeconds)) return { about, state: 'warn', says: 'Over 3 minutes. Instagram will not recommend it to new audiences.', limit: 'igReach' }
-  if (place === 'instagram' && f.seconds < MAX.igShortest - SLACK) return { about, state: 'warn', says: 'Under 3 seconds. One of Instagram\'s pages starts there, so it may be refused.', limit: 'igLengthApi' }
+  if (place === 'instagram' && f.seconds < MAX.igShortest - SLACK) return { about, state: 'warn', says: 'Under 3 seconds. Instagram may refuse it, because one of its pages gives 3 seconds as the shortest.', limit: 'igLengthApi' }
   return { about, state: 'ok', says: 'Fits.', limit }
 }
 

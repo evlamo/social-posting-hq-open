@@ -115,7 +115,7 @@ All read on December 29 and 30, 2026. "Written for software that posts" means th
 | File type | MP4 or MOV | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
 | Video format | H.264 or HEVC | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
 
-Not found: No file size limit for posting by hand.
+What we could not find: a file size limit for posting by hand.
 
 ### YouTube Shorts
 
@@ -131,7 +131,7 @@ Not found: No file size limit for posting by hand.
 | File type | MP4, MOV, WebM and others | [Supported YouTube file formats](https://support.google.com/youtube/troubleshooter/2888402) |  |
 | Video format | H.264 recommended | [YouTube recommended upload encoding settings](https://support.google.com/youtube/answer/1722171) |  |
 
-Not found: No smallest picture size for Shorts.
+What we could not find: a smallest picture size for Shorts.
 
 ### TikTok
 
@@ -149,6 +149,6 @@ Not found: No smallest picture size for Shorts.
 | Video format | H.264, HEVC, VP8 or VP9 | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
 | Frame rate | 23 to 60 a second | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
 
-Not found: No rule about shape. The hashtag limit comes from news reports.
+What we could not find: a rule about shape. The hashtag limit comes from news reports.
 
 The page's own **Limits** screen shows the same list. In the code, all of it is in `src/limits.ts`.
