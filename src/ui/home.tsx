@@ -1,7 +1,6 @@
-import { PLACE } from '../limits.ts'
-import { day, nameOf, newPost, placesOn, type Post, statusOf } from '../posts.ts'
+import { about, nameOf, placesOn, type Post, statusOf } from '../posts.ts'
 import { Badge, Heading, PickVideo } from './kit.tsx'
-import { hold, now, SAMPLE, store, useSaved } from './state.ts'
+import { begin, now, SAMPLE, useSaved } from './state.ts'
 
 /** One thing about a post. Something that waits for an answer comes first. */
 function Mark({ post, posted }: { post: Post; posted: number }) {
@@ -15,28 +14,21 @@ function Mark({ post, posted }: { post: Post; posted: number }) {
 }
 
 function Row({ post }: { post: Post }) {
-  const posted = placesOn(post).filter((p) => post.spots[p].posted).map((p) => PLACE[p].short)
   const step = statusOf(post) === 'draft' ? 'check' : 'post'
-  const name = nameOf(post)
   return (
     <li>
       <a href={`#/post/${post.id}/${step}`}>
-        <span className="name">{name}</span>
-        <span className="note">{[name === post.video.name ? '' : post.video.name, day(post.made), posted.length ? `posted to ${posted.join(', ')}` : ''].filter(Boolean).join(', ')}</span>
+        <span className="name">{nameOf(post)}</span>
+        <span className="note">{about(post, now())}</span>
       </a>
-      <Mark post={post} posted={posted.length} />
+      <Mark post={post} posted={placesOn(post).filter((p) => post.spots[p].posted).length} />
     </li>
   )
 }
 
 export function Home() {
   const { posts } = useSaved()
-  const start = <PickVideo label="Choose a video" main done={(file, { facts }) => {
-    const id = crypto.randomUUID()
-    hold(id, file, facts.print)
-    store.change((all) => [newPost(facts, id, now()), ...all])
-    window.location.hash = `#/post/${id}/check`
-  }} />
+  const start = <PickVideo label="Choose a video" main done={(file, { facts }) => begin(file, facts)} />
   if (!posts.length) return (
     <section className="start">
       <Heading title="Start">Get a short video ready to post</Heading>

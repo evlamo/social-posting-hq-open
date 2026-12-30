@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import type { Facts } from '../checks.ts'
 import { type PlaceId, PLACES } from '../limits.ts'
-import { changedSince, MOVED, OTHER, type Outcome, type Post } from '../posts.ts'
+import { changedSince, MOVED, newPost, OTHER, type Outcome, type Post } from '../posts.ts'
 import { Store } from '../storage.ts'
 
 /** The sample to look around with, at ?sample. Its list lives in this tab's own storage, so it cannot reach the person's posts. */
@@ -46,6 +47,14 @@ export const now = () => new Date().toISOString()
 const GONE = 'This post is no longer in your list.'
 
 export const update = store.edit
+
+/** Makes a post for a video that was just read, and opens it. */
+export function begin(file: File, facts: Facts) {
+  const id = crypto.randomUUID()
+  hold(id, file, facts.print)
+  store.change((all) => [newPost(facts, id, now()), ...all])
+  window.location.hash = `#/post/${id}/check`
+}
 
 /**
  * Runs a rule that can refuse, for one place of a post. `seen` is the post as it was drawn when the person pressed.

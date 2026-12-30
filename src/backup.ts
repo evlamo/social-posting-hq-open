@@ -43,7 +43,8 @@ const spot = (v: unknown, place: PlaceId): Spot => {
       // A link is shown as something to press, so it has to pass the same check as a pasted one.
       const link = readLink(place, str(rec(p).link, LONGEST_LINK))
       if ('why' in link) throw new Bad()
-      return { ...seal(p), link: link.link }
+      const { file, name } = rec(p)
+      return { ...seal(p), link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
     }),
   }
 }

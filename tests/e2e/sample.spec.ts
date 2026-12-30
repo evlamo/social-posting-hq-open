@@ -18,7 +18,7 @@ test('a visitor without a video can go the whole way, and nothing is kept', asyn
   await page.getByRole('button', { name: 'Approve for Instagram' }).click()
   await step(page, 'Post')
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   await page.getByRole('link', { name: 'All posts' }).click()
   await expect(page.locator('.posts li')).toHaveCount(1)
   await expect(page.locator('.posts .badge')).toHaveText('1 of 3 posted')

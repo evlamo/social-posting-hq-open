@@ -54,7 +54,7 @@ for (const hears of [true, false]) test(`words that changed after they were copi
   expect((await saved(page))[0].spots.instagram.posted).toBeNull()
   // The person knows by now, so the second press counts.
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   expect((await saved(page))[0].spots.instagram.posted.text).toContain('Other words.')
 })
 
@@ -67,7 +67,7 @@ test('words that were copied again are marked at the first press', async ({ page
   await page.getByRole('button', { name: 'Copy caption' }).click()
   await expect(page.getByText('Copied')).toBeVisible()
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
 })
 
 const LINK = 'https://www.instagram.com/reel/abc/'
@@ -109,7 +109,7 @@ test.describe('with a finger', () => {
 test('a removed mark leaves its link in the field, so it can be marked again', async ({ page }) => {
   await marked(page)
   await page.getByRole('button', { name: 'Mark as not posted' }).click()
-  await expect(page.getByRole('dialog')).toContainText('The mark and the link go away')
+  await expect(page.getByRole('dialog')).toContainText(/The mark of [A-Z][a-z]+ \d+, \d{4} goes away with its link/)
   await page.getByRole('button', { name: 'Remove the mark' }).click()
   await expect(page.getByLabel('Link to the post (optional)')).toHaveValue(LINK)
   await page.getByRole('button', { name: 'Mark as posted' }).click()

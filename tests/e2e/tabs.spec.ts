@@ -57,7 +57,7 @@ test('a video changed in a second tab is not played, saved or marked in the firs
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the video' }).click()])
   expect(readFileSync(await file.path()).equals(readFileSync(clip('other.webm')))).toBe(true)
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
 })
 
 test('a video changed by a loaded backup is not approved with the file held here', async ({ page, browser, baseURL }) => {
@@ -216,7 +216,7 @@ test('a posted mark made in another tab is not deleted unseen', async ({ page })
   const other = await second(page)
   await step(other, 'Post')
   await other.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(other.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(other.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   await page.getByRole('button', { name: 'Delete this post' }).click()
   await page.getByRole('button', { name: 'Delete the post' }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'This post was marked as posted in another tab or by a backup. Nothing is deleted yet.' })).toBeVisible()
@@ -263,11 +263,11 @@ test('a post marked in another tab is not handed over again, and an unmarked one
   await step(page, 'Post')
   const other = await second(page)
   await other.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(other.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(other.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   let handed = 0
   page.on('download', () => { handed++ })
   await page.getByRole('button', { name: 'Save the video' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   expect(handed).toBe(0)
 
   await other.getByRole('button', { name: 'Mark as not posted' }).click()
@@ -343,7 +343,7 @@ test('a backup loaded in another tab: an approval here does not land on what it 
   expect((await spot(page)).approved).toBeNull()
 })
 
-test('a new video chosen here keeps the mark that another tab made for the first one', async ({ page }) => {
+test('a new video chosen here does not replace the one that another tab just marked as posted', async ({ page }) => {
   await deaf(page)
   await ready(page)
   await approve(page, 'Instagram')
@@ -352,14 +352,13 @@ test('a new video chosen here keeps the mark that another tab made for the first
   const other = await second(page)
   await step(other, 'Post')
   await other.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(other.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(other.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   await page.getByLabel('Change the video').setInputFiles(clip('other.webm'))
-  await expect.poll(async () => (await saved(page))[0].video.print).not.toBe(first)
+  await expect(page.getByText('This post went out to Instagram, so it keeps its video.')).toBeVisible()
+  expect((await saved(page))[0].video.print).toBe(first)
   expect((await spot(page)).posted.print).toBe(first)
-  // The card of what was posted does not play the new video.
   await step(page, 'Approve')
   await expect(region(page).getByText('Posted')).toBeVisible()
-  await expect(region(page).locator('video')).toHaveCount(0)
 })
 
 test('Delete everything does not take posts this screen did not count', async ({ page }) => {

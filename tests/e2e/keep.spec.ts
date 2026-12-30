@@ -9,7 +9,7 @@ test('blocked storage is said, and the page still works to the end', async ({ pa
   await approve(page, 'Instagram')
   await step(page, 'Post')
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   await page.getByRole('link', { name: 'Save a backup' }).click()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup' }).click()])
   expect(file.suggestedFilename()).toContain('backup')
@@ -54,7 +54,7 @@ test('the same post cannot be marked twice, not even from two tabs or a second c
   await other.evaluate(() => { window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true) })
   await expect(other.getByRole('button', { name: 'Mark as posted' })).toBeVisible()
   await page.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   await expect(other.getByRole('button', { name: 'Mark as posted' })).toHaveCount(0)
   await other.close()
 
@@ -62,8 +62,8 @@ test('the same post cannot be marked twice, not even from two tabs or a second c
   await expect(page.getByText('This video is also in')).toBeVisible()
   await words(page)
   await step(page, 'Approve')
-  await approve(page, 'Instagram')
-  await expect(page.getByRole('alert').filter({ hasText: 'You already posted this exact video and text to Instagram' })).toBeVisible()
+  await expect(place(page, 'Instagram Reels')).toContainText('You already posted this exact video and text to Instagram')
+  await expect(page.getByRole('button', { name: 'Approve for Instagram' })).toHaveCount(0)
   expect((await saved(page)).filter((p: { spots: { instagram: { posted: unknown } } }) => p.spots.instagram.posted)).toHaveLength(1)
 })
 test('focus is never lost when a button goes away', async ({ page }) => {
@@ -75,7 +75,7 @@ test('focus is never lost when a button goes away', async ({ page }) => {
   await step(page, 'Post')
   await page.getByRole('button', { name: 'Mark as posted' }).click()
   await expect(page.getByRole('button', { name: 'TikTok', exact: true })).toBeFocused()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
 })
 test('a link to the wrong site is refused, and a mark can be removed', async ({ page }) => {
   await choose(page)

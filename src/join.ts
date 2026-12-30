@@ -1,11 +1,16 @@
 /** Puts two versions of one post together, field by field. What cannot be in the post twice is kept beside it, and the page says so. */
 import { PLACES, type PlaceId } from './limits.ts'
-import { type Aside, newPost, type Post, settle, type Spot, wordsFor } from './posts.ts'
+import { type Aside, type Mark, newPost, type Post, same, settle, type Spot, wordsFor } from './posts.ts'
 import type { Words } from './text.ts'
 
 const FIELDS = ['title', 'caption', 'tags'] as const
 const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const has = (all: Aside[] | undefined, a: Aside) => (all ?? []).some((b) => eq(a, b))
+/** Two marks for the same video and text. `use` counts, and what it does not have comes from the other. */
+const full = (use: Mark, other: Mark): Mark => {
+  const [file, name] = [use.file ?? other.file, use.name ?? other.name]
+  return { ...use, link: use.link || other.link, ...(file === undefined ? {} : { file }), ...(name === undefined ? {} : { name }) }
+}
 const withAside = (post: Post, all: Aside[]): Post => {
   const { aside: _, ...rest } = post
   return all.length ? { ...rest, aside: all } : rest
@@ -57,7 +62,11 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
     let posted = pick(b.posted, m.posted, t.posted)
     // Both changed the mark. It is never lost: posting twice is worse than a mark too many.
     if (!eq(m.posted, b.posted) && !eq(t.posted, b.posted) && !eq(m.posted, t.posted)) {
-      if (m.posted && t.posted) posted = m.posted.link ? m.posted : t.posted
+      if (m.posted && t.posted) {
+        posted = m.posted.link ? m.posted : t.posted
+        // One put the day right and the other added the link. Both count.
+        if (b.posted && same(m.posted, t.posted)) posted = { ...full(m.posted, t.posted), at: pick(b.posted.at, m.posted.at, t.posted.at), link: pick(b.posted.link, m.posted.link, t.posted.link) }
+      }
       else {
         posted = m.posted ?? t.posted
         keep({ what: 'posted', place, text: posted!.link })
@@ -73,6 +82,13 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
     id: there.id, made: there.made, changed: mine.changed > there.changed ? mine.changed : there.changed,
     video: pick(was.video, mine.video, there.video), words: words(was.words, mine.words, there.words),
     spots: { instagram: spotOf('instagram'), youtube: spotOf('youtube'), tiktok: spotOf('tiktok') },
+  }
+
+  // One tab marked it and the other chose another video meanwhile. The mark stays with the video that went out.
+  const sent = [there, mine].find((p) => PLACES.some((q) => p.spots[q].posted?.print === p.video.print))
+  if (sent && next.video.print !== sent.video.print) {
+    keep({ what: 'video', place: null, text: next.video.name })
+    next.video = sent.video
   }
 
   /** `old` is what the other tab had in that field before. While somebody types there, only their newest text is kept. */
@@ -101,7 +117,7 @@ export function joinBackup(here: Post, from: Post): Post {
   for (const place of PLACES) {
     const [a, b] = [use.spots[place].posted, other.spots[place].posted]
     // A mark that says posted always survives, and so does its link, so an old backup can never lead to posting something twice.
-    const posted = a?.link || !b?.link ? (a ?? b) : b
+    const posted = a && b && same(a, b) ? full(a, b) : a?.link || !b?.link ? (a ?? b) : b
     if (posted) spots[place] = { ...use.spots[place], posted }
   }
   const next = { ...use, spots }

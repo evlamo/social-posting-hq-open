@@ -269,6 +269,8 @@ function walk(seed: number, steps: number) {
   let n = 0
   const at = () => new Date((clock += 1000)).toISOString()
   const fresh = (what: string) => `${what}-${seed}-${++n}`
+  // An address straight after instagram.com is a profile, and that is not taken as a link to a post.
+  const linkTo = (place: PlaceId) => `https://www.${place}.com/${place === 'instagram' ? 'reel/' : ''}${fresh('l')}`
   const box = new Box()
   const all = [new Store(() => box), new Store(() => box), new Store(() => box)]
   const given = new Set<string>()
@@ -326,8 +328,8 @@ function walk(seed: number, steps: number) {
       () => { const t = at(); edit('unapprove', (p) => unapprove(p, place, t)) },
       () => { const t = at(); ask('approve', (p, list) => approve(p, place, list, true, t)) },
       () => { const t = at(); ask('approve', (p, list) => approve(p, place, list, true, t)) },
-      () => { const [t, link] = [at(), roll() < 0.5 ? `https://www.${place}.com/${fresh('l')}` : '']; ask('mark', (p, list) => markPosted(p, place, link, list, t)) },
-      () => { const [t, link] = [at(), `https://www.${place}.com/${fresh('l')}`]; ask('link', (p, list) => (p.spots[place].posted?.link ? { ok: false, why: '' } : addLink(p, place, link, list, t))) },
+      () => { const [t, link] = [at(), roll() < 0.5 ? linkTo(place) : '']; ask('mark', (p, list) => markPosted(p, place, link, list, t)) },
+      () => { const [t, link] = [at(), linkTo(place)]; ask('link', (p, list) => (p.spots[place].posted?.link ? { ok: false, why: '' } : addLink(p, place, link, list, t))) },
       () => { const t = at(); ask('unpost', (p) => ({ ok: true, post: unpost(p, place, t) })) },
       () => {
         if (!post || roll() < 0.5) return

@@ -89,7 +89,7 @@ for (const scheme of ['light', 'dark'] as const) test(`every message is clean, $
   await look(page, '18-moved-post', scheme)
   await step(other, 'Post')
   await other.getByRole('button', { name: 'Mark as posted' }).click()
-  await expect(other.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(other.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
 
   const posts = await saved(page)
   await other.close()

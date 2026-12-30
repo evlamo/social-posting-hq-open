@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { type Check, checkText, checkVideo, clock, codecName, countText, type Facts, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, type Aside, blockers, day, exact, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
+  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, setDay, shareText, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
 } from '../posts.ts'
 import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, copied, copiedOld, handOver, hold, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
+import { attempt, begin, copied, copiedOld, handOver, hold, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -15,20 +15,30 @@ export type Step = (typeof STEPS)[number]['id']
 const CLEARED = { text: 'The text changed, so the approval was cleared.', video: 'The video changed, so the approval was cleared.' }
 const list = (places: PlaceId[]) => new Intl.ListFormat('en-US').format(places.map((p) => PLACE[p].short))
 
-/** Asks for the video again after a reload or a change in another tab, and refuses to pretend a different file is the same one. */
-function Again({ post, main, details }: { post: Post; main?: boolean; details?: boolean }) {
-  const { moved } = useFile(post)
-  const [other, setOther] = useState<{ file: File; facts: Facts } | null>(null)
-  const use = (file: File, facts: Facts) => { hold(post.id, file, facts.print); update(post.id, (p) => swapVideo(p, facts, now())); setOther(null) }
-  if (other) return (
+type Picked = { file: File; facts: Facts }
+const swap = (id: string, { file, facts }: Picked) => { hold(id, file, facts.print); update(id, (p) => swapVideo(p, facts, now())) }
+
+/** Another file than the one of this post. A post that went out keeps its video, so there the other file gets a post of its own. */
+function Different({ post, other, details, close }: { post: Post; other: Picked; details?: boolean; close: () => void }) {
+  const out = PLACES.filter((p) => post.spots[p].posted)
+  return (
     <div className="again" role="alert">
-      <p><b>{other.file.name} is a different video.</b> Using it clears any approval.{details && ` The details here are for ${post.video.name}.`}</p>
+      <p><b>{other.file.name} is a different video.</b> {out.length ? `This post went out to ${list(out)}, so it keeps its video.` : 'Using it clears any approval.'}{details && ` The details here are for ${post.video.name}.`}</p>
       <div className="row">
-        <button type="button" className="button" onClick={() => setOther(null)}>Keep the first video</button>
-        <button type="button" className="button" onClick={() => use(other.file, other.facts)}>Use this video</button>
+        <button type="button" className="button" onClick={close}>Keep the first video</button>
+        {out.length
+          ? <button type="button" className="button" onClick={() => begin(other.file, other.facts)}>Make a new post with it</button>
+          : <button type="button" className="button" onClick={() => { swap(post.id, other); close() }}>Use this video</button>}
       </div>
     </div>
   )
+}
+
+/** Asks for the video again after a reload or a change in another tab, and refuses to pretend a different file is the same one. */
+function Again({ post, main, details }: { post: Post; main?: boolean; details?: boolean }) {
+  const { moved } = useFile(post)
+  const [other, setOther] = useState<Picked | null>(null)
+  if (other) return <Different post={post} other={other} details={details} close={() => setOther(null)} />
   // Reading a file takes a while, so the answer is compared with the post as it is by then.
   const done = (file: File, facts: Facts) => { if (facts.print === newest(post.id)?.video.print) hold(post.id, file, facts.print); else setOther({ file, facts }) }
   return (
@@ -69,17 +79,23 @@ function Verdict({ checks }: { checks: Check[] }) {
 function CheckStep({ post }: { post: Post }) {
   const { file } = useFile(post)
   const { posts } = useSaved()
-  const twins = posts.filter((p) => p.id !== post.id && p.video.print === post.video.print)
+  /** A file that was still being read when this post was marked as posted. */
+  const [late, setLate] = useState<Picked | null>(null)
+  const { print } = post.video
+  const sent = (p: Post) => PLACES.filter((q) => p.spots[q].posted?.print === print)
+  const twins = posts.filter((p) => p.id !== post.id && (p.video.print === print || sent(p).length))
+  const twin = twins.find((p) => sent(p).length) ?? twins[0]
   return (
     <>
       <div className="split">
         <div className="side">
           {file ? <Video url={file.url} name={post.video.name} onPlay={store.refresh} /> : <Again post={post} details />}
           <FactList f={post.video} />
-          {file && !SAMPLE && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(next, { facts }) => { hold(post.id, next, facts.print); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
+          {file && !SAMPLE && !isOut(post) && <PickVideo label="Change the video" done={(next, { facts }) => { const p = newest(post.id); if (p && isOut(p)) setLate({ file: next, facts }); else swap(post.id, { file: next, facts }) }} />}
+          {late && <Different post={post} other={late} close={() => setLate(null)} />}
         </div>
         <div className="places">
-          {twins[0] && <p className="again">This video is also in <a href={`#/post/${twins[0].id}/check`}>{nameOf(twins[0])}</a>, made {day(twins[0].made)}.</p>}
+          {twin && <p className="again">This video is also in <a href={`#/post/${twin.id}/check`}>{nameOf(twin)}</a>, {sent(twin).length ? `posted to ${sent(twin).map((q) => `${PLACE[q].short} ${day(twin.spots[q].posted!.at)}`).join(' and ')}` : `made ${day(twin.made)}`}.</p>}
           {PLACES.map((place) => {
             const s = post.spots[place]
             const checks = checkVideo(place, post.video)
@@ -177,7 +193,9 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   const { name, short } = PLACE[place]
   const e = s.posted ?? exact(post, place)
   const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
-  const before = s.posted ? undefined : postedBefore(post, place, posts)
+  const open = !s.posted && !s.approved
+  const again = open ? twin(post, place, posts)?.spots[place].posted : undefined
+  const before = open && !again ? postedBefore(post, place, posts)?.spots[place].posted : undefined
   const stuck = blockers(post, place).length > 0
   /** Only the text is in the way, so it can be fixed in Write. */
   const words = !checkVideo(place, post.video).some((c) => c.state === 'bad')
@@ -199,9 +217,10 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
       {e.text ? <p className="text">{e.text}</p> : <p className="note">No text</p>}
       <div className="foot">
         <Checks checks={issues} />
-        {before && !s.approved && <p className="cleared">You posted this video to {short} on {day(before.spots[place].posted!.at)}, with other text.</p>}
+        {again && <p className="cleared">You already posted this exact video and text to {short} on {day(again.at)}. To post the video again, change the text in <a href={`#/post/${post.id}/write`}>Write</a> first.</p>}
+        {before && <p className="cleared">You posted this video to {short} on {day(before.at)}, with other text.</p>}
         <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
-        {!s.posted && !s.approved && (stuck
+        {open && !again && (stuck
           ? <p className="note">Fix this first{words && <> in <a href={`#/post/${post.id}/write`}>Write</a></>}, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
           : file && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
         {s.approved && !s.posted && <button type="button" className="quiet" onClick={() => { update(post.id, (p) => unapprove(p, place, now())); head.current?.focus() }}>Take back approval<span className="hidden"> for {short}</span></button>}
@@ -248,6 +267,27 @@ function Copy({ label, text, why, start }: { label: string; text: string; why: s
 
 const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 
+/** A mark gets the day it was pressed on. The person knows the real one. */
+function Day({ post, place, at }: { post: Post; place: PlaceId; at: string }) {
+  const id = useId()
+  const [value, setValue] = useState<string | null>(null)
+  const [why, setWhy] = useState('')
+  const opener = useRef<HTMLButtonElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+  const open = value !== null
+  const was = useRef(open)
+  useEffect(() => { if (open !== was.current) (open ? field : opener).current?.focus(); was.current = open }, [open])
+  const close = () => { setValue(null); setWhy('') }
+  if (!open) return <button ref={opener} type="button" className="quiet" onClick={() => setValue(dateOf(at))}>Change the day</button>
+  return (
+    <form className="link" noValidate onSubmit={(e) => { e.preventDefault(); const no = attempt(post, place, (p) => setDay(p, place, value, now())); if (no) setWhy(no); else close() }}>
+      <div className="field"><label htmlFor={id}>The day it went out</label><input ref={field} id={id} type="date" max={dateOf(now())} value={value} onChange={(e) => setValue(e.target.value)} /></div>
+      <p role="alert" className="refused">{why}</p>
+      <div className="row"><button type="submit" className="button">Save the day</button><button type="button" className="quiet" onClick={close}>Keep {day(at)}</button></div>
+    </form>
+  )
+}
+
 /** `was` is the link of a mark that was just taken back, so it does not have to be pasted again. */
 function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; was: string; done: () => void; undone: (link: string) => void }) {
   const { file, moved } = useFile(post)
@@ -264,7 +304,8 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
     const sameText = posted.title === today.title && posted.text === today.text
     return (
       <>
-        <p>Posted {day(posted.at)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
+        <p>Marked as posted {day(posted.at)}{wentAs(post, place)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
+        <Day post={post} place={place} at={posted.at} />
         {!posted.link && (
           <form className="link" onSubmit={(e) => { e.preventDefault(); const says = attempt(post, place, (p, all) => addLink(p, place, link, all, now())); setNo(says ? { at: 'mark', why: says } : null) }}>
             <Field label="Link to the post" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} />
@@ -272,7 +313,7 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
           </form>
         )}
         <p role="alert" className="refused">{why('mark')}</p>
-        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark and the link go away, and you can post it again. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
+        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
           of={post} onYes={(seen) => { const says = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) undone(posted.link); return says }} />
       </>
     )

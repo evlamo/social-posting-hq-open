@@ -5,6 +5,8 @@ import { compose, type Exact, LONGEST_LINK, type Words } from './text.ts'
 
 /** The exact text and file that a person said yes to. */
 export type Seal = Exact & { at: string; print: string }
+/** What went out. `file` is the name of the video and `name` is what the post was called then. Marks made before version 1.2.0 have neither. */
+export type Mark = Seal & { link: string; file?: string; name?: string }
 export type Spot = {
   on: boolean
   /** Text for this place only. Null means it uses the shared text. */
@@ -12,7 +14,7 @@ export type Spot = {
   approved: Seal | null
   /** Why the last approval went away, so the screen can say so. */
   cleared: 'text' | 'video' | null
-  posted: (Seal & { link: string }) | null
+  posted: Mark | null
 }
 /**
  * Something that two tabs, or this browser and a backup, had differently. The post can hold one of them, so the other is kept here until the person decides.
@@ -31,7 +33,7 @@ export const newPost = (video: Facts, id: string, now: string): Post => ({
 
 export const wordsFor = (post: Post, place: PlaceId) => post.spots[place].own ?? post.words
 export const exact = (post: Post, place: PlaceId) => compose(place, wordsFor(post, place))
-const same = (a: Exact & { print: string }, b: Exact & { print: string }) => a.print === b.print && a.title === b.title && a.text === b.text
+export const same = (a: Exact & { print: string }, b: Exact & { print: string }) => a.print === b.print && a.title === b.title && a.text === b.text
 
 /** Takes away every approval that no longer matches the text and the file, and the word that a mark stayed once it is gone. Every change to a post passes through here. */
 export function settle(post: Post): Post {
@@ -59,7 +61,9 @@ export function write(post: Post, place: PlaceId | null, change: Partial<Words>,
 }
 export const shareText = (post: Post, place: PlaceId, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { own: null }), now))
 export const turn = (post: Post, place: PlaceId, on: boolean, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { on }), now))
-export const swapVideo = (post: Post, video: Facts, now: string): Post => touch({ ...post, video }, now)
+export const isOut = (post: Post) => PLACES.some((p) => post.spots[p].posted)
+/** A post that went out keeps its video, or its mark would stand next to a video that was never posted. */
+export const swapVideo = (post: Post, video: Facts, now: string): Post => (isOut(post) && video.print !== post.video.print ? post : touch({ ...post, video }, now))
 
 const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text
 /** Done with something that was kept beside the post. */
@@ -98,7 +102,7 @@ export const blockers = (post: Post, place: PlaceId): Check[] =>
   [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state === 'bad')
 
 /** The same video and text, already posted to this place from another post. */
-function twin(post: Post, place: PlaceId, all: Post[]) {
+export function twin(post: Post, place: PlaceId, all: Post[]) {
   const mine = { ...exact(post, place), print: post.video.print }
   return all.find((p) => p.id !== post.id && p.spots[place].posted && same(p.spots[place].posted, mine))
 }
@@ -106,7 +110,9 @@ function twin(post: Post, place: PlaceId, all: Post[]) {
 export const postedBefore = (post: Post, place: PlaceId, all: Post[]) =>
   all.find((p) => p.id !== post.id && p.spots[place].posted?.print === post.video.print)
 
-export const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+export const day = (iso: string, year = true) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}) })
+/** The day on this device's calendar, the way a date field writes it. */
+export const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA')
 
 export function approve(post: Post, place: PlaceId, all: Post[], fileHere: boolean, now: string): Outcome {
   const s = post.spots[place]
@@ -140,8 +146,28 @@ export function readLink(place: PlaceId, raw: string): { link: string } | { why:
   } catch { return { why } }
 }
 
-function linkTaken(post: Post, place: PlaceId, link: string, all: Post[]) {
-  return link !== '' && all.some((p) => PLACES.some((q) => (p.id !== post.id || q !== place) && p.spots[q].posted?.link === link))
+/** What a link points at. One video has many addresses, so its id is compared and not the whole link. Letters count as typed: aB and ab are two videos. */
+function target(link: string): string {
+  const { hostname, pathname, searchParams, search } = new URL(link)
+  const host = hostname.replace(/^(www|m)\./, '')
+  const id = host === 'youtu.be' ? /^\/([\w-]+)/.exec(pathname)?.[1]
+    : host === 'youtube.com' ? /^\/(?:shorts|live|embed)\/([\w-]+)/.exec(pathname)?.[1] ?? (pathname === '/watch' ? searchParams.get('v') : null)
+    : host === 'instagram.com' ? /^(?:\/[^/]+)?\/(?:p|reels?|tv)\/([\w-]+)/.exec(pathname)?.[1]
+    : /\/(?:video|photo)\/(\d+)/.exec(pathname)?.[1]
+  if (id) return `${host === 'youtu.be' ? 'youtube.com' : host} ${id}`
+  // The short links of TikTok have their id in the path. What comes after the question mark says who shared it.
+  return `${host}${pathname.replace(/\/$/, '')}${host.endsWith('tiktok.com') ? '' : search}`
+}
+const PERSON: Record<PlaceId, RegExp> = { instagram: /^\/[^/]+(\/(reels|tagged))?\/?$/, youtube: /^\/(@|(channel|c|user)\/)/, tiktok: /^\/@[^/]+\/?$/ }
+
+/** A link for a mark, or why it cannot be one. A link that was saved earlier does not pass here, so old lists still open. */
+function newLink(post: Post, place: PlaceId, raw: string, all: Post[]): { link: string } | { why: string } {
+  const read = readLink(place, raw)
+  if ('why' in read || !read.link) return read
+  if (PERSON[place].test(new URL(read.link).pathname)) return { why: `That link goes to a profile or channel, not to one post. It should look like ${PLACE[place].example}` }
+  const mine = target(read.link)
+  const taken = all.some((p) => PLACES.some((q) => { const link = p.spots[q].posted?.link; return (p.id !== post.id || q !== place) && link && target(link) === mine }))
+  return taken ? { why: 'That link already belongs to another post in your list.' } : read
 }
 
 export function markPosted(post: Post, place: PlaceId, rawLink: string, all: Post[], now: string): Outcome {
@@ -153,21 +179,30 @@ export function markPosted(post: Post, place: PlaceId, rawLink: string, all: Pos
   if (!s.approved) return no(`Approve the ${name} post first.`)
   const before = twin(settled, place, all)?.spots[place].posted
   if (before) return no(`You already posted this exact video and text to ${name} on ${day(before.at)}. It was not marked again.`)
-  const read = readLink(place, rawLink)
+  const read = newLink(settled, place, rawLink, all)
   if ('why' in read) return no(read.why)
-  if (linkTaken(settled, place, read.link, all)) return no('That link already belongs to another post in your list.')
-  return { ok: true, post: { ...withSpot(settled, place, { posted: { ...s.approved, at: now, link: read.link } }), changed: now } }
+  return { ok: true, post: { ...withSpot(settled, place, { posted: { ...s.approved, at: now, link: read.link, file: settled.video.name, name: shortName(settled) } }), changed: now } }
 }
 
 /** For a post that had no link yet, such as one scheduled on the site itself. */
 export function addLink(post: Post, place: PlaceId, rawLink: string, all: Post[], now: string): Outcome {
   const { posted } = post.spots[place]
   if (!posted) return no(`Mark the ${PLACE[place].short} post as posted first.`)
-  const read = readLink(place, rawLink)
+  const read = newLink(post, place, rawLink, all)
   if ('why' in read) return no(read.why)
   if (!read.link) return no('Paste the link first.')
-  if (linkTaken(post, place, read.link, all)) return no('That link already belongs to another post in your list.')
   return { ok: true, post: { ...withSpot(post, place, { posted: { ...posted, link: read.link } }), changed: now } }
+}
+
+/** Puts the day of a mark right. A mark gets the day it was made on, and that is not always the day the video went out. */
+export function setDay(post: Post, place: PlaceId, to: string, now: string): Outcome {
+  const { posted } = post.spots[place]
+  if (!posted) return no(`Mark the ${PLACE[place].short} post as posted first.`)
+  const noon = new Date(`${to}T12:00:00`)
+  if (Number.isNaN(noon.getTime()) || dateOf(noon.toISOString()) !== to || noon.getFullYear() < 2000) return no('Choose a day first.')
+  if (to > dateOf(now)) return no('That day has not come yet.')
+  if (to === dateOf(posted.at)) return { ok: true, post }
+  return { ok: true, post: { ...withSpot(post, place, { posted: { ...posted, at: to === dateOf(now) ? now : noon.toISOString() } }), changed: now } }
 }
 
 /** Takes back a mark made by mistake. The approval stays only if the text and file are still the same. */
@@ -188,4 +223,33 @@ export const nameOf = (post: Post) => {
     if (line) return line
   }
   return post.video.name
+}
+const start = (s: string, most: number) => [...s].slice(0, most).join('')
+/** Kept with a mark. A first line can be a whole caption, so only its start is. */
+const shortName = (post: Post) => start(nameOf(post), 200)
+
+/**
+ * What went out, where the post says something else by now: another title, or another video. Empty when nothing differs.
+ * Older marks do not have the file name. That is said, and never guessed from the video the post has today.
+ */
+export function wentAs(post: Post, place: PlaceId): string {
+  const mark = post.spots[place].posted
+  if (!mark) return ''
+  const today = shortName(post)
+  const called = mark.name === undefined ? mark.title.trim() || mark.text.trim().split('\n')[0]! : mark.name === mark.file && !mark.title && !mark.text ? '' : mark.name
+  const differs = mark.name === undefined ? called !== today && !same(mark, { ...exact(post, place), print: mark.print }) : mark.name !== today
+  const short = start(called, 60)
+  const as = !differs ? '' : called ? ` as “${short}${short === called ? '' : '…'}”` : today === post.video.name ? '' : ' without text'
+  return as + (mark.print === post.video.print ? '' : mark.file === undefined ? ' with another video (its file name was not kept)' : ` with ${mark.file}`)
+}
+
+/** One line about a post for the list: its file, when it was made here, and what went out where on which day. */
+export function about(post: Post, now: string): string {
+  const out = PLACES.flatMap((p) => { const { posted } = post.spots[p]; return posted ? [{ p, at: posted.at }] : [] })
+  const year = [post.made, ...out.map((o) => o.at)].some((at) => new Date(at).getFullYear() !== new Date(now).getFullYear())
+  return [
+    nameOf(post) === post.video.name ? '' : post.video.name,
+    `made ${day(post.made, year)}`,
+    ...out.map(({ p, at }, i) => `${i ? '' : 'posted to '}${PLACE[p].short} ${day(at, year)}${wentAs(post, p)}`),
+  ].filter(Boolean).join(', ')
 }

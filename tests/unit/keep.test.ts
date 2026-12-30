@@ -22,7 +22,7 @@ class Box {
 }
 const again = (posts: Post[]) => { const box = new Box(); expect(new Store(() => box).change(() => posts)).toBe(true); return new Store(() => box).get() }
 /** A link of exactly this length. */
-const at = (n: number) => `https://www.instagram.com/${'a'.repeat(n - 'https://www.instagram.com/'.length)}`
+const at = (n: number) => `https://www.instagram.com/reel/${'a'.repeat(n - 'https://www.instagram.com/reel/'.length)}`
 /** The file the page offers when this is what the browser holds. */
 const rescue = (raw: string, aside?: string) => { const box = new Box(); box.data.set(KEY, raw); if (aside) box.data.set(ASIDE, aside); return new Store(() => box).get().damaged! }
 const long = 'x'.repeat(LONGEST)
@@ -55,7 +55,7 @@ describe('every field, at the longest the page takes', () => {
     const post = must(markPosted(approved('instagram'), 'instagram', at(LONGEST_LINK), [], T3))
     expect(again([post]).posts).toEqual([post])
     expect(readLink('instagram', at(LONGEST_LINK + 1))).toMatchObject({ why: expect.stringContaining('too long') })
-    expect(readLink('instagram', `instagram.com/${'é'.repeat(LONGEST_LINK / 2)}`)).toMatchObject({ why: expect.stringContaining('too long') })
+    expect(readLink('instagram', `instagram.com/reel/${'é'.repeat(LONGEST_LINK / 2)}`)).toMatchObject({ why: expect.stringContaining('too long') })
   })
   test('a change that could not be read back is not made, and it is said', () => {
     const box = new Box()

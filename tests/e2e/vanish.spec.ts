@@ -116,7 +116,7 @@ test('a backup that brings back a removed posted mark says so', async ({ page })
   await expect(page.getByText('These are marked as posted here now, because the backup says so:')).toBeVisible()
   await page.getByRole('link', { name: 'How we sharpen a chisel, Instagram' }).click()
   await page.getByRole('button', { name: 'Instagram Reels' }).click()
-  await expect(page.getByText(/^Posted [A-Z]/)).toBeVisible()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
 })
 
 test('with two videos to choose from, the page says which one the details belong to', async ({ page }) => {
