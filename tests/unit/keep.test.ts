@@ -209,14 +209,14 @@ describe('what changed since this screen was drawn', () => {
     expect(see(ready(), write(ready(), 'tiktok', { caption: 'Elsewhere' }, T3))).toBeNull()
   })
   test('the video, the text, or the mark', () => {
-    expect(see(ready(), swapVideo(ready(), facts({ print: B }), T3))).toContain('The video of this post was changed elsewhere.')
-    expect(see(ready(), write(ready(), null, { caption: 'New' }, T3))).toContain('The text of this post was changed elsewhere.')
+    expect(see(ready(), swapVideo(ready(), facts({ print: B }), T3))).toContain('The video of this post was changed in another tab or by a backup.')
+    expect(see(ready(), write(ready(), null, { caption: 'New' }, T3))).toContain('The text of this post was changed in another tab or by a backup.')
     const marked = posted('instagram')
-    expect(see(marked, unpost(marked, 'instagram', T3))).toContain('changed elsewhere')
+    expect(see(marked, unpost(marked, 'instagram', T3))).toContain('changed in another tab or by a backup')
     expect(see(marked, write(marked, null, { caption: 'New' }, T3))).toBeNull()
   })
   test('a mark that has a link by now is not the same mark', () => {
-    expect(see(posted('instagram'), posted('instagram', ready(), 'instagram.com/reel/a'))).toContain('changed elsewhere')
+    expect(see(posted('instagram'), posted('instagram', ready(), 'instagram.com/reel/a'))).toContain('changed in another tab or by a backup')
   })
 })
 

@@ -1,6 +1,7 @@
 import type { Facts } from './checks.ts'
+import { joinBackup } from './join.ts'
 import { type PlaceId, PLACES } from './limits.ts'
-import { type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
+import { type Aside, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
 import { LONGEST, LONGEST_LINK, type Words } from './text.ts'
 
 /** Reading posts from outside: a backup file, or what this browser saved earlier. Nothing is trusted until its shape has been checked. */
@@ -46,14 +47,25 @@ const spot = (v: unknown, place: PlaceId): Spot => {
     }),
   }
 }
+const KINDS = ['title', 'caption', 'tags', 'video', 'posted', 'back'] as const
+const kept = (v: unknown): Aside => {
+  const r = rec(v)
+  const what = KINDS.find((k) => k === r.what)
+  const place = maybe(r.place, (p) => PLACES.find((q) => q === p) ?? (() => { throw new Bad() })())
+  if (!what || (what === 'posted' && !place)) throw new Bad()
+  return { what, place, text: str(r.text) }
+}
 const post = (v: unknown): Post => {
   const r = rec(v)
   const spots = rec(r.spots)
   const id = str(r.id, 60)
   if (!/^[\w-]+$/.test(id)) throw new Bad()
+  if (r.aside !== undefined && !Array.isArray(r.aside)) throw new Bad()
+  const aside = (r.aside ?? []).map(kept)
   return settle({
     id, made: time(r.made), changed: time(r.changed), video: video(r.video), words: words(r.words),
     spots: { instagram: spot(spots.instagram, 'instagram'), youtube: spot(spots.youtube, 'youtube'), tiktok: spot(spots.tiktok, 'tiktok') },
+    ...(aside.length ? { aside } : {}),
   })
 }
 
@@ -129,10 +141,7 @@ export function broughtBack(here: Post[], from: Post[]): { id: string; place: Pl
   })
 }
 
-/**
- * Puts a backup together with what is here. Nothing is deleted. Where both have a post, the one changed last is kept,
- * but a mark that says posted always survives, so an old backup can never lead to posting something twice.
- */
+/** Puts a backup together with what is here. Nothing is deleted. */
 export function merge(here: Post[], from: Post[]): { posts: Post[]; added: number; updated: number; same: number } {
   const byId = new Map(here.map((p) => [p.id, p]))
   let added = 0
@@ -140,13 +149,7 @@ export function merge(here: Post[], from: Post[]): { posts: Post[]; added: numbe
   for (const b of from) {
     const a = byId.get(b.id)
     if (!a) { byId.set(b.id, b); added++; continue }
-    const base = b.changed > a.changed ? b : a
-    const spots = { ...base.spots }
-    for (const place of PLACES) {
-      const posted = base.spots[place].posted ?? a.spots[place].posted ?? b.spots[place].posted
-      if (posted) spots[place] = { ...spots[place], posted }
-    }
-    const both = { ...base, spots }
+    const both = joinBackup(a, b)
     if (JSON.stringify(both) !== JSON.stringify(a)) { byId.set(b.id, both); updated++ }
   }
   return { posts: [...byId.values()], added, updated, same: from.length - added - updated }

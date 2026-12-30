@@ -3,12 +3,20 @@ import { day, nameOf, newPost, placesOn, type Post, statusOf } from '../posts.ts
 import { Badge, Heading, PickVideo } from './kit.tsx'
 import { hold, now, store, useSaved } from './state.ts'
 
-const SAID = { draft: <Badge kind="plain">Draft</Badge>, approved: <Badge kind="info">Approved</Badge>, posted: <Badge kind="good">Posted</Badge> }
+/** One thing about a post. Something that waits for an answer comes first. */
+function Mark({ post, posted }: { post: Post; posted: number }) {
+  if (post.aside) return <Badge kind="warn">Needs a look</Badge>
+  switch (statusOf(post)) {
+    case 'draft': return <Badge kind="plain">Draft</Badge>
+    case 'approved': return <Badge kind="info">Approved</Badge>
+    case 'part': return <Badge kind="plain">{posted} of {placesOn(post).length} posted</Badge>
+    case 'posted': return <Badge kind="good">Posted</Badge>
+  }
+}
 
 function Row({ post }: { post: Post }) {
-  const status = statusOf(post)
   const posted = placesOn(post).filter((p) => post.spots[p].posted).map((p) => PLACE[p].short)
-  const step = status === 'draft' ? 'check' : 'post'
+  const step = statusOf(post) === 'draft' ? 'check' : 'post'
   const name = nameOf(post)
   return (
     <li>
@@ -16,7 +24,7 @@ function Row({ post }: { post: Post }) {
         <span className="name">{name}</span>
         <span className="note">{[name === post.video.name ? '' : post.video.name, day(post.made), posted.length ? `posted to ${posted.join(', ')}` : ''].filter(Boolean).join(', ')}</span>
       </a>
-      {SAID[status]}
+      <Mark post={post} posted={posted.length} />
     </li>
   )
 }

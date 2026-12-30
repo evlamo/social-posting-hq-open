@@ -14,7 +14,12 @@ export type Spot = {
   cleared: 'text' | 'video' | null
   posted: (Seal & { link: string }) | null
 }
-export type Post = { id: string; made: string; changed: string; video: Facts; words: Words; spots: Record<PlaceId, Spot> }
+/**
+ * Something that two tabs, or this browser and a backup, had differently. The post can hold one of them, so the other is kept here until the person decides.
+ * title, caption, tags: the other text. video: the name of the other file. posted: a mark that stayed, or a second link. back: the post was deleted in one tab only.
+ */
+export type Aside = { what: keyof Words | 'video' | 'posted' | 'back'; place: PlaceId | null; text: string }
+export type Post = { id: string; made: string; changed: string; video: Facts; words: Words; spots: Record<PlaceId, Spot>; aside?: Aside[] }
 export type Outcome = { ok: true; post: Post } | { ok: false; why: string }
 
 const no = (why: string): Outcome => ({ ok: false, why })
@@ -28,7 +33,7 @@ export const wordsFor = (post: Post, place: PlaceId) => post.spots[place].own ??
 export const exact = (post: Post, place: PlaceId) => compose(place, wordsFor(post, place))
 const same = (a: Exact & { print: string }, b: Exact & { print: string }) => a.print === b.print && a.title === b.title && a.text === b.text
 
-/** Takes away every approval that no longer matches the text and the file. Every change to a post passes through here. */
+/** Takes away every approval that no longer matches the text and the file, and the word that a mark stayed once it is gone. Every change to a post passes through here. */
 export function settle(post: Post): Post {
   const spots = { ...post.spots }
   for (const place of PLACES) {
@@ -38,7 +43,9 @@ export function settle(post: Post): Post {
     if (same(s.approved, { ...exact(post, place), print })) continue
     spots[place] = { ...s, approved: null, cleared: s.approved.print === print ? 'text' : 'video' }
   }
-  return { ...post, spots }
+  const { aside, ...rest } = post
+  const left = aside?.filter((a) => a.what !== 'posted' || a.text || spots[a.place!].posted)
+  return { ...rest, spots, ...(left?.length ? { aside: left } : {}) }
 }
 
 const touch = (post: Post, now: string): Post => settle({ ...post, changed: now })
@@ -54,7 +61,25 @@ export const shareText = (post: Post, place: PlaceId, now: string): Post => (pos
 export const turn = (post: Post, place: PlaceId, on: boolean, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { on }), now))
 export const swapVideo = (post: Post, video: Facts, now: string): Post => touch({ ...post, video }, now)
 
-export const MOVED = 'The video of this post was changed elsewhere.'
+const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text
+/** Done with something that was kept beside the post. */
+export function dropAside(post: Post, a: Aside, now: string): Post {
+  const { aside = [], ...rest } = post
+  const left = aside.filter((b) => !isAside(a, b))
+  return { ...rest, changed: now, ...(left.length ? { aside: left } : {}) }
+}
+/** Puts the kept text in its field. What was in the field is kept instead, so this can be turned back. */
+export function swapAside(post: Post, a: Aside, now: string): Post {
+  const { what, place, text } = a
+  if (what === 'video' || what === 'posted' || what === 'back' || (place && post.spots[place].posted)) return post
+  const old = (place ? wordsFor(post, place) : post.words)[what]
+  const next = write(dropAside(post, a, now), place, { [what]: text }, now)
+  return old.trim() ? { ...next, aside: [...(next.aside ?? []), { what, place, text: old }] } : next
+}
+
+/** Who else can change a post. Said the same way everywhere. */
+export const OTHER = 'in another tab or by a backup'
+export const MOVED = `The video of this post was changed ${OTHER}.`
 
 /**
  * What another tab or a backup changed for this place since `seen` was drawn. A yes only counts for what the person saw.
@@ -62,10 +87,10 @@ export const MOVED = 'The video of this post was changed elsewhere.'
  */
 export function changedSince(seen: Post, post: Post, place: PlaceId): string | null {
   const [was, is] = [seen.spots[place].posted, post.spots[place].posted]
-  if (was) return JSON.stringify(was) === JSON.stringify(is) ? null : `This ${PLACE[place].short} post was changed elsewhere. Look at it again first.`
+  if (was) return JSON.stringify(was) === JSON.stringify(is) ? null : `This ${PLACE[place].short} post was changed ${OTHER}. Look at it again first.`
   if (is) return null
   if (seen.video.print !== post.video.print) return `${MOVED} Look at it again first.`
-  return same({ ...exact(seen, place), print: '' }, { ...exact(post, place), print: '' }) ? null : 'The text of this post was changed elsewhere. Read it again first.'
+  return same({ ...exact(seen, place), print: '' }, { ...exact(post, place), print: '' }) ? null : `The text of this post was changed ${OTHER}. Read it again first.`
 }
 
 /** What has to be fixed before this place can be approved. */
@@ -148,12 +173,13 @@ export function addLink(post: Post, place: PlaceId, rawLink: string, all: Post[]
 /** Takes back a mark made by mistake. The approval stays only if the text and file are still the same. */
 export const unpost = (post: Post, place: PlaceId, now: string): Post => touch(withSpot(post, place, { posted: null }), now)
 
-export type Status = 'draft' | 'approved' | 'posted'
+/** part: posted to some places and not to others yet. */
+export type Status = 'draft' | 'approved' | 'part' | 'posted'
 export const placesOn = (post: Post) => PLACES.filter((p) => post.spots[p].on || post.spots[p].posted)
 export function statusOf(post: Post): Status {
   const on = placesOn(post).map((p) => post.spots[p])
-  if (!on.length || on.some((s) => !s.posted && !s.approved)) return 'draft'
-  return on.every((s) => s.posted) ? 'posted' : 'approved'
+  if (on.some((s) => s.posted)) return on.every((s) => s.posted) ? 'posted' : 'part'
+  return on.length && on.every((s) => s.approved) ? 'approved' : 'draft'
 }
 export const nameOf = (post: Post) => {
   const own = PLACES.map((p) => post.spots[p].own).filter((o) => o !== null)

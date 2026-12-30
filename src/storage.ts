@@ -1,4 +1,5 @@
-import { bundle, merge, pack, type Sifted, sift } from './backup.ts'
+import { bundle, pack, type Sifted, sift } from './backup.ts'
+import { back, join } from './join.ts'
 import type { Post } from './posts.ts'
 
 /**
@@ -19,6 +20,8 @@ export class Store {
   private view: View = { posts: [], trouble: null, damaged: null }
   /** The saved list as this tab last read or wrote it. */
   private saved: Post[] = []
+  /** Each post as it was saved when this tab last read it. What is different on screen was changed in this tab. */
+  private base: ReadonlyMap<string, Post> = new Map()
   /** Posts that could not be read. They stay in the saved list as they are, and every save writes them back. */
   private unread: unknown[] = []
   /** Why what is on screen is not saved yet. Null when it is. */
@@ -50,7 +53,9 @@ export class Store {
         return
       }
     }
-    const posts = this.behind ? onTop(this.saved, this.view.posts, read.posts) : read.posts
+    const posts = this.behind ? onTop(this.base, this.view.posts, read.posts) : read.posts
+    // A post with unsaved work that was deleted in another tab is still compared with how it was last saved.
+    this.base = byId([...posts.flatMap((p) => this.base.get(p.id) ?? []), ...read.posts])
     this.saved = read.posts
     this.unread = read.unread
     this.view = this.look(posts)
@@ -84,7 +89,7 @@ export class Store {
     this.show(this.view)
   }
 
-  /** Every change starts from the newest saved list, so two open tabs do not undo each other. */
+  /** Changes the list, or a post by a rule that looks at the newest copy. Starts from the newest saved list, so two open tabs do not undo each other. */
   readonly change = (fn: (posts: Post[]) => Post[]): boolean => {
     try { this.load() } catch { /* The copy on screen is still good. */ }
     const next = fn(this.view.posts)
@@ -100,6 +105,7 @@ export class Store {
       this.box.setItem(KEY, raw)
       this.behind = null
       this.saved = posts
+      this.base = byId(posts)
       this.show(this.look(posts))
       return true
     } catch (e) {
@@ -109,16 +115,30 @@ export class Store {
     }
   }
 
-  /** Changes one post. */
-  readonly edit = (id: string, fn: (post: Post) => Post): boolean => this.change((posts) => posts.map((p) => (p.id === id ? fn(p) : p)))
+  /**
+   * Changes one post the way it is on this screen. Only what this tab changed is saved, on top of whatever is saved by now.
+   * If another tab changed the same thing meanwhile, both are kept.
+   */
+  readonly edit = (id: string, fn: (post: Post) => Post): boolean => {
+    const seen = this.view.posts.find((p) => p.id === id)
+    if (!seen) return this.change((posts) => posts)
+    const was = this.base.get(id)
+    const mine = fn(seen)
+    return this.change((posts) => posts.map((p) => {
+      if (p.id !== id) return p
+      const there = this.saved.find((x) => x.id === id)
+      return there ? join(was, mine, there) : was ? back(mine) : mine
+    }))
+  }
 
-  /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown. */
-  readonly drop = () => {
-    if (!this.box) return
-    const shown = this.view.damaged
+  /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown: if there is more by now, nothing goes and the answer is false. */
+  readonly drop = (shown = this.view.damaged): boolean => {
+    if (!this.box) return false
+    let same = true
     try {
       this.load()
-      if (this.view.damaged === shown) {
+      same = this.view.damaged === shown
+      if (same) {
         if (this.unread.length) this.box.setItem(KEY, pack(this.saved))
         this.box.removeItem(ASIDE)
         this.unread = []
@@ -126,26 +146,26 @@ export class Store {
       }
     } catch { /* It stays, and so does the notice. */ }
     this.show(this.view)
+    return same
   }
 }
 
 const text = (p: Post | undefined) => JSON.stringify(p)
+const byId = (posts: Post[]): ReadonlyMap<string, Post> => new Map(posts.map((p) => [p.id, p]))
 
-/** Puts work that could not be saved yet on top of what another tab saved since. Only what this tab changed wins over the saved list. */
-function onTop(before: Post[], mine: Post[], theirs: Post[]): Post[] {
-  const was = new Map(before.map((p) => [p.id, p]))
+/** Puts work that could not be saved yet on top of what another tab saved since. Only what this tab changed goes over the saved list. */
+function onTop(was: ReadonlyMap<string, Post>, mine: Post[], theirs: Post[]): Post[] {
   const now = new Map(theirs.map((p) => [p.id, p]))
+  const kept = new Set(mine.map((p) => p.id))
   const out: Post[] = []
   for (const p of mine) {
     const [old, there] = [was.get(p.id), now.get(p.id)]
-    now.delete(p.id)
-    if (text(p) === text(old)) { if (there) out.push(there) }
-    else if (!there || text(there) === text(old)) out.push(p)
-    else out.push(...merge([there], [p]).posts)
+    if (there) out.push(join(old, p, there))
+    else if (!old) out.push(p)
+    else if (text(p) !== text(old)) out.push(back(p))
   }
-  const kept = new Set(mine.map((p) => p.id))
   // What is left is new in the other tab, or was deleted here. A post deleted here comes back only if it was changed there since.
-  for (const p of now.values()) if (!kept.has(p.id) && text(p) !== text(was.get(p.id))) out.push(p)
+  for (const p of theirs) if (!kept.has(p.id) && text(p) !== text(was.get(p.id))) out.push(was.has(p.id) ? back(p) : p)
   return out
 }
 
