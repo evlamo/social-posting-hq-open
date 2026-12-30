@@ -301,13 +301,13 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
   return (
     <form onSubmit={(e) => { e.preventDefault(); mark() }}>
       <ol className="hand">
-        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>}
-        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>}
         <li>
           {why('save') && <p role="alert" className="refused">{why('save')}</p>}
           {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}
         </li>
         <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
+        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>}
+        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
       </ol>
       <button type="submit" className="button main">Mark as posted</button>

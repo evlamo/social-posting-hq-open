@@ -1,15 +1,11 @@
 /** Makes the pictures in docs/images from the built page. Needs Google Chrome, because the test browser cannot show MP4 video. */
-import { execFileSync, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
-const CLIP = 'tests/clips/chisel.mp4'
-mkdirSync('tests/clips', { recursive: true })
+/** The clip of the page's own sample. */
+const CLIP = 'public/sample.mp4'
 mkdirSync('docs/images', { recursive: true })
-execFileSync('ffmpeg', [
-  '-v', 'error', '-y', '-f', 'lavfi', '-i', 'gradients=size=1080x1920:rate=30:duration=12:c0=0x2f4858:c1=0xd8a25e:x0=200:y0=0:x1=900:y1=1900:speed=0.00001',
-  '-f', 'lavfi', '-i', 'sine=frequency=330:duration=12', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-movflags', '+faststart', CLIP,
-])
 const server = spawn('node', ['scripts/serve.ts', '4393'], { stdio: ['ignore', 'pipe', 'inherit'] })
 await new Promise((done) => { server.stdout.once('data', done) })
 const browser = await chromium.launch({ channel: 'chrome' })

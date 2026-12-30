@@ -129,6 +129,13 @@ test('the question says when the text it was posted with goes away too', async (
   await expect(page.getByRole('dialog')).toContainText(GONE)
 })
 
+test('the site is open before anything is copied, so the second copy does not wipe a first one that was not pasted yet', async ({ page }) => {
+  await ready(page, 'YouTube')
+  await expect(page.locator('.hand > li')).toHaveCount(5)
+  const names = await page.locator('.hand .button').evaluateAll((all) => all.map((e) => e.textContent))
+  expect(names).toEqual(['Save the video', 'Open YouTube in a new tab', 'Copy title', 'Copy description'])
+})
+
 test('a missing title is one press away from the field for it', async ({ page }) => {
   await choose(page)
   await step(page, 'Approve')

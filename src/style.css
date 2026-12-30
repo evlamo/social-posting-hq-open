@@ -93,7 +93,7 @@ main > .row ~ p:not(:empty) { margin-top: 16px; }
 .trouble .quiet { color: inherit; }
 
 .start { max-width: 560px; padding-top: 8vh; }
-.start h1 { font-size: 36px; }
+.start h1 { font-size: 36px; text-wrap: balance; }
 .start > p { margin-top: 16px; }
 .start .pick { margin-top: 28px; }
 .reading { min-height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
