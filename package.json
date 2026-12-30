@@ -1,7 +1,7 @@
 {
   "name": "social-posting-hq",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "Checks a short video for Instagram Reels, YouTube Shorts and TikTok, lets a person approve the exact post, and hands over the video and text to post by hand. Runs in the browser. Nothing is uploaded.",
   "license": "MIT",

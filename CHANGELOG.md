@@ -2,6 +2,46 @@
 
 What changed in Social Posting HQ, newest first.
 
+## 1.2.0, December 30, 2026
+
+Posts and backups from 1.0.0 and 1.1.0 open as they were.
+
+**The list says what went out**
+
+- A post that went out keeps its video. For another file, the page offers a new post.
+- Each mark keeps the file name and the name the post had. A mark from an older version that belongs to another video says that the file name was not kept.
+- The list shows the day a post was made and the day it went out. If you marked it on another day than you posted it, press **Change the day**.
+- The page says "Marked as posted", because it knows only what you pressed.
+- The Approve card no longer says "with other text" about the same text.
+- One link counts as the same one however it was shared. A link to a profile or channel is refused.
+
+**Your data**
+
+- Older text in a backup is kept beside yours, and you can take it. Before, it was dropped without a word.
+- The list and the Backup page say that the browser can clear your list, and show the day of the last backup. The page asks the browser to keep the list.
+- A second copy of the page on one domain can have its own list. The name of the page, the link to its code, the folder and the name of the saved list are in `src/site.ts`. The name of the list is the same as before.
+- On a phone, the message that nothing is saved stays in sight.
+
+**Checking and writing**
+
+- A hashtag that is in the caption already is not added again. The finished hashtags and a count that is too high show under the field.
+- **Start from the last post** copies the words and places of your last post, never its video or approval.
+- A wide video is "Worth a look" for TikTok, not "Fits", because TikTok gives no rule about shape that we could find.
+- The messages about frame rate on Instagram and MOV on TikTok say what each site's two pages say. Two more limits from Instagram's page for software are on the Limits page.
+- A video a little over a limit shows its length as 3:00.6, not 3:00.
+- Six months after a limit was read, a stop says so.
+
+**Posting**
+
+- On a small touch screen the steps for Instagram and TikTok start with the caption, and every place names its app.
+- Saving the video says that you can skip it if you still have the video.
+- A pasted link stays after a look at another place or step.
+
+**For developers**
+
+- Every message and the Limits page are built from the numbers in `src/limits.ts`.
+- New tests for faults that the old ones let through.
+
 ## 1.1.0, December 30, 2026
 
 - **Look around with a sample**, for when you have no video at hand. It is kept apart from your own posts and is gone when you close the tab.
