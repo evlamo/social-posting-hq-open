@@ -1,5 +1,6 @@
 import { AudioSampleSink, BlobSource, FLAC, Input, type InputAudioTrack, MATROSKA, MP3, MP4, MPEG_TS, OGG, QTFF, WAVE, WEBM } from 'mediabunny'
 import type { Facts } from './checks.ts'
+import { endMissing } from './end.ts'
 
 /** Playlist formats are left out on purpose: a playlist can point to other addresses, and nothing here may load from outside. */
 const FORMATS = [MP4, QTFF, WEBM, MATROSKA, MPEG_TS, MP3, WAVE, OGG, FLAC]
@@ -71,7 +72,7 @@ export async function readVideo(file: File, progress?: (done: number) => void): 
     const claimed = real(await orNull(input.getDurationFromMetadata()))
     const speed = await orNull(picture.computeFrameRateMetrics())
     const facts: Facts = {
-      name: file.name, bytes: file.size, print: '', width, height, seconds, claimed,
+      name: file.name, bytes: file.size, print: '', width, height, seconds, claimed, cut: await endMissing(file),
       rate: real(speed && speed.probedPacketCount > 1 ? speed.bestGuessFrameRate : null),
       type: NAMES[kind.mimeType] ?? kind.name, codec: await orNull(picture.getCodec()), sound: sound ? await listen(sound) : 'none',
     }

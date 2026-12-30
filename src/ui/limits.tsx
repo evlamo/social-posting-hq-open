@@ -6,11 +6,12 @@ const KIND = { help: '', developer: 'Written for software that posts', news: 'Ne
 
 export function Limits() {
   const all = Object.entries(LIMITS)
-  const read = all.map(([, l]) => l.checked).toSorted()[0]!
+  const days = [...new Set(all.map(([, l]) => l.checked))].toSorted().map((d) => day(`${d}T12:00:00`))
+  const read = days.length > 1 ? `from ${days[0]!} to ${days.at(-1)!}` : `on ${days[0]!}`
   return (
     <>
       <Heading title="Limits">Limits</Heading>
-      <p>Each one links to the page it came from. All were read on {day(`${read}T12:00:00`)}. Platforms change them without notice.</p>
+      <p>Each one links to the page it came from. All were read {read}. Platforms change them without notice.</p>
       {PLACES.map((place) => (
         <section key={place}>
           <h2>{PLACE[place].name}</h2>

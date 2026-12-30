@@ -32,6 +32,8 @@ describe('the limits file', () => {
     expect(LIMITS.ttCaption.says).toContain(n(MAX.ttCaption))
     expect(LIMITS.ttTags.says).toContain(n(MAX.ttTags))
     expect(LIMITS.ttPixels.says).toBe(`${MAX.ttShort} x ${MAX.ttLong} or higher`)
+    expect(LIMITS.igLengthApi.says).toContain(`${MAX.igShortest} seconds`)
+    expect(LIMITS.ttPixelsApi.says).toBe(`${MAX.ttSmallest} to ${n(MAX.ttBiggest)} pixels on each side`)
     expect(LIMITS.ttLength.says).toContain(n(MAX.ttSeconds / 60))
     expect(LIMITS.ttBytes.says).toContain(n(MAX.ttBytes / 1e9))
     expect(LIMITS.ttRate.says).toContain(`${MAX.ttSlowest} to ${MAX.ttFastest}`)
@@ -74,8 +76,21 @@ describe('the video', () => {
     expect(see('instagram', 'Picture size', { width: 720, height: 1280 })).toBe('ok')
     expect(see('instagram', 'Picture size', { width: 719, height: 1280 })).toBe('warn')
     expect(see('tiktok', 'Picture size', { width: 720, height: 1280 })).toBe('ok')
-    expect(see('tiktok', 'Picture size', { width: 720, height: 1279 })).toBe('bad')
     expect(see('youtube', 'Picture size', { width: 100, height: 200 })).toBe('open')
+  })
+  test('TikTok\'s two pages disagree about size, so only what both refuse is a stop', () => {
+    for (const [width, height] of [[720, 1279], [1080, 1080], [1082, 1080], [718, 1280], [480, 848], [360, 640], [640, 360]] as const)
+      expect(see('tiktok', 'Picture size', { width, height }), `${width} x ${height}`).toBe('warn')
+    expect(see('tiktok', 'Picture size', { width: 358, height: 640 })).toBe('bad')
+    expect(see('tiktok', 'Picture size', { width: 1280, height: 720 })).toBe('ok')
+    expect(see('tiktok', 'Picture size', { width: 2304, height: 4096 })).toBe('ok')
+    expect(see('tiktok', 'Picture size', { width: 2304, height: 4098 })).toBe('warn')
+  })
+  test('Instagram names 3 seconds as the shortest, on its page for software only, so less is a warning', () => {
+    expect(see('instagram', 'Length', { seconds: 3 })).toBe('ok')
+    expect(see('instagram', 'Length', { seconds: 2.95 })).toBe('ok')
+    expect(see('instagram', 'Length', { seconds: 1 })).toBe('warn')
+    expect(see('tiktok', 'Length', { seconds: 1 })).toBe('ok')
   })
   test('length, at the limit and just past it', () => {
     expect(see('youtube', 'Length', { seconds: 180 })).toBe('ok')
@@ -99,6 +114,10 @@ describe('the video', () => {
     expect(see('tiktok', 'File', { seconds: 20, claimed: 20.4 })).toBeUndefined()
     expect(see('tiktok', 'File', { seconds: 20, claimed: null })).toBeUndefined()
     expect(see('tiktok', 'File', { seconds: 8, claimed: 20 })).toBe('warn')
+  })
+  test('a file with its end missing is pointed out, also when its length looks right', () => {
+    for (const p of PLACES) expect(see(p, 'File', { cut: true })).toBe('warn')
+    expect(see('tiktok', 'File', { cut: false })).toBeUndefined()
   })
   test('sound', () => {
     for (const p of PLACES) {

@@ -12,6 +12,8 @@ export type Facts = {
   seconds: number | null
   /** The length the file gives for itself. When it holds much less than that, part of it is missing. */
   claimed: number | null
+  /** The file itself says that its end is missing. See end.ts. Left out in lists saved before this was checked. */
+  cut?: boolean
   rate: number | null
   type: string | null
   codec: string | null
@@ -65,7 +67,11 @@ function pixels(place: PlaceId, f: Facts): Check {
   const long = Math.max(f.width, f.height)
   if (place === 'youtube') return { about, state: 'open', says: 'YouTube gives no smallest size for Shorts that we could find.' }
   if (place === 'instagram') return short < MAX.igPixels ? { about, state: 'warn', says: `Small. Instagram asks for at least ${MAX.igPixels} pixels, so it may look blurry.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
-  return short < MAX.ttShort || long < MAX.ttLong ? { about, state: 'bad', says: 'Too small. TikTok needs 720 x 1280 or higher.', limit } : { about, state: 'ok', says: 'Fits.', limit }
+  // TikTok's two pages disagree: the web upload page asks for 720 x 1280, the page for software takes 360 to 4096. Only what both refuse is a stop.
+  if (short < MAX.ttSmallest) return { about, state: 'bad', says: `Too small. TikTok needs at least ${MAX.ttSmallest} pixels on each side.`, limit: 'ttPixelsApi' }
+  if (short < MAX.ttShort || long < MAX.ttLong) return { about, state: 'warn', says: 'TikTok asks for 720 x 1280 or higher on its website, but takes smaller ones elsewhere. It may be refused.', limit }
+  if (long > MAX.ttBiggest) return { about, state: 'warn', says: 'Over 4,096 pixels. One of TikTok\'s pages stops there, so it may be refused.', limit: 'ttPixelsApi' }
+  return { about, state: 'ok', says: 'Fits.', limit }
 }
 
 function length(place: PlaceId, f: Facts): Check {
@@ -76,6 +82,7 @@ function length(place: PlaceId, f: Facts): Check {
   if (place === 'tiktok' && over(f.seconds, MAX.ttSeconds)) return { about, state: 'bad', says: 'Too long. TikTok takes up to 30 minutes.', limit }
   if (place === 'instagram' && over(f.seconds, MAX.igSeconds)) return { about, state: 'bad', says: 'Too long. A reel can be 20 minutes at most.', limit }
   if (place === 'instagram' && over(f.seconds, MAX.igReachSeconds)) return { about, state: 'warn', says: 'Over 3 minutes. Instagram will not recommend it to new audiences.', limit: 'igReach' }
+  if (place === 'instagram' && f.seconds < MAX.igShortest - SLACK) return { about, state: 'warn', says: 'Under 3 seconds. One of Instagram\'s pages starts there, so it may be refused.', limit: 'igLengthApi' }
   return { about, state: 'ok', says: 'Fits.', limit }
 }
 
@@ -87,8 +94,9 @@ function fileSize(place: PlaceId, f: Facts): Check {
 }
 
 function whole(f: Facts): Check | null {
-  if (!f.claimed || !f.seconds || f.claimed <= f.seconds * 1.05 + 0.5) return null
-  return { about: 'File', state: 'warn', says: `This file seems to stop early. It should run ${clock(f.claimed)} and holds ${clock(f.seconds)}. Save or download it again.` }
+  const about = 'File'
+  if (f.claimed && f.seconds && f.claimed > f.seconds * 1.05 + 0.5) return { about, state: 'warn', says: `This file seems to stop early. It should run ${clock(f.claimed)} and holds ${clock(f.seconds)}. Save or download it again.` }
+  return f.cut ? { about, state: 'warn', says: 'The end of this file is missing. Save or download it again.' } : null
 }
 
 function sound(f: Facts): Check {

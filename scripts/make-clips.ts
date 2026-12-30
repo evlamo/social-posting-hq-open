@@ -35,6 +35,8 @@ run('long.mp4', [...picture('720x1280', 190, 30), ...hush(190), ...H264, '-crf',
 run('sound.mp3', [...tone(2), '-c:a', 'libmp3lame'])
 run('turned.mp4', ['-display_rotation', '90', '-i', `${OUT}/wide.mp4`, '-c', 'copy'])
 if (!existsSync(`${OUT}/cut.mp4`)) { const whole = readFileSync(`${OUT}/tall.mp4`); writeFileSync(`${OUT}/cut.mp4`, whole.subarray(0, Math.floor(whole.length * 0.4))) }
+// Only the last bit is missing, so the length it gives is still about right.
+if (!existsSync(`${OUT}/clipped.mp4`)) { const whole = readFileSync(`${OUT}/tall.mp4`); writeFileSync(`${OUT}/clipped.mp4`, whole.subarray(0, Math.floor(whole.length * 0.92))) }
 // The list of what is inside sits at the end of this one, so half a file has no list at all.
 run('late.mp4', ['-i', `${OUT}/tall.mp4`, '-c', 'copy'])
 if (!existsSync(`${OUT}/unfinished.mp4`)) { const whole = readFileSync(`${OUT}/late.mp4`); writeFileSync(`${OUT}/unfinished.mp4`, whole.subarray(0, Math.floor(whole.length * 0.4))) }

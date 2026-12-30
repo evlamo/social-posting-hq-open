@@ -24,6 +24,19 @@ test('a file that stops early, such as a broken download, is pointed out', async
   await choose(page, 'tall.mp4')
   await expect(place(page, 'TikTok')).not.toContainText('stop early')
 })
+test('an MP4 with only its last bit missing is pointed out too', async ({ page }) => {
+  await choose(page, 'clipped.mp4')
+  for (const p of ['Instagram Reels', 'YouTube Shorts', 'TikTok']) await expect(place(page, p)).toContainText('The end of this file is missing.')
+})
+test('square and small clips are a warning on TikTok, because its two pages disagree', async ({ page }) => {
+  for (const name of ['square.mp4', 'small.mp4']) {
+    await choose(page, name)
+    await expect(place(page, 'TikTok').locator('.badge')).toHaveText('Worth a look')
+    await words(page)
+    await step(page, 'Approve')
+    await expect(page.getByRole('button', { name: 'Approve for TikTok' })).toBeVisible()
+  }
+})
 test('a wide clip cannot be approved for YouTube Shorts', async ({ page }) => {
   await choose(page, 'wide.mp4')
   await expect(place(page, 'YouTube Shorts')).toContainText('Wide. A Short has to be square or tall.')
@@ -76,7 +89,7 @@ test('three minutes exactly is fine', async ({ page }) => {
 })
 test('a small, slow clip', async ({ page }) => {
   await choose(page, 'small.mp4')
-  await expect(place(page, 'TikTok')).toContainText('Too small. TikTok needs 720 x 1280 or higher.')
+  await expect(place(page, 'TikTok')).toContainText('TikTok asks for 720 x 1280 or higher on its website')
   await choose(page, 'slow.mp4')
   await expect(place(page, 'Instagram Reels')).toContainText('at least 30 frames a second')
 })
