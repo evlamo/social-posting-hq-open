@@ -80,7 +80,8 @@ export async function handOver(seen: Post, place: PlaceId, name: string): Promis
     hold(seen.id, null)
     return `${mine.file.name} was changed or moved after you chose it. Choose it again.`
   }
-  saveFile(mine.file, name)
+  // Only the part that was just read. If the file grew since it was chosen, Firefox reads the old length but would save all of it.
+  saveFile(mine.file.slice(0, mine.file.size, mine.file.type), name)
   return null
 }
 

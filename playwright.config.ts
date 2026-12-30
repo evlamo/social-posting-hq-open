@@ -18,7 +18,7 @@ export default defineConfig({
   projects: more
     ? [
         { name: 'chrome', testMatch: ['flow.spec.ts', 'files.spec.ts'], use: { channel: 'chrome', viewport: computer } },
-        { name: 'firefox', testMatch: ['flow.spec.ts', 'files.spec.ts'], use: { browserName: 'firefox', viewport: computer } },
+        { name: 'firefox', testMatch: ['flow.spec.ts', 'files.spec.ts', 'tabs.spec.ts', 'together.spec.ts'], use: { browserName: 'firefox', viewport: computer } },
         { name: 'webkit', testMatch: ['flow.spec.ts', 'files.spec.ts'], use: { browserName: 'webkit', viewport: computer } },
         { name: 'webkit phone', testMatch: ['flow.spec.ts'], use: { browserName: 'webkit', isMobile: true, ...phone } },
       ]

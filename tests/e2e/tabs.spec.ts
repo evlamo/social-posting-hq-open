@@ -1,5 +1,5 @@
-import { appendFileSync, copyFileSync, readFileSync } from 'node:fs'
-import type { Page } from '@playwright/test'
+import { appendFileSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import type { Download, Page } from '@playwright/test'
 import { approve, choose, clip, expect, saved, step, test, words } from './help.ts'
 
 /** Two real tabs on one saved list. The rule: a file is only used for a post while it is the video saved with that post. */
@@ -316,8 +316,8 @@ test('Delete everything does not take posts this screen did not count', async ({
   await expect(other.getByText('That post is not here')).toBeVisible()
 })
 
-test('a file that was changed on disk after the approval is not handed over', async ({ page }, info) => {
-  const mine = info.outputPath('mine.webm')
+/** Approves a file for Instagram, changes it on disk, and presses Save the video. */
+async function changedOnDisk(page: Page, mine: string, change: () => void) {
   copyFileSync(clip('tall.webm'), mine)
   await page.goto('')
   await page.getByLabel('Choose a video').setInputFiles(mine)
@@ -325,11 +325,36 @@ test('a file that was changed on disk after the approval is not handed over', as
   await step(page, 'Approve')
   await approve(page, 'Instagram')
   await step(page, 'Post')
-  appendFileSync(mine, 'one more line')
-  let handed = 0
-  page.on('download', () => { handed++ })
+  change()
+  const handed: Download[] = []
+  page.on('download', (d) => { handed.push(d) })
   await page.getByRole('button', { name: 'Save the video' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'was changed or moved after you chose it' })).toBeVisible()
+  return handed
+}
+const REFUSED = 'was changed or moved after you chose it'
+
+test('a file that was changed on disk after the approval is not handed over', async ({ page, browserName }, info) => {
+  const mine = info.outputPath('mine.webm')
+  const handed = await changedOnDisk(page, mine, () => appendFileSync(mine, 'one more line'))
+  if (browserName === 'firefox') {
+    // Firefox reads a chosen file only as far as it went when it was chosen. What was added later must not be handed over.
+    await expect.poll(() => handed.length).toBe(1)
+    expect(readFileSync(await handed[0]!.path()).equals(readFileSync(clip('tall.webm'))), 'exactly the approved file').toBe(true)
+    return
+  }
+  await expect(page.getByRole('alert').filter({ hasText: REFUSED })).toBeVisible()
   await expect(page.getByLabel('Choose the video again')).toBeAttached()
-  expect(handed).toBe(0)
+  expect(handed).toHaveLength(0)
+})
+
+test('a file that has other bytes in the same length after the approval is not handed over', async ({ page }, info) => {
+  const mine = info.outputPath('mine.webm')
+  const handed = await changedOnDisk(page, mine, () => {
+    const bytes = readFileSync(mine)
+    bytes[bytes.length >> 1]! ^= 255
+    writeFileSync(mine, bytes)
+  })
+  await expect(page.getByRole('alert').filter({ hasText: REFUSED })).toBeVisible()
+  await expect(page.getByLabel('Choose the video again')).toBeAttached()
+  expect(handed).toHaveLength(0)
 })

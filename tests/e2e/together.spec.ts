@@ -216,8 +216,8 @@ test('a deleted post that comes back with unsaved words says so', async ({ page 
   await expect(page.getByText('Needs a look')).toHaveCount(0)
 })
 
-test('Copied goes away when the text beside it changes', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('Copied goes away when the text beside it changes', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await deaf(page)
   await choose(page)
   await words(page)
@@ -240,11 +240,15 @@ test('Copied goes away when the text beside it changes', async ({ page, context 
   await expect(page.getByText('Copied')).toBeVisible()
 })
 
+/** A real paste. Only Chromium lets a test fill the clipboard, so elsewhere the text is put in at once, the way a paste does. */
 async function paste(page: Page, context: BrowserContext, label: string) {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.evaluate(() => { window.scrollTo(0, 0); return navigator.clipboard.writeText('word '.repeat(20_001)) })
+  const text = 'word '.repeat(20_001)
+  const real = context.browser()!.browserType().name() === 'chromium'
+  if (real) await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.evaluate(() => window.scrollTo(0, 0))
+  if (real) await page.evaluate((t) => navigator.clipboard.writeText(t), text)
   await page.getByLabel(label, { exact: true }).click()
-  await page.keyboard.press('ControlOrMeta+V')
+  await (real ? page.keyboard.press('ControlOrMeta+V') : page.keyboard.insertText(text))
 }
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 } })
