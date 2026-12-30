@@ -1,6 +1,6 @@
 # Reference
 
-Every screen, check, count and limit.
+Every screen, check and count. The limits themselves are on the page, under [Limits](https://evlamo.github.io/social-posting-hq-open/#/limits).
 
 ## Checks
 
@@ -8,14 +8,14 @@ The page looks inside the file. It doesn't go by the file's name.
 
 | Check | Instagram Reels | YouTube Shorts | TikTok |
 |---|---|---|---|
-| Shape | Warns if it is not 9:16 | Stops a wide video | Shows it. No rule found |
-| Picture size | Warns if the short side is under 720 pixels | No rule found | Warns under 720 x 1280, either way up, and over 4,096 pixels. Stops under 360 pixels |
-| Length | Warns under 3 seconds and over 3 minutes, stops over 20 | Stops over 3 minutes | Stops over 30 minutes |
-| File size | No rule found | Stops over 256 GB | Stops at 10 GB |
+| Shape | Warns if it is not the tall shape Instagram fills the screen with | Stops a wide video | Shows it. No rule found |
+| Picture size | Warns if the short side is too small | No rule found | Warns if only one of its two pages takes it, either way up. Stops if neither does |
+| Length | Warns if it is very short, or too long to be shown to new audiences. Stops over the limit | Stops over the limit | Stops over the limit |
+| File size | No rule found | Stops over the limit | Stops at the limit |
 | Sound | Warns if there is none, or it is silent | Same | Same |
 | File type | Warns if not MP4 or MOV | Warns if not MP4, MOV or WebM | Warns for MOV, stops others that are not MP4 or WebM |
 | Video format | Warns if not H.264 or HEVC | Warns if not H.264 | Warns if not H.264, HEVC, VP8 or VP9 |
-| Frame rate | Warns under 30 a second | Not checked | Warns outside 23 to 60 a second |
+| Frame rate | Warns if it is too low | Not checked | Warns if it is too low or too high |
 
 One more warning shows when part of the file is missing: it holds much less video than it says it should, or an MP4, MOV or WebM file says that it goes on after its own end. This can't always be told. A file cut off exactly between two of its parts, and other file types, can pass without a warning. Play a downloaded video to the end before you approve it.
 
@@ -25,7 +25,7 @@ Anything your browser can't read says **Could not check**. It is never shown as 
 
 ### Where a platform's own pages disagree
 
-Each platform has pages for people who post and pages for software that posts. Some numbers differ. For picture size and file type, this page stops only what both refuse. For length and hashtags it goes by the page for people, because you post by hand.
+Each platform has pages for people who post and pages for software that posts. Some numbers differ. For picture size and file type, this page stops only what both refuse. For length and hashtags it goes by the page for people, because you post by hand. A test compares this table with the Limits page.
 
 | | For people who post | For software that posts | What this page does |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 
 **Counting.** The counts are for the exact text that will be copied, so the caption's count includes the hashtags and the empty line. A line break counts as 1. A plain letter counts as 1. Most emoji count as 2 or more, which is how TikTok's documents describe it. Instagram and YouTube don't say how they count emoji, so the number may be a little higher than theirs. Hashtags in the caption count as well, and for YouTube those in the title too.
 
-**What stops an approval:** text or hashtags over the limit on Instagram, a caption over the limit on TikTok, a title or description over YouTube's limit, more than 60 hashtags on YouTube, no title for YouTube, and < or > in YouTube text. More than 5 hashtags on TikTok only warns.
+**What stops an approval:** text or hashtags over the limit on Instagram, a caption over the limit on TikTok, a title or description over YouTube's limit, so many hashtags that YouTube ignores them all, no title for YouTube, and < or > in YouTube text. Too many hashtags on TikTok only warns, because no page of TikTok confirms that limit.
 
 **The most one field can hold** is 100,000 characters, far above any platform's limit, and 5,000 for a link. A longer paste is not taken: the field keeps what it had, and a message under it says so.
 
@@ -102,59 +102,4 @@ A backup is a JSON file you can open in a text editor. It is not encrypted. One 
 
 ## Platform limits
 
-All read on December 29 and 30, 2026. "Written for software that posts" means the platform states it in its pages for developers, and the tool has no such number for posting by hand. The site you see may differ.
-
-### Instagram Reels
-
-| | Limit | Read at | Note |
-|---|---|---|---|
-| Caption | 2,200 characters | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-| Hashtags | Up to 5 | [How to use hashtags on Instagram](https://help.instagram.com/351460621611097) |  |
-| Shape | Between 1.91:1 and 9:16 | [Reel size and aspect ratios on Instagram](https://help.instagram.com/1038071743007909) |  |
-| Best shape | 9:16, to avoid cropping or blank space | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-| Picture size | At least 720 pixels | [Reel size and aspect ratios on Instagram](https://help.instagram.com/1038071743007909) |  |
-| Frame rate | At least 30 a second | [Reel size and aspect ratios on Instagram](https://help.instagram.com/1038071743007909) |  |
-| Length | Up to 20 minutes | [Record a reel on Instagram](https://help.instagram.com/270963803047681) |  |
-| Length for new audiences | Over 3 minutes is not recommended to new audiences | [Record a reel on Instagram](https://help.instagram.com/270963803047681) |  |
-| Hashtags, for software that posts | Up to 30 | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-| Length, for software that posts | 3 seconds to 15 minutes | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-| File type | MP4 or MOV | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-| Video format | H.264 or HEVC | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
-
-What we could not find: a file size limit for posting by hand.
-
-### YouTube Shorts
-
-| | Limit | Read at | Note |
-|---|---|---|---|
-| Title | 100 characters | [Upload YouTube videos](https://support.google.com/youtube/answer/57407) |  |
-| Description | 5,000 characters | [Upload YouTube videos](https://support.google.com/youtube/answer/57407) |  |
-| Title and description | No < or > | [YouTube Data API, Videos](https://developers.google.com/youtube/v3/docs/videos) | Written for software that posts |
-| Hashtags | Over 60 and all are ignored | [Find playlists and videos using hashtags](https://support.google.com/youtube/answer/6390658) |  |
-| Shape | Square or tall | [Understand three-minute YouTube Shorts](https://support.google.com/youtube/answer/15424877) |  |
-| Length | Up to 3 minutes | [Understand three-minute YouTube Shorts](https://support.google.com/youtube/answer/15424877) |  |
-| File size | Up to 256 GB | [Upload videos longer than 15 minutes](https://support.google.com/youtube/answer/71673) |  |
-| File type | MP4, MOV, WebM and others | [Supported YouTube file formats](https://support.google.com/youtube/troubleshooter/2888402) |  |
-| Video format | H.264 recommended | [YouTube recommended upload encoding settings](https://support.google.com/youtube/answer/1722171) |  |
-
-What we could not find: a smallest picture size for Shorts.
-
-### TikTok
-
-| | Limit | Read at | Note |
-|---|---|---|---|
-| Caption | 2,200 characters | [Content Posting API, Direct Post](https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post) | Written for software that posts |
-| Hashtags | Up to 5 | [Social Media Today, Aug 17, 2025](https://www.socialmediatoday.com/news/tiktok-implements-five-hashtag-limit-per-post/757857/) | **Not confirmed.** News report |
-| Picture size | 720 x 1280 or higher | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
-| Length | Up to 30 minutes | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
-| File size | Less than 10 GB | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
-| File type | MP4 or WebM | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
-| Picture size, for software that posts | 360 to 4,096 pixels on each side | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
-| Length, for software that posts | Up to 10 minutes, and 3 or 5 for some accounts | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
-| File type, for software that posts | MP4, WebM or MOV | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
-| Video format | H.264, HEVC, VP8 or VP9 | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
-| Frame rate | 23 to 60 a second | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
-
-What we could not find: a rule about shape. The hashtag limit comes from news reports.
-
-The page's own **Limits** screen shows the same list. In the code, all of it is in `src/limits.ts`.
+They are on the page itself, under [Limits](https://evlamo.github.io/social-posting-hq-open/#/limits): every limit, a link to the page it was read on, and the day. The list there is made from the same numbers the checks use, so it is the one to trust. It also names what could not be found. In the code, all of it is in `src/limits.ts`.

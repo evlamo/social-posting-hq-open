@@ -49,7 +49,7 @@ Open <http://localhost:4391/social-posting-hq-open/>. Tests and the other comman
 
 ## Limits
 
-**Of the platforms.** Every limit the page uses is on its **Limits** page and in the [reference](docs/reference.md), with a link to where it was read and the date. Platforms change them without notice. One is not confirmed: TikTok's limit of 5 hashtags comes from news reports, so it only gives a warning.
+**Of the platforms.** Every limit the page uses is on its [Limits page](https://evlamo.github.io/social-posting-hq-open/#/limits), with a link to where it was read and the date. Platforms change them without notice. One is not confirmed: TikTok's limit of 5 hashtags comes from news reports, so it only gives a warning.
 
 **Of this tool.**
 

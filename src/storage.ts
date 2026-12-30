@@ -92,6 +92,11 @@ export class Store {
     this.show(this.view)
   }
 
+  /** A post as it is saved right now, without putting it on the screen. A change made here is compared with what this tab last showed, so it may not learn of the newer one first. */
+  readonly stored = (id: string): Post | undefined => {
+    try { return sift(this.box?.getItem(KEY) ?? '').posts.find((p) => p.id === id) } catch { return undefined }
+  }
+
   /** Changes the list, or a post by a rule that looks at the newest copy. Starts from the newest saved list, so two open tabs do not undo each other. */
   readonly change = (fn: (posts: Post[]) => Post[]): boolean => {
     try { this.load() } catch { /* The copy on screen is still good. */ }

@@ -1,4 +1,4 @@
-import { type LimitId, MAX, PLACE, type PlaceId } from './limits.ts'
+import { gb, type LimitId, MAX, minutes, num, PLACE, type PlaceId, TALLEST, TT_SIZE } from './limits.ts'
 import { brokenTags, countTags, type Exact, size, type Words } from './text.ts'
 
 /** What could be read from the video file. Null means it could not be read, and is never treated as fine. */
@@ -53,10 +53,10 @@ function shape(place: PlaceId, f: Facts): Check {
   const word = r > 1.01 ? 'Wide' : r < 0.99 ? 'Tall' : 'Square'
   if (place === 'youtube') return r > 1 ? { about, state: 'bad', says: 'Wide. A Short has to be square or tall.', limit: 'ytShape' } : { about, state: 'ok', says: `${word}. Fits.`, limit: 'ytShape' }
   if (place === 'tiktok') return { about, state: 'open', says: `${word}. TikTok gives no rule we could find.` }
-  if (r > MAX.igWidest + 0.01) return { about, state: 'warn', says: 'Very wide. Instagram takes up to 1.91:1, so it may be cropped.', limit: 'igShape' }
-  if (r < MAX.igTallest - 0.005) return { about, state: 'warn', says: 'Taller than 9:16. Instagram may crop it.', limit: 'igShape' }
-  if (r > MAX.igTallest + 0.005) return { about, state: 'warn', says: `${word}. Instagram may crop it or leave blank space. 9:16 fills the screen.`, limit: 'igFill' }
-  return { about, state: 'ok', says: '9:16. Fits.', limit: 'igFill' }
+  if (r > MAX.igWidest + 0.01) return { about, state: 'warn', says: `Very wide. Instagram takes up to ${MAX.igWidest}:1, so it may be cropped.`, limit: 'igShape' }
+  if (r < MAX.igTallest - 0.005) return { about, state: 'warn', says: `Taller than ${TALLEST}. Instagram may crop it.`, limit: 'igShape' }
+  if (r > MAX.igTallest + 0.005) return { about, state: 'warn', says: `${word}. Instagram may crop it or leave blank space. ${TALLEST} fills the screen.`, limit: 'igFill' }
+  return { about, state: 'ok', says: `${TALLEST}. Fits.`, limit: 'igFill' }
 }
 
 function pixels(place: PlaceId, f: Facts): Check {
@@ -67,10 +67,10 @@ function pixels(place: PlaceId, f: Facts): Check {
   const long = Math.max(f.width, f.height)
   if (place === 'youtube') return { about, state: 'open', says: 'YouTube gives no smallest size for Shorts that we could find.' }
   if (place === 'instagram') return short < MAX.igPixels ? { about, state: 'warn', says: `Small. Instagram asks for at least ${MAX.igPixels} pixels, so it may look blurry.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
-  // TikTok's two pages disagree: the web upload page asks for 720 x 1280, the page for software takes 360 to 4096. Only what both refuse is a stop.
+  // TikTok's two pages disagree: the web upload page asks for more than the page for software. Only what both refuse is a stop.
   if (short < MAX.ttSmallest) return { about, state: 'bad', says: `Too small. TikTok needs at least ${MAX.ttSmallest} pixels on each side.`, limit: 'ttPixelsApi' }
-  if (short < MAX.ttShort || long < MAX.ttLong) return { about, state: 'warn', says: 'TikTok asks for 720 x 1280 or higher on its website, but takes smaller ones elsewhere. It may be refused.', limit }
-  if (long > MAX.ttBiggest) return { about, state: 'warn', says: 'Over 4,096 pixels. One of TikTok\'s pages stops there, so it may be refused.', limit: 'ttPixelsApi' }
+  if (short < MAX.ttShort || long < MAX.ttLong) return { about, state: 'warn', says: `TikTok asks for ${TT_SIZE} or higher on its website, but takes smaller ones elsewhere. It may be refused.`, limit }
+  if (long > MAX.ttBiggest) return { about, state: 'warn', says: `Over ${num(MAX.ttBiggest)} pixels. One of TikTok's pages stops there, so it may be refused.`, limit: 'ttPixelsApi' }
   return { about, state: 'ok', says: 'Fits.', limit }
 }
 
@@ -78,19 +78,19 @@ function length(place: PlaceId, f: Facts): Check {
   const about = 'Length'
   const limit = place === 'instagram' ? 'igLength' : place === 'youtube' ? 'ytLength' : 'ttLength'
   if (!f.seconds) return cannot(about, limit)
-  if (place === 'youtube' && over(f.seconds, MAX.ytSeconds)) return { about, state: 'bad', says: 'Too long. A Short can be 3 minutes at most.', limit }
-  if (place === 'tiktok' && over(f.seconds, MAX.ttSeconds)) return { about, state: 'bad', says: 'Too long. TikTok takes up to 30 minutes.', limit }
-  if (place === 'instagram' && over(f.seconds, MAX.igSeconds)) return { about, state: 'bad', says: 'Too long. A reel can be 20 minutes at most.', limit }
-  if (place === 'instagram' && over(f.seconds, MAX.igReachSeconds)) return { about, state: 'warn', says: 'Over 3 minutes. Instagram will not recommend it to new audiences.', limit: 'igReach' }
-  if (place === 'instagram' && f.seconds < MAX.igShortest - SLACK) return { about, state: 'warn', says: 'Under 3 seconds. Instagram may refuse it, because one of its pages gives 3 seconds as the shortest.', limit: 'igLengthApi' }
+  if (place === 'youtube' && over(f.seconds, MAX.ytSeconds)) return { about, state: 'bad', says: `Too long. A Short can be ${minutes(MAX.ytSeconds)} at most.`, limit }
+  if (place === 'tiktok' && over(f.seconds, MAX.ttSeconds)) return { about, state: 'bad', says: `Too long. TikTok takes up to ${minutes(MAX.ttSeconds)}.`, limit }
+  if (place === 'instagram' && over(f.seconds, MAX.igSeconds)) return { about, state: 'bad', says: `Too long. A reel can be ${minutes(MAX.igSeconds)} at most.`, limit }
+  if (place === 'instagram' && over(f.seconds, MAX.igReachSeconds)) return { about, state: 'warn', says: `Over ${minutes(MAX.igReachSeconds)}. Instagram will not recommend it to new audiences.`, limit: 'igReach' }
+  if (place === 'instagram' && f.seconds < MAX.igShortest - SLACK) return { about, state: 'warn', says: `Under ${MAX.igShortest} seconds. Instagram may refuse it, because one of its pages gives ${MAX.igShortest} seconds as the shortest.`, limit: 'igLengthApi' }
   return { about, state: 'ok', says: 'Fits.', limit }
 }
 
 function fileSize(place: PlaceId, f: Facts): Check {
   const about = 'File size'
   if (place === 'instagram') return { about, state: 'open', says: 'Instagram gives no limit for posting by hand that we could find.' }
-  if (place === 'youtube') return f.bytes > MAX.ytBytes ? { about, state: 'bad', says: 'Too big. YouTube takes up to 256 GB.', limit: 'ytBytes' } : { about, state: 'ok', says: 'Fits.', limit: 'ytBytes' }
-  return f.bytes >= MAX.ttBytes ? { about, state: 'bad', says: 'Too big. TikTok takes less than 10 GB.', limit: 'ttBytes' } : { about, state: 'ok', says: 'Fits.', limit: 'ttBytes' }
+  if (place === 'youtube') return f.bytes > MAX.ytBytes ? { about, state: 'bad', says: `Too big. YouTube takes up to ${gb(MAX.ytBytes)}.`, limit: 'ytBytes' } : { about, state: 'ok', says: 'Fits.', limit: 'ytBytes' }
+  return f.bytes >= MAX.ttBytes ? { about, state: 'bad', says: `Too big. TikTok takes less than ${gb(MAX.ttBytes)}.`, limit: 'ttBytes' } : { about, state: 'ok', says: 'Fits.', limit: 'ttBytes' }
 }
 
 function whole(f: Facts): Check | null {
@@ -139,8 +139,8 @@ function rate(place: PlaceId, f: Facts): Check | null {
   const about = 'Frame rate'
   const limit = place === 'instagram' ? 'igRate' : 'ttRate'
   if (!f.rate) return cannot(about, limit)
-  if (place === 'instagram') return f.rate < MAX.igRate - NEAR ? { about, state: 'warn', says: 'Instagram asks for at least 30 frames a second.', limit } : { about, state: 'ok', says: 'Fits.', limit }
-  return f.rate < MAX.ttSlowest - NEAR || f.rate > MAX.ttFastest + NEAR ? { about, state: 'warn', says: 'TikTok lists 23 to 60 frames a second.', limit } : { about, state: 'ok', says: 'Fits.', limit }
+  if (place === 'instagram') return f.rate < MAX.igRate - NEAR ? { about, state: 'warn', says: `Instagram asks for at least ${MAX.igRate} frames a second.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
+  return f.rate < MAX.ttSlowest - NEAR || f.rate > MAX.ttFastest + NEAR ? { about, state: 'warn', says: `TikTok lists ${MAX.ttSlowest} to ${MAX.ttFastest} frames a second.`, limit } : { about, state: 'ok', says: 'Fits.', limit }
 }
 
 export const checkVideo = (place: PlaceId, f: Facts): Check[] =>
@@ -166,9 +166,9 @@ export function checkText(place: PlaceId, e: Exact, w: Words): Check[] {
   const out: Check[] = []
   for (const c of countText(place, e)) {
     if (c.state === 'ok') continue
-    const more = (c.used - c.max).toLocaleString('en-US')
-    if (place === 'tiktok' && c.about === 'Hashtags') out.push({ about: c.about, state: 'warn', says: `This has ${c.used}. TikTok may allow only 5. That comes from news reports, not from TikTok.`, limit: c.limit })
-    else if (c.about === 'Hashtags') out.push({ about: c.about, state: c.state, says: `${more} too many. ${place === 'youtube' ? 'YouTube ignores them all above 60.' : 'Instagram allows 5.'}`, limit: c.limit })
+    const more = num(c.used - c.max)
+    if (place === 'tiktok' && c.about === 'Hashtags') out.push({ about: c.about, state: 'warn', says: `This has ${c.used}. TikTok may allow only ${MAX.ttTags}. That comes from news reports, not from TikTok.`, limit: c.limit })
+    else if (c.about === 'Hashtags') out.push({ about: c.about, state: c.state, says: `${more} too many. ${place === 'youtube' ? `YouTube ignores them all above ${MAX.ytTags}.` : `Instagram allows ${MAX.igTags}.`}`, limit: c.limit })
     else out.push({ about: c.about, state: c.state, says: `${more} ${c.used - c.max === 1 ? 'character' : 'characters'} too long.`, limit: c.limit })
   }
   if (place === 'youtube' && !e.title) out.push({ about: 'Title', state: 'bad', says: 'YouTube needs a title.' })

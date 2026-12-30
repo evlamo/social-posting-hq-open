@@ -37,7 +37,7 @@ npm run check
 
 ## Changing a platform limit
 
-All of them are in `src/limits.ts`. Read the platform's own page first. Then change the number, the words, the link and the date, and the table in `docs/reference.md`. A test fails if the words and the number disagree, or if a limit is called confirmed without a page from the platform itself.
+All of them are in `src/limits.ts`. Read the platform's own page first. Then change the number in `MAX`, the link and the date. The Limits page and every message are built from that number, so there is nothing else to change in the code. `tests/unit/messages.test.ts` has each sentence written out by hand and fails until you change it there too. That is on purpose, so no limit moves by accident. A test also fails if a limit is called confirmed without a page from the platform itself.
 
 ## Rules worth knowing before a change
 

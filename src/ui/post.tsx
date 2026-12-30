@@ -91,7 +91,7 @@ function CheckStep({ post }: { post: Post }) {
         <div className="side">
           {file ? <Video url={file.url} name={post.video.name} onPlay={store.refresh} /> : <Again post={post} details />}
           <FactList f={post.video} />
-          {file && !SAMPLE && !isOut(post) && <PickVideo label="Change the video" done={(next, { facts }) => { store.refresh(); const p = newest(post.id); if (p && isOut(p)) setLate({ file: next, facts }); else swap(post.id, { file: next, facts }) }} />}
+          {file && !SAMPLE && !isOut(post) && <PickVideo label="Change the video" done={(next, { facts }) => { if ([store.stored(post.id), newest(post.id)].some((p) => p && isOut(p))) { store.refresh(); setLate({ file: next, facts }) } else swap(post.id, { file: next, facts }) }} />}
           {late && <Different post={post} other={late} close={() => setLate(null)} />}
         </div>
         <div className="places">

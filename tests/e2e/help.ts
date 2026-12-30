@@ -1,16 +1,20 @@
 import { test as base, expect, type Page } from '@playwright/test'
+import { PLACE } from '../../src/limits.ts'
 
 export const clip = (name: string) => `tests/clips/${name}`
 export const KEY = 'social-posting-hq'
 
-/** Every test also proves two things: the page asked nobody outside for anything, and it raised no error. */
+const OPENS: string[] = Object.values(PLACE).map((p) => p.opens)
+/** Every test also proves two things: no tab asked anybody outside for anything, and the first one raised no error. A site that the person opens from a step is their own visit. */
 export const test = base.extend<{ watched: void }>({
   watched: [async ({ page, baseURL }, use) => {
     const outside: string[] = []
     const errors: string[] = []
     const home = new URL(baseURL!).origin
-    page.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && new URL(r.url()).origin !== home) outside.push(r.url()) })
-    page.on('websocket', (w) => outside.push(w.url()))
+    page.context().on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && new URL(r.url()).origin !== home && !(r.isNavigationRequest() && OPENS.includes(r.url()))) outside.push(r.url()) })
+    const sockets = (p: Page) => p.on('websocket', (w) => outside.push(w.url()))
+    sockets(page)
+    page.context().on('page', sockets)
     page.on('pageerror', (e) => errors.push(String(e)))
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
     await use()

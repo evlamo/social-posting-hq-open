@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { approve, choose, clip, expect, KEY, place, saved, standIns, step, test, words } from './help.ts'
 
 test('blocked storage is said, and the page still works to the end', async ({ page }) => {
@@ -125,6 +127,33 @@ test('the built page refuses to load anything from outside', async ({ page }) =>
   expect(rules).toContain("default-src 'none'")
   expect(rules).toContain("connect-src 'self'")
   expect(rules).not.toMatch(/https?:|\*/)
+})
+test('a request that the page does make is stopped before it leaves', async ({ browser, baseURL }) => {
+  const asked: string[] = []
+  const server = createServer((req, res) => { asked.push(req.url!); res.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': 'text/html' }).end('<title>No rules</title>') })
+  await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done) })
+  const other = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  // Its own window, because the tests above fail on the very errors that are wanted here.
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const ask = (name: string) => page.evaluate(async ([url, n]) => {
+    const image = new Promise<string>((done) => { const i = new Image(); for (const end of ['load', 'error']) i.addEventListener(end, () => done('image')); i.src = `${url}/${n}-image` })
+    navigator.sendBeacon(`${url}/${n}-beacon`, 'x')
+    const got = await fetch(`${url}/${n}-fetch`).then(() => 'answered', () => 'stopped')
+    await image
+    return got
+  }, [other, name])
+  // The same calls from a page without rules do arrive, so silence below means something.
+  await page.goto(other)
+  expect(await ask('free')).toBe('answered')
+  await expect.poll(() => asked.filter((a) => a.startsWith('/free')).toSorted()).toEqual(['/free-beacon', '/free-fetch', '/free-image'])
+  await page.goto(baseURL!)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  expect(await ask('page')).toBe('stopped')
+  await page.waitForTimeout(500)
+  expect(asked.filter((a) => a.startsWith('/page'))).toEqual([])
+  await context.close()
+  server.close()
 })
 test('with the internet off, everything up to posting still works', async ({ page, context }) => {
   await choose(page)

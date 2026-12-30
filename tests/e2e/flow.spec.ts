@@ -6,7 +6,8 @@ test('from a video to a posted link, for all three places', async ({ page }) => 
   await choose(page)
   await expect(page.locator('.facts')).toContainText('720 x 1280')
   await expect(page.locator('.facts')).toContainText('WebM')
-  await expect(place(page, 'TikTok')).toContainText('Fits')
+  // The word beside the name, not one of the checks folded under it.
+  await expect(place(page, 'TikTok').locator('.badge')).toHaveText('Fits')
   await page.getByRole('link', { name: 'Next: write' }).click()
 
   await words(page)
