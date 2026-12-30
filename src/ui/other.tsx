@@ -18,7 +18,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
   if (what === 'posted') return text && text !== post.spots[place!].posted?.link
     ? <><p><b>There is another link for {on}.</b> It was changed in two tabs, or by a backup.</p><Text>{text}</Text></>
     : <p><b>{on} is still marked as posted.</b> The mark was removed in one tab and changed in another.</p>
-  return <><p><b>There {what === 'tags' ? 'are other' : 'is another'} {FIELD[what]}{on && ` for ${on}`}.</b> It was changed in two tabs, or by a backup.</p><Text>{text}</Text></>
+  return <><p><b>There {what === 'tags' ? 'are other' : 'is another'} {FIELD[what]}{on && ` for ${on}`}.</b> {what === 'tags' ? 'They were' : 'It was'} changed in two tabs, or by a backup.</p><Text>{text}</Text></>
 }
 
 /** What two tabs, or this browser and a backup, had differently, with a way to use it or be done with it. */
@@ -43,7 +43,7 @@ export function Others({ post, show }: { post: Post; show: (a: Aside) => boolean
             <Said post={post} a={a} />
             <div className="row">
               {words && !(place && post.spots[place].posted) && <button type="button" className="button" onClick={() => act((p) => swapAside(p, a, now()))}>Use this one{about}</button>}
-              <button type="button" className={words ? 'quiet' : 'button'} onClick={() => act((p) => dropAside(p, a, now()))}>{words ? <>Delete it{about}</> : 'OK'}</button>
+              <button type="button" className={words ? 'quiet' : 'button'} onClick={() => act((p) => dropAside(p, a, now()))}>{words ? <>Delete this one{about}</> : 'OK'}</button>
             </div>
           </div>
         )

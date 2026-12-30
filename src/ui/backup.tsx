@@ -46,8 +46,10 @@ export function Backup() {
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
       <div className="row">
         {posts.length > 0 && <button type="button" className="button main" onClick={() => {
-          saveFile(new Blob([pack(posts, now())], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
-          say(`${many(posts.length, 'post')} saved to your downloads.`)
+          store.refresh()
+          const all = store.get().posts
+          saveFile(new Blob([pack(all, now())], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
+          say(`${many(all.length, 'post')} saved to your downloads.`)
         }}>Save a backup</button>}
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
       </div>

@@ -7,7 +7,7 @@ import {
 import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, handOver, hold, newest, now, remove, store, update, useFile, useSaved } from './state.ts'
+import { attempt, handOver, hold, newest, now, remove, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -223,11 +223,16 @@ function ApproveStep({ post }: { post: Post }) {
   )
 }
 
-function Copy({ label, text }: { label: string; text: string }) {
+/** `stop` looks at the newest list and says why this text may not be copied, or null. */
+function Copy({ label, text, stop }: { label: string; text: string; stop: () => string | null }) {
   /** What was said, and about which text. It does not count for another one. */
   const [said, setSaid] = useState({ text, says: '' })
+  const [why, setWhy] = useState('')
   const box = useRef<HTMLParagraphElement>(null)
   const copy = async () => {
+    const no = stop()
+    setWhy(no ?? '')
+    if (no) return
     try { await navigator.clipboard.writeText(text); setSaid({ text, says: 'Copied' }) } catch {
       window.getSelection()?.selectAllChildren(box.current!)
       setSaid({ text, says: 'This browser blocked copying. The text is selected, so copy it with your keyboard or a long press.' })
@@ -236,7 +241,8 @@ function Copy({ label, text }: { label: string; text: string }) {
   return (
     <div className="copy">
       <p ref={box} className="text">{text}</p>
-      <div className="row"><button type="button" className="button" onClick={() => void copy()}>{label}</button><span role="status">{said.text === text ? said.says : ''}</span></div>
+      <div className="row"><button type="button" className="button" onClick={() => void copy()}>{label}</button><span role="status">{said.text === text && !why ? said.says : ''}</span></div>
+      <p role="alert" className="refused">{why}</p>
     </div>
   )
 }
@@ -281,8 +287,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   return (
     <form onSubmit={(e) => { e.preventDefault(); const no = attempt(post, place, (p, all) => markPosted(p, place, link, all, now())); setWhy(no ?? ''); if (!no) done() }}>
       <ol className="hand">
-        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} /></li>}
-        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} /></li>}
+        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} stop={() => stopped(post, place)} /></li>}
+        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} stop={() => stopped(post, place)} /></li>}
         <li>
           {lost && <p role="alert" className="refused">{lost}</p>}
           {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}

@@ -18,6 +18,8 @@
 
 **"The video of this post was changed in another tab or by a backup."** Choose the video named there again, so that you approve and post the right one.
 
+**"The text of this post was changed in another tab or by a backup."** Nothing was approved, copied or marked. The new text is on the screen now. Read it, then press again.
+
 **"... was changed or moved after you chose it."** The file on your device is not the one you approved any more. Choose the approved file again. If you meant to change it, choose the new one and approve it.
 
 ## Checks
@@ -68,13 +70,15 @@
 
 **"Your last change could not be saved, so it was not made."** The page would not have been able to read it back later. Your posts are as they were. If the message also offers a copy, save it, press **Delete the copy** and try again.
 
-**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. The newest text is in the field and the other one is shown in the message. Press **Use this one** to swap them, or **Delete it**. The same can be said about a title, hashtags or a link.
+**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. The newest text is in the field and the other one is shown in the message. Press **Use this one** to swap them, or **Delete this one**. The same can be said about a title, hashtags or a link.
 
 **"Another video was chosen."** Two tabs chose a different video, or a backup had another one. The message names both. To use the other one, press **Change the video** on the **Check** screen.
 
 **"This post was deleted in one tab and changed in another, so it was kept."** The other tab had text in it that was not saved yet. Press **OK** to keep the post, or delete it again.
 
 **"... is still marked as posted."** You removed the mark in one tab, and changed something about it in another. The mark stays, so that nothing goes out twice. Press **Mark as not posted** if it is wrong.
+
+**A posted mark went away after a double tap.** On some phone sizes the second tap of **Mark as not posted** can land on **Remove the mark**. Tap once. If the mark is gone, press **Mark as posted** again.
 
 **"This post was changed in another tab or by a backup. Nothing is deleted yet."** It changed while the page was asking you. Look at it, then answer again.
 

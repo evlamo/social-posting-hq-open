@@ -21,7 +21,7 @@ These would be serious:
 - any way for a video, text or list to leave the browser without the person choosing it
 - a video or backup file that runs code in the page
 - a backup file that puts a harmful link behind **See it on Instagram**, or that removes posts
-- a way to approve, save or mark a post with a text or video that differs from what was approved, also with two tabs open or after loading a backup
+- a way to approve, copy, save or mark a post with a text or video that differs from what was approved, also with two tabs open or after loading a backup
 - saved posts or text that disappear without a message, or a list the page saved but can't open again
 
 ## What it does and doesn't protect

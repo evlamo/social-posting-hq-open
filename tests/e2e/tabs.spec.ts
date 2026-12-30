@@ -136,6 +136,68 @@ test('Save the video and Mark as posted look again when they are pressed', async
   expect((await spot(page)).posted).toBeNull()
 })
 
+/** Writes down what the page copies, so the test does not depend on what a browser allows. */
+const catchCopies = (page: Page) => page.addInitScript(() => {
+  const all: string[] = []
+  Object.assign(window, { copies: all })
+  Object.defineProperty(navigator.clipboard, 'writeText', { value: async (t: string) => { all.push(t) } })
+})
+const copies = (page: Page) => page.evaluate(() => (window as unknown as { copies: string[] }).copies)
+
+test('Copy looks again when it is pressed, and never copies words that are not approved any more', async ({ page }) => {
+  await deaf(page)
+  await catchCopies(page)
+  await ready(page)
+  await approve(page, 'YouTube')
+  await step(page, 'Post')
+  const other = await second(page)
+  const change = async (label: string, text: string, again: boolean) => {
+    await step(other, 'Write')
+    await other.getByLabel(label, { exact: true }).fill(text)
+    await expect.poll(async () => (await saved(page))[0].spots.youtube.approved).toBeNull()
+    if (!again) return
+    await step(other, 'Approve')
+    if (await other.getByLabel('Choose the video again').count()) await other.getByLabel('Choose the video again').setInputFiles(clip('tall.webm'))
+    await approve(other, 'YouTube')
+    await expect.poll(async () => (await saved(page))[0].spots.youtube.approved).not.toBeNull()
+  }
+  const CHANGED = 'The text of this post was changed in another tab or by a backup.'
+  for (const [label, button, text] of [['Caption', 'Copy description', 'New words.'], ['Title, for YouTube only', 'Copy title', 'A new title']] as const) {
+    await change(label, text, true)
+    const before = (await copies(page)).length
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.getByRole('alert').filter({ hasText: CHANGED })).toBeVisible()
+    expect(await copies(page)).toHaveLength(before)
+    // The new words are on the screen now, so a second press is about them.
+    await expect(page.locator('.copy').filter({ hasText: text })).toBeVisible()
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.locator('.copy').filter({ hasText: text }).getByText('Copied')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: CHANGED })).toHaveCount(0)
+    expect((await copies(page)).at(-1)).toContain(text)
+  }
+  const before = (await copies(page)).length
+  await change('Caption', 'Nobody approved this.', false)
+  await page.getByRole('button', { name: 'Copy description' }).click()
+  await expect(page.getByText('Not approved yet.')).toBeVisible()
+  expect(await copies(page)).toHaveLength(before)
+})
+
+for (const event of ['pageshow', 'visibilitychange'] as const) test(`a page that comes back reads the list again, ${event}`, async ({ page }) => {
+  // Firefox keeps a page in memory for the back button and does not tell it what changed meanwhile. Playwright can't follow such a page, so only the return is played here.
+  await deaf(page)
+  await ready(page)
+  await approve(page, 'Instagram')
+  await step(page, 'Post')
+  const other = await second(page)
+  await step(other, 'Write')
+  await other.getByLabel('Caption', { exact: true }).fill('Changed while it was away.')
+  await expect.poll(async () => (await spot(page)).approved).toBeNull()
+  await expect(page.getByRole('button', { name: 'Copy caption' })).toBeVisible()
+  await page.evaluate((name) => (name === 'pageshow' ? window : document).dispatchEvent(new Event(name)), event)
+  await expect(page.getByText('Not approved yet.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy caption' })).toHaveCount(0)
+})
+
 test('pressing play on a video that was changed in another tab takes it off the screen', async ({ page }) => {
   await deaf(page)
   await ready(page)

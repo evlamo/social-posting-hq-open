@@ -92,7 +92,7 @@ test('both tabs changed the caption: both are there, and one press puts the othe
   await page.getByRole('button', { name: 'Use this one' }).click()
   await expect(caption(page)).toHaveValue('Written in the second tab.')
   await expect(page.locator('.other').getByText('Written in the first tab.')).toBeVisible()
-  await page.getByRole('button', { name: 'Delete it' }).click()
+  await page.getByRole('button', { name: 'Delete this one' }).click()
   await expect(page.locator('.other')).toHaveCount(0)
   expect((await saved(page))[0].aside).toBeUndefined()
   expect((await saved(page))[0].words.caption).toBe('Written in the second tab.')

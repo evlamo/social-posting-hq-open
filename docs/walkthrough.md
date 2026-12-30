@@ -82,7 +82,7 @@ The page keeps your text, approvals and links. It does **not** keep the video. W
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
-You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete it**.
+You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete this one**.
 
 When this browser's storage is full, a change stays in its own tab until there is room, and the page says so. If you delete a post while another tab has unsaved text in it, the post stays, and says why.
 

@@ -5,6 +5,9 @@ import { Store } from '../storage.ts'
 
 export const store = new Store(() => window.localStorage)
 window.addEventListener('storage', store.refresh)
+// A page that comes back from the browser's memory, or a tab that was asleep, may not have been told what changed meanwhile.
+window.addEventListener('pageshow', store.refresh)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) store.refresh() })
 window.addEventListener('beforeunload', (e) => { if (store.unsaved()) e.preventDefault() })
 
 export const useSaved = () => useSyncExternalStore(store.listen, store.get)
@@ -59,16 +62,22 @@ export function attempt(seen: Post, place: PlaceId, rule: (post: Post, all: Post
   return why ?? (!kept && store.get().trouble === 'refused' ? 'This could not be saved, so nothing was changed.' : null)
 }
 
+/** Looks at the newest list right before something approved is handed over. Returns the reason when it is not what was drawn, or not approved any more. */
+export function stopped(seen: Post, place: PlaceId): string | null {
+  store.refresh()
+  const post = newest(seen.id)
+  if (!post) return GONE
+  if (post.spots[place].posted) return 'This is already marked as posted.'
+  return changedSince(seen, post, place) ?? (post.spots[place].approved ? null : 'This is not approved any more.')
+}
+
 /** Hands over the approved file, after reading it once more. Returns the reason when it does not. */
 export async function handOver(seen: Post, place: PlaceId, name: string): Promise<string | null> {
   const mine = held.get(seen.id)
   const stop = () => {
-    store.refresh()
+    const no = stopped(seen, place)
     const post = newest(seen.id)
-    if (!post) return GONE
-    if (!mine || fits(post) !== mine) return MOVED
-    if (post.spots[place].posted) return 'This is already marked as posted.'
-    return changedSince(seen, post, place) ?? (post.spots[place].approved ? null : 'This is not approved any more.')
+    return post && (!mine || fits(post) !== mine) ? MOVED : no
   }
   const before = stop()
   if (before || !mine) return before
