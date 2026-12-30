@@ -15,6 +15,7 @@ video file
 
 | File | What is in it |
 |---|---|
+| `src/site.ts` | The name, the address of the code, the folder, and the name the list is saved under |
 | `src/limits.ts` | Every platform limit, its source and the date. Also names, upload pages and link rules |
 | `src/text.ts` | Putting the text together, reading hashtags, counting |
 | `src/checks.ts` | The checks and the live counts |
@@ -44,7 +45,7 @@ If two tabs changed the same field to something different, the text of the tab t
 
 After every join, `settle` runs, so an approval stays only if it matches the joined post exactly.
 
-A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. If that is the backup's, the text it replaces is kept beside it in the same way.
+A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. Text that only the other version has is kept beside it in the same way, whichever of the two is newer.
 
 A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, copy, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
 
@@ -74,7 +75,7 @@ The page counts UTF-16 units, the way JavaScript does. TikTok's documents name t
 
 ## Saving
 
-The list is one JSON text in `localStorage`, in the same form as a backup. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
+The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so the name it is saved under comes from the folder of the page (`keyFor` in `src/site.ts`). Two copies in two folders have two lists. The folder of the web version keeps the name it had from the start. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
 
 The fields and the reader share one pair of limits, `LONGEST` and `LONGEST_LINK` in `src/text.ts`. Before a change is saved it is read back the same way, and a change that would not come back is not made. So everything that was saved can be opened again.
 
@@ -90,4 +91,4 @@ The build adds a content security policy that allows only the page's own files. 
 
 ## Hosting your own copy
 
-Run `npm run build` and put `dist/` on any static host, under `/social-posting-hq-open/`. For another folder, change `base` in `vite.config.ts`. Use HTTPS: browsers switch off the fingerprint and copy features on plain HTTP, except on `localhost`.
+Run `npm run build` and put `dist/` on any static host, under `/social-posting-hq-open/`. For another folder, name or code address, change `src/site.ts`. Nothing else holds them. Each folder has a list of its own, so if you move your copy to another folder, save a backup first and load it there. Use HTTPS: browsers switch off the fingerprint and copy features on plain HTTP, except on `localhost`.

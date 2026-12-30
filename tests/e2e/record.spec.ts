@@ -81,9 +81,7 @@ test('a file still being read when the post is marked in another tab does not re
   // Reading the next file waits here until the other tab is done.
   await page.evaluate(() => {
     const real = Blob.prototype.stream
-    let go = () => {}
-    const wait = new Promise<void>((r) => { go = r })
-    Object.assign(window, { goOn: () => go() })
+    const wait = new Promise<void>((r) => { Object.assign(window, { goOn: r }) })
     Blob.prototype.stream = function (this: Blob) { return real.call(this).pipeThrough(new TransformStream({ start: () => wait })) }
     const slice = Blob.prototype.arrayBuffer
     Blob.prototype.arrayBuffer = async function (this: Blob) { await wait; return slice.call(this) }

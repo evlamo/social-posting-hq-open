@@ -96,8 +96,10 @@ describe('posted before', () => {
   })
 })
 
+/** Another post with other words, approved for one place. */
+const other = (place: 'instagram' | 'youtube' | 'tiktok') => approved(place, write(ready('two'), null, { caption: 'Other' }, T1))
+
 describe('one link belongs to one post, however it is written', () => {
-  const other = (place: 'instagram' | 'youtube' | 'tiktok') => approved(place, write(ready('two'), null, { caption: 'Other' }, T1))
   test.each([
     ['youtube', 'https://www.youtube.com/shorts/aBc_1-x', 'https://youtube.com/shorts/aBc_1-x?feature=share'],
     ['youtube', 'https://youtu.be/aBc_1-x?si=9', 'https://www.youtube.com/watch?v=aBc_1-x&t=1'],

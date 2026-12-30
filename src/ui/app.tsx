@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { ASIDE } from '../storage.ts'
+import { NAME, REPO } from '../site.ts'
 import { Backup } from './backup.tsx'
 import { Home } from './home.tsx'
 import { Ask, Heading } from './kit.tsx'
@@ -8,7 +8,6 @@ import { PostPage, STEPS, type Step } from './post.tsx'
 import { SampleNote, SampleStart, useOpening } from './sample.tsx'
 import { SAMPLE, saveFile, store, useSaved } from './state.ts'
 
-const REPO = 'https://github.com/evlamo/social-posting-hq-open'
 const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
 
 function Trouble() {
@@ -23,7 +22,7 @@ function Trouble() {
       {trouble === 'part' && <p><b>Part of your saved list could not be read.</b> Your other posts are here. Save a copy of that part.</p>}
       {damaged !== null && (
         <div className="row">
-          <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), `${ASIDE}.txt`)}>Save the copy</button>
+          <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), 'social-posting-hq-unreadable.txt')}>Save the copy</button>
           {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={(seen) => (store.drop(seen) ? null : 'There is more that could not be read by now. Save the copy again first.')} />}
         </div>
       )}
@@ -48,7 +47,7 @@ export function App() {
   return (
     <>
       <header>
-        <a href="#/" className="brand">Social Posting HQ</a>
+        <a href="#/" className="brand">{NAME}</a>
         <nav aria-label="Pages">
           <a href="#/limits" aria-current={path === '/limits' ? 'page' : undefined}>Limits</a>
           <a href="#/backup" aria-current={path === '/backup' ? 'page' : undefined}>Backup</a>

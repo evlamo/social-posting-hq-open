@@ -2,9 +2,11 @@ import type { Facts } from './checks.ts'
 import { joinBackup } from './join.ts'
 import { type PlaceId, PLACES } from './limits.ts'
 import { type Aside, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
+import { NAME } from './site.ts'
 import { LONGEST, LONGEST_LINK, type Words } from './text.ts'
 
 /** Reading posts from outside: a backup file, or what this browser saved earlier. Nothing is trusted until its shape has been checked. */
+/** What kind of file this is. A copy with another name writes the same files, so a backup opens in every copy. */
 export const APP = 'social-posting-hq'
 export const VERSION = 1
 /** Far more than a browser stores for one page, so nothing this page made is too big to load. */
@@ -75,11 +77,11 @@ export const pack = (posts: unknown[], now?: string) => JSON.stringify({ app: AP
 
 export function unpack(text: string): { posts: Post[] } | { why: string } {
   let all: unknown
-  try { all = JSON.parse(text) } catch { return { why: 'This is not a Social Posting HQ backup.' } }
+  try { all = JSON.parse(text) } catch { return { why: `This is not a ${NAME} backup.` } }
   try {
     const r = rec(all)
-    if (r.app !== APP) return { why: 'This is not a Social Posting HQ backup.' }
-    if (typeof r.version === 'number' && r.version > VERSION) return { why: 'This was made by a newer version of Social Posting HQ. Reload the page to get the newest version, then try again.' }
+    if (r.app !== APP) return { why: `This is not a ${NAME} backup.` }
+    if (typeof r.version === 'number' && r.version > VERSION) return { why: `This was made by a newer version of ${NAME}. Reload the page to get the newest version, then try again.` }
     if (r.version !== VERSION || !Array.isArray(r.posts) || r.copies !== undefined) throw new Bad()
     const posts = r.posts.map(post)
     if (new Set(posts.map((p) => p.id)).size !== posts.length) throw new Bad()
@@ -139,6 +141,15 @@ export function broughtBack(here: Post[], from: Post[]): { id: string; place: Pl
   return from.flatMap((b) => {
     const a = byId.get(b.id)
     return a ? PLACES.filter((place) => b.spots[place].posted && !a.spots[place].posted).map((place) => ({ id: b.id, place })) : []
+  })
+}
+
+/** The posts that are newer here than in `from`, where an older text of it goes beside the newer one. */
+export function keptHere(here: Post[], from: Post[]): string[] {
+  const byId = new Map(here.map((p) => [p.id, p]))
+  return from.flatMap((b) => {
+    const a = byId.get(b.id)
+    return a && b.changed <= a.changed && (joinBackup(a, b).aside ?? []).length > (a.aside ?? []).length ? [b.id] : []
   })
 }
 

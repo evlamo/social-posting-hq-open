@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { FOLDER, NAME } from './src/site.ts'
 
 /** What the built page may load: its own files and nothing else. The browser refuses every other address, whatever the code asks for. */
 const RULES = [
@@ -17,9 +18,11 @@ const rules: Plugin = {
   ],
 }
 
+const name: Plugin = { name: 'page-name', transformIndexHtml: (html) => html.replaceAll('%NAME%', NAME) }
+
 export default defineConfig({
-  plugins: [react(), rules],
-  base: '/social-posting-hq-open/',
+  plugins: [react(), name, rules],
+  base: FOLDER,
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },
   test: { include: ['tests/unit/**/*.test.ts'], environment: 'node', maxWorkers: 2 },
 })

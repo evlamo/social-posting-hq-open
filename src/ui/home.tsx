@@ -1,4 +1,5 @@
 import { about, nameOf, placesOn, type Post, statusOf } from '../posts.ts'
+import { LastBackup } from './backup.tsx'
 import { Badge, Heading, PickVideo } from './kit.tsx'
 import { begin, now, SAMPLE, useSaved } from './state.ts'
 
@@ -27,7 +28,7 @@ function Row({ post }: { post: Post }) {
 }
 
 export function Home() {
-  const { posts } = useSaved()
+  const { posts, trouble } = useSaved()
   const start = <PickVideo label="Choose a video" main done={(file, { facts }) => begin(file, facts)} />
   if (!posts.length) return (
     <section className="start">
@@ -43,6 +44,7 @@ export function Home() {
     <>
       <div className="head"><Heading title="Posts">Posts</Heading>{!SAMPLE && start}</div>
       <ul className="posts">{newest.map((p) => <Row key={p.id} post={p} />)}</ul>
+      {!SAMPLE && trouble !== 'blocked' && <p className="note">This list is kept in this browser only. <LastBackup /> <a href="#/backup">Make a backup</a></p>}
     </>
   )
 }

@@ -24,7 +24,7 @@ It is written in TypeScript with React, and uses [Mediabunny](https://mediabunny
 1. **Check.** Choose a finished clip and see what does not fit, before a failed upload tells you.
 2. **Write.** Type the title, caption and hashtags once, and change them for one place where you need to. The counts show each place's own limit.
 3. **Approve.** Look at one card per place with the exact post, or ask the person who decides to look, and press the button.
-4. **Post.** Save the video, copy the text, open the site's own upload page, and press **Mark as posted**. Next month the list tells you if a clip already went out.
+4. **Post.** Save the video, copy the text, open the site's own upload page, and press **Mark as posted**. Next month the list shows what you marked as posted, where and on which day, and the page tells you if you choose the same file again.
 
 The [walk-through](docs/walkthrough.md) shows every step with pictures.
 
@@ -53,9 +53,10 @@ Open <http://localhost:4391/social-posting-hq-open/>. Tests and the other comman
 
 **Of this tool.**
 
-- It does not post, schedule, or know what happened on the site. "Posted" means you said so.
+- It does not post, schedule, or know what happened on the site. "Posted" means you said so, on the day you pressed the button. You can put that day right.
+- It knows a video by its exact file. The same clip saved again from your video app is a new file to it, so look through the list as well.
 - Your video is not kept. After a reload it asks for the video again and checks that it is the same file.
-- Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data, and Safari may do it after 7 days without a visit.
+- Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data. Safari deletes it [after 7 days without a visit](https://webkit.org/tracking-prevention/). The page asks the browser to keep it, and the browser may say no.
 - It can't always tell that the end of a file is missing. Play a downloaded video to the end first.
 - Approval is a clear step, not a lock. Anyone who can use the browser can press the button.
 - It can't judge what is in the video, music rights, or a platform's content rules.

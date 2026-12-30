@@ -66,19 +66,22 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 ## Approval rules
 
 - An approval covers the exact title, text and file. Any difference clears it.
+- If you already posted the same file with the same text to that place, the card says so and has no Approve button.
 - The page needs your video to approve. After a reload, choose it again first.
 - Nothing can be marked as posted without an approval.
 - The same post can't be marked twice for one place. The same video with the same text can't be marked from a second post either.
 - The same video with other text is allowed, and the card says when it was posted before.
-- After a place is marked as posted, its text is fixed, and **Change the video** is gone.
+- After a place is marked as posted, its text is fixed. The post keeps its video, and **Change the video** is gone. For another file the page offers a new post.
 - The video you chose is used only while it is the one saved with the post. If the post's video changes in another tab or through a backup, the page asks you to choose it again. Until then that tab can't play, approve, save or mark that post.
 - If the approved text changed after you copied it, **Mark as posted** says so once and marks nothing. The next press marks it with the text on the screen.
+- A mark keeps the day you pressed the button, the file name and the name of the post. If it went out on another day, press **Change the day**. A day that has not come yet is refused.
+- A post marked before version 1.2.0 can have another video by now. Its mark has no file name, so the page says that the name was not kept. It does not guess.
 - **Mark as not posted** removes the mark and the link, after asking. If the text of the post is different by now, the text it was posted with goes away too, and the question says so.
 - An approval counts only for the text and video on your screen. If another tab changed them a moment ago, nothing is approved, and the page asks you to look again.
 
 ## Links
 
-A link has to be on that place's own site, and not its front page or upload page. `https://` is added if you leave it out. One link can belong to one post only. The page doesn't open the link to see if it works.
+A link has to be on that place's own site, and not its front page, its upload page, or a profile or channel. `https://` is added if you leave it out. One link can belong to one post only, and a link counts as the same one however it was shared: `youtu.be/...`, `/watch?v=...` and `/shorts/...` with the same video are one link. A short TikTok link hides the video it goes to, so it is only compared with other short links. The page doesn't open the link to see if it works.
 
 | Button | Opens |
 |---|---|

@@ -67,13 +67,15 @@ On a phone, save the video, then post from the Instagram, YouTube or TikTok app.
 
 If the approved text was changed after you copied it, the page says so once before it marks anything, so you can check what is on the site.
 
+The mark gets today's date. If you posted it on another day, press **Change the day** and choose the real one.
+
 If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field until you leave the **Post** screen, in case you mark it again. Nothing on the site is deleted.
 
-You can also set a time on the site itself instead of posting right away. Mark it as posted here once you have, and add the link later.
+You can also set a time on the site itself instead of posting right away. Mark it as posted here once it is out, or mark it now and change the day later.
 
 ## Come back later
 
-The first screen now shows your posts, each with one mark:
+The first screen now shows your posts, with the day each one was made and the day it went out. Each has one mark:
 
 - **Draft**: at least one place you ticked is not approved yet, and nothing is posted.
 - **Approved**: every place you ticked is approved.
@@ -84,7 +86,7 @@ The first screen now shows your posts, each with one mark:
 The page keeps your text, approvals and links. It does **not** keep the video. When you come back or reload, it asks you to choose the video again. It then checks every byte to see if it is the same file:
 
 - The same file: you carry on, and your approvals still count.
-- A different file: the page tells you. **Keep the first video** changes nothing. **Use this video** swaps it and clears the approvals.
+- A different file: the page tells you. **Keep the first video** changes nothing. **Use this video** swaps it and clears the approvals. A post that already went out keeps its video, so there the button is **Make a new post with it**.
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
@@ -96,8 +98,8 @@ If you change a post's video in one tab, the other one asks you to choose that v
 
 ## Keep a backup
 
-Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it if you don't visit for 7 days.
+Your list lives in this one browser. It is gone if you clear your browsing data, and Safari deletes it after 7 days in which you don't visit the page. WebKit, the engine of Safari, [says so on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. The page asks the browser to keep your list, but the browser may say no. The day of your last backup is under the list and on the **Backup** page.
 
 Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
 
-To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept. If that is the one in the backup, text it replaces is shown beside it, so nothing you wrote here is lost. And a post marked as posted in either one stays marked. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.
+To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, and text that only the other one has is shown beside it. Press **Use this one** or **Delete this one**. If your list has the newer one, the page names those posts after loading. And a post marked as posted in either one stays marked. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.

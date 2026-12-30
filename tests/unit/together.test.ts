@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { merge, sift } from '../../src/backup.ts'
+import { keptHere, merge, sift } from '../../src/backup.ts'
 import type { PlaceId } from '../../src/limits.ts'
 import {
   addLink, type Aside, approve, changedSince, exact, markPosted, newPost, type Outcome, type Post, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
@@ -218,12 +218,29 @@ describe('a backup', () => {
     expect(m).toMatchObject({ updated: 1, posts: [{ words: { caption: 'From the backup' }, aside: [{ what: 'caption', place: null, text: 'From here' }] }] })
     expect(merge(m.posts, [newer])).toEqual({ posts: m.posts, added: 0, updated: 0, same: 1 })
   })
-  test('that is older changes no text, and a link in it is not lost', () => {
+  test('that is older changes no text, and a link and a text in it are not lost', () => {
     const link = 'https://www.instagram.com/reel/abc/'
     const newer = write(posted('instagram'), null, { title: 'Newer' }, '2026-12-09T00:00:00.000Z')
     const m = merge([newer], [posted('instagram', ready(), link)])
     expect(m.posts[0]).toMatchObject({ words: { title: 'Newer' }, spots: { instagram: { posted: { link } } } })
-    expect(others(m.posts[0])).toEqual([])
+    expect(others(m.posts[0])).toEqual([{ what: 'title', place: null, text: 'How we sharpen a chisel' }])
+  })
+  test('that is older keeps its text beside the newer one, and says which posts those are', () => {
+    const old = write(ready(), 'youtube', { caption: 'Only for YouTube' }, T1)
+    const here = write(write(old, null, { caption: 'oops' }, T2), 'youtube', { caption: 'also oops' }, T2)
+    const m = merge([here, ready('two')], [old, ready('two')])
+    expect(m).toMatchObject({ added: 0, updated: 1, same: 1, posts: [{ words: { caption: 'oops' } }, {}] })
+    expect(others(m.posts[0])).toEqual([{ what: 'caption', place: null, text: 'Two stones and a strop.' }, { what: 'caption', place: 'youtube', text: 'Only for YouTube' }])
+    expect(keptHere([here, ready('two')], [old, ready('two')])).toEqual(['one'])
+    // The same file once more has nothing new to say.
+    expect(merge(m.posts, [old])).toEqual({ posts: m.posts, added: 0, updated: 0, same: 1 })
+    expect(keptHere(m.posts, [old])).toEqual([])
+  })
+  test('that is older and only had an empty field, or the same text, adds nothing', () => {
+    const old = write(ready(), null, { caption: '' }, T1)
+    const here = write(old, null, { caption: 'Written since' }, T2)
+    expect(merge([here], [old]).posts).toEqual([here])
+    expect(keptHere([here], [old])).toEqual([])
   })
 })
 

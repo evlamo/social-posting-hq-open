@@ -1,6 +1,7 @@
 import { bundle, pack, type Sifted, sift } from './backup.ts'
 import { back, join } from './join.ts'
 import type { Post } from './posts.ts'
+import { KEY } from './site.ts'
 
 /**
  * Keeps the list in this browser. The video files are never stored, only what was read from them.
@@ -11,8 +12,10 @@ export type Trouble = 'blocked' | 'full' | 'refused' | 'damaged' | 'part' | null
 /** `damaged` is what could not be read, as the text of a file the person can save and load again. */
 export type View = { posts: Post[]; trouble: Trouble; damaged: string | null }
 
-export const KEY = 'social-posting-hq'
-export const ASIDE = 'social-posting-hq-unreadable'
+export { KEY }
+export const ASIDE = `${KEY}-unreadable`
+/** When the person last saved a backup of this list. */
+export const SAVED = `${KEY}-backup`
 
 type Box = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
@@ -129,6 +132,16 @@ export class Store {
       const there = this.saved.find((x) => x.id === id)
       return there ? join(was, mine, there) : was ? back(mine) : mine
     }))
+  }
+
+  /** The day of the last backup, or null. With a time it is noted, with null it is forgotten. */
+  readonly backup = (at?: string | null): string | null => {
+    try {
+      if (at === null) this.box?.removeItem(SAVED)
+      else if (at) this.box?.setItem(SAVED, at)
+      const read = this.box?.getItem(SAVED)
+      return read && !Number.isNaN(Date.parse(read)) ? read : null
+    } catch { return null }
   }
 
   /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown: if there is more by now, nothing goes and the answer is false. */

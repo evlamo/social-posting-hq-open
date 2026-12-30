@@ -1,34 +1,46 @@
 import { useState } from 'react'
-import { broughtBack, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
+import { broughtBack, keptHere, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
 import { PLACE } from '../limits.ts'
-import { nameOf, type Post } from '../posts.ts'
+import { day, nameOf, type Post } from '../posts.ts'
 import { Ask, Heading, PickFile } from './kit.tsx'
-import { newest, now, removeAll, saveFile, store, useSaved } from './state.ts'
+import { askToKeep, newest, now, removeAll, saveFile, store, useSaved } from './state.ts'
 
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
+/** Says when this list was last saved as a file. The year is there only when it is another one. */
+export function LastBackup() {
+  const at = store.backup()
+  return at ? `Last backup: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'No backup yet.'
+}
+
 export function Backup() {
-  const { posts } = useSaved()
+  const { posts, trouble } = useSaved()
   const [said, setSaid] = useState('')
   const [why, setWhy] = useState('')
   /** What can be read of a file that is damaged. It is loaded only after a yes. */
   const [part, setPart] = useState<{ posts: Post[]; left: number } | null>(null)
   const [marks, setMarks] = useState<ReturnType<typeof broughtBack>>([])
-  const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks([]) }
+  const [newer, setNewer] = useState<string[]>([])
+  const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks([]); setNewer([]) }
 
   const take = (from: Post[], left = 0) => {
     let text = ''
     let back: typeof marks = []
+    let older: string[] = []
     const kept = store.change((here) => {
       const m = merge(here, from)
       back = broughtBack(here, from)
-      text = [m.added && `${many(m.added, 'post')} added`, m.updated && `${many(m.updated, 'post')} updated`, m.same && `${many(m.same, 'post')} already here`].filter(Boolean).join(', ')
+      older = keptHere(here, from)
+      const updated = m.updated - older.length
+      text = [m.added && `${many(m.added, 'post')} added`, updated && `${many(updated, 'post')} updated`, older.length && `${many(older.length, 'post')} newer here and kept`, m.same && `${many(m.same, 'post')} already here`].filter(Boolean).join(', ')
       return m.posts
     })
     // The notice above the page says why.
     if (!kept && store.get().trouble === 'refused') { say('', 'Nothing was loaded.'); return }
     say(text ? `${text}.${left ? ` ${left} could not be read and ${left === 1 ? 'was' : 'were'} left out.` : ''}` : 'That backup has no posts in it.')
     setMarks(back)
+    setNewer(older)
+    askToKeep()
   }
   const load = async (file: File) => {
     say('')
@@ -44,11 +56,14 @@ export function Backup() {
     <>
       <Heading title="Backup">Backup</Heading>
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
+      <p>{posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari does it after 7 days without a visit.</p>
       <div className="row">
         {posts.length > 0 && <button type="button" className="button main" onClick={() => {
           store.refresh()
           const all = store.get().posts
           saveFile(new Blob([pack(all, now())], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
+          store.backup(now())
+          askToKeep()
           say(`${many(all.length, 'post')} saved to your downloads.`)
         }}>Save a backup</button>}
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
@@ -58,6 +73,12 @@ export function Backup() {
         <div className="again">
           <p>These are marked as posted here now, because the backup says so:</p>
           <ul>{marks.map(({ id, place }) => { const post = newest(id); return post && <li key={id + place}><a href={`#/post/${id}/post`}>{nameOf(post)}, {PLACE[place].short}</a></li> })}</ul>
+        </div>
+      )}
+      {newer.length > 0 && (
+        <div className="again">
+          <p>These were changed here after the backup was made, so nothing in them was replaced. The older text is beside the newer one, to use or delete:</p>
+          <ul>{newer.map((id) => { const post = newest(id); return post && <li key={id}><a href={`#/post/${id}/write`}>{nameOf(post)}</a></li> })}</ul>
         </div>
       )}
       <p role="alert" className="refused">{why}</p>

@@ -46,7 +46,7 @@
 
 **"That is too long to keep here."** A field holds up to 100,000 characters. What you pasted was not taken, and the field is as it was.
 
-**"You already posted this exact video and text ..."** Another post in your list has the same file and the same words, and is marked as posted there. Change the text if you mean to post it again.
+**"You already posted this exact video and text ..."** Another post in your list has the same file and the same words, and is marked as posted there. That card has no Approve button. Change the text in **Write** if you mean to post it again.
 
 ## Posting
 
@@ -55,6 +55,8 @@
 **The save button is missing.** The page asks for the video again after a reload. You can also use the file you already have.
 
 **"That is not a link to a post on ..."** The link goes to another site, or to a front page or an upload page. Open your post and copy its own link.
+
+**"That link goes to a profile or channel, not to one post."** Open the post itself on the site and copy its link.
 
 **"That link already belongs to another post in your list."** You pasted the link of a different post.
 
@@ -82,12 +84,20 @@
 
 **"... is still marked as posted."** You removed the mark in one tab, and changed something about it in another. The mark stays, so that nothing goes out twice. Press **Mark as not posted** if it is wrong.
 
+**The day of a mark is wrong.** It is the day you pressed the button. Open the post and press **Change the day**.
+
+**"... with another video (its file name was not kept)"** The mark was made with an older version of this page, and the post got another video afterwards. That version did not write down the first file's name.
+
+**"This post went out to ..., so it keeps its video."** You chose a different file. Press **Make a new post with it**, or keep the first one.
+
 **A posted mark went away by mistake.** Press **Mark as posted** again. The link that went with it is still in the field if you have not left the **Post** screen. Otherwise paste it again.
 
 **"This post was changed in another tab or by a backup. Nothing is deleted yet."** It changed while the page was asking you. Look at it, then answer again.
 
-**My list is empty.** Check that you use the same browser, on the same device, and not a private window. If the browser cleared its data, load your last backup.
+**My list is empty.** Check that you use the same browser, on the same device, and not a private window. If the browser cleared its data, load your last backup. Safari does that after 7 days without a visit.
 
 **"This backup is damaged or was changed by hand."** Nothing was loaded and your list is as it was. If some posts in it can still be read, a button offers to load only those. Otherwise try an older backup.
+
+**"These were changed here after the backup was made, so nothing in them was replaced."** Your list has the newer version of those posts. The older text from the backup is beside it on the **Write** screen. Press **Use this one** to take it, or **Delete this one**.
 
 **"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. Marks are never dropped, so that nothing goes out twice. If one is wrong, open the post and press **Mark as not posted**.

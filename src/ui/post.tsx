@@ -84,18 +84,18 @@ function CheckStep({ post }: { post: Post }) {
   const { print } = post.video
   const sent = (p: Post) => PLACES.filter((q) => p.spots[q].posted?.print === print)
   const twins = posts.filter((p) => p.id !== post.id && (p.video.print === print || sent(p).length))
-  const twin = twins.find((p) => sent(p).length) ?? twins[0]
+  const again = twins.find((p) => sent(p).length) ?? twins[0]
   return (
     <>
       <div className="split">
         <div className="side">
           {file ? <Video url={file.url} name={post.video.name} onPlay={store.refresh} /> : <Again post={post} details />}
           <FactList f={post.video} />
-          {file && !SAMPLE && !isOut(post) && <PickVideo label="Change the video" done={(next, { facts }) => { const p = newest(post.id); if (p && isOut(p)) setLate({ file: next, facts }); else swap(post.id, { file: next, facts }) }} />}
+          {file && !SAMPLE && !isOut(post) && <PickVideo label="Change the video" done={(next, { facts }) => { store.refresh(); const p = newest(post.id); if (p && isOut(p)) setLate({ file: next, facts }); else swap(post.id, { file: next, facts }) }} />}
           {late && <Different post={post} other={late} close={() => setLate(null)} />}
         </div>
         <div className="places">
-          {twin && <p className="again">This video is also in <a href={`#/post/${twin.id}/check`}>{nameOf(twin)}</a>, {sent(twin).length ? `posted to ${sent(twin).map((q) => `${PLACE[q].short} ${day(twin.spots[q].posted!.at)}`).join(' and ')}` : `made ${day(twin.made)}`}.</p>}
+          {again && <p className="again">This video is also in <a href={`#/post/${again.id}/check`}>{nameOf(again)}</a>, {sent(again).length ? `posted to ${sent(again).map((q) => `${PLACE[q].short} ${day(again.spots[q].posted!.at)}`).join(' and ')}` : `made ${day(again.made)}`}.</p>}
           {PLACES.map((place) => {
             const s = post.spots[place]
             const checks = checkVideo(place, post.video)

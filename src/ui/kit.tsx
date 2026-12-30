@@ -1,6 +1,7 @@
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { Check, State } from '../checks.ts'
 import type { Read } from '../media.ts'
+import { NAME } from '../site.ts'
 import { LONGEST } from '../text.ts'
 
 export function Badge({ kind, children }: { kind: 'plain' | 'info' | 'good' | 'warn' | 'bad'; children: ReactNode }) {
@@ -123,7 +124,7 @@ let first = true
 export function Heading({ children, title }: { children: ReactNode; title: string }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    document.title = `${title} | Social Posting HQ`
+    document.title = `${title} | ${NAME}`
   }, [title])
   useEffect(() => {
     if (!first) { ref.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }

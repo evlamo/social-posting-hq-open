@@ -48,11 +48,17 @@ const GONE = 'This post is no longer in your list.'
 
 export const update = store.edit
 
+/** Asks the browser not to clear the list by itself. It may say no, and some ask the person. Nothing here depends on the answer. */
+export function askToKeep() {
+  if (!SAMPLE) try { void navigator.storage?.persist?.().catch(() => {}) } catch { /* Then a backup is the only way. */ }
+}
+
 /** Makes a post for a video that was just read, and opens it. */
 export function begin(file: File, facts: Facts) {
   const id = crypto.randomUUID()
   hold(id, file, facts.print)
   store.change((all) => [newPost(facts, id, now()), ...all])
+  askToKeep()
   window.location.hash = `#/post/${id}/check`
 }
 
@@ -154,7 +160,7 @@ export function removeAll(seen: Post[]): Deleted {
     again('Your list was changed')
     return posts
   })
-  if (!out.again && !out.no) for (const id of held.keys()) hold(id, null)
+  if (!out.again && !out.no) { for (const id of held.keys()) hold(id, null); store.backup(null) }
   return out
 }
 

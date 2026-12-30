@@ -30,6 +30,6 @@ There is no server that receives anything, and there are no accounts, so there i
 
 Approval guards against mistakes, not against people. Anyone who can use the browser can press **Approve**, and anyone who can edit a backup file can change what it says.
 
-Browsers keep saved work per domain, not per folder. Any other page on the same domain as your copy could read your list. For the web version that means other pages published under `evlamo.github.io`.
+Browsers keep saved work per domain, not per folder. Two copies of this page in two folders each use their own list, but that is order, not protection: any other page on the same domain as your copy could still read it. For the web version that means other pages published under `evlamo.github.io`.
 
 The list is not encrypted. A backup is a plain text file with your captions and links in it. On a shared computer, save a backup and then use **Delete everything** on the **Backup** page before you leave. If a message says that something could not be read, press **Delete the copy** there too.

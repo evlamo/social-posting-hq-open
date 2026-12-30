@@ -109,7 +109,7 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
   return settle(withAside(next, aside))
 }
 
-/** The same post from a backup. Nobody can say what was changed where, so the one changed last is used. A text here that it replaces is kept beside it. */
+/** The same post from a backup. Nobody can say what was changed where, so the one changed last is used. A text that only the other one has is kept beside it. */
 export function joinBackup(here: Post, from: Post): Post {
   const newer = from.changed > here.changed
   const [use, other] = newer ? [from, here] : [here, from]
@@ -121,10 +121,11 @@ export function joinBackup(here: Post, from: Post): Post {
     if (posted) spots[place] = { ...use.spots[place], posted }
   }
   const next = { ...use, spots }
-  if (!newer) return next
-  const aside = [...(from.aside ?? [])]
-  for (const a of here.aside ?? []) if (!has(aside, a)) aside.push(a)
-  for (const a of texts(here)) if (!shows(next, a) && !within(aside, a)) aside.push(a)
-  if (here.video.print !== from.video.print) aside.push({ what: 'video', place: null, text: here.video.name })
+  const aside = [...(use.aside ?? [])]
+  // What waits beside an older backup was answered here since, or it is still here.
+  if (newer) for (const a of here.aside ?? []) if (!has(aside, a)) aside.push(a)
+  for (const a of texts(other)) if (!shows(next, a) && !within(aside, a)) aside.push(a)
+  // The video of an older backup is not in the file, so there would be nothing to go back to.
+  if (newer && here.video.print !== from.video.print) aside.push({ what: 'video', place: null, text: here.video.name })
   return withAside(next, aside)
 }
