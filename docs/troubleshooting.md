@@ -22,6 +22,8 @@
 
 **"... was changed or moved after you chose it."** The file on your device is not the one you approved any more. Choose the approved file again. If you meant to change it, choose the new one and approve it.
 
+**"The sample could not be loaded."** The page could not get its made-up clip, often because there is no connection. Press **Open the sample again**, or choose a video of your own.
+
 ## Checks
 
 **"Could not check."** Your browser couldn't read that part of the file. It isn't a pass or a fail. Try another browser, or save the video as MP4 with H.264.
@@ -40,7 +42,7 @@
 
 **My approval is gone.** The text or the video changed after you approved it. Look at the card and approve it again.
 
-**"The text of this post was changed in another tab or by a backup. Read it again first."** That happened just before you pressed. Nothing was approved. The card shows the new text now.
+**"The text of this post was changed in another tab or by a backup. Read it again first."** That happened just before you pressed. Nothing was approved. The card shows the new text now. When you were copying, it starts with "Not copied."
 
 **"That is too long to keep here."** A field holds up to 100,000 characters. What you pasted was not taken, and the field is as it was.
 
@@ -56,6 +58,8 @@
 
 **"That link already belongs to another post in your list."** You pasted the link of a different post.
 
+**"The text was changed since you pressed Copy."** It was changed and approved again, in this tab or another one, so the page can't be sure which text is on the site. Nothing is marked yet. If the old text is there, change it on the site. Then press **Mark as posted** again. After a reload the page doesn't know any more what you copied, and can't warn you.
+
 **"This is already marked as posted ..."** Perhaps it was marked in another tab. It was not marked twice.
 
 ## Saving
@@ -70,7 +74,7 @@
 
 **"Your last change could not be saved, so it was not made."** The page would not have been able to read it back later. Your posts are as they were. If the message also offers a copy, save it, press **Delete the copy** and try again.
 
-**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. The newest text is in the field and the other one is shown in the message. Press **Use this one** to swap them, or **Delete this one**. The same can be said about a title, hashtags or a link.
+**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. The newest text is in the field and the other one is shown in the message. Press **Use this one** to swap them. **Delete this one** drops only the one in the message, and the text in your post stays. The same can be said about a title, hashtags or a link.
 
 **"Another video was chosen."** Two tabs chose a different video, or a backup had another one. The message names both. To use the other one, press **Change the video** on the **Check** screen.
 
@@ -78,7 +82,7 @@
 
 **"... is still marked as posted."** You removed the mark in one tab, and changed something about it in another. The mark stays, so that nothing goes out twice. Press **Mark as not posted** if it is wrong.
 
-**A posted mark went away after a double tap.** On some phone sizes the second tap of **Mark as not posted** can land on **Remove the mark**. Tap once. If the mark is gone, press **Mark as posted** again.
+**A posted mark went away by mistake.** Press **Mark as posted** again. The link that went with it is still in the field if you have not left the **Post** screen. Otherwise paste it again.
 
 **"This post was changed in another tab or by a backup. Nothing is deleted yet."** It changed while the page was asking you. Look at it, then answer again.
 

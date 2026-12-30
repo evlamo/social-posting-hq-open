@@ -4,6 +4,8 @@ From a video on your device to three posts, one screen at a time. You need a fin
 
 Open <https://evlamo.github.io/social-posting-hq-open/>. There is nothing to install and no account to make.
 
+No video at hand? Press **Look around with a sample** on the first screen. It opens a made-up clip with made-up text, and you can press every button. The sample is kept apart from your own posts and is gone when you close the tab. **Leave the sample** at the top takes you back.
+
 ## 1. Choose a video
 
 Press **Choose a video** and pick the file. The page reads it on your device and doesn't send it anywhere. A big file takes longer, and the page shows how far it is.
@@ -53,15 +55,19 @@ Press **Next: post**.
 
 The page doesn't post for you. Do these steps for each place:
 
-1. Press **Copy title** (YouTube only) and **Copy caption** or **Copy description**.
-2. Press **Save the video**. You get the same file you chose, named after your post. If you still have the first file, you can use that instead.
-3. Press **Open Instagram**, **Open YouTube** or **Open TikTok**. It opens in a new tab. Sign in there as you always do, add the video and paste the text.
+1. Press **Save the video**. You get the same file you chose, named after your post. If you still have the first file, you can use that instead.
+2. Press **Copy caption**.
+3. Press **Open Instagram** or **Open TikTok**. It opens in a new tab. Sign in there as you always do, add the video, paste the text and post it.
 4. Once it is posted, copy its link and paste it under **Link to the post**. You can leave this empty and add it later.
 5. Press **Mark as posted**. The next approved place opens.
 
+YouTube has two texts, so there you open the site first. Then press **Copy title**, paste it, come back, and do the same with **Copy description**.
+
 On a phone, save the video, then post from the Instagram, YouTube or TikTok app.
 
-If you marked one by mistake, open it and press **Mark as not posted**.
+If the approved text was changed after you copied it, the page says so once before it marks anything, so you can check what is on the site.
+
+If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field until you leave the **Post** screen, in case you mark it again. Nothing on the site is deleted.
 
 You can also set a time on the site itself instead of posting right away. Mark it as posted here once you have, and add the link later.
 
@@ -82,7 +88,7 @@ The page keeps your text, approvals and links. It does **not** keep the video. W
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
-You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete this one**.
+You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete this one** to drop the one in the message. The text in the field stays.
 
 When this browser's storage is full, a change stays in its own tab until there is room, and the page says so. If you delete a post while another tab has unsaved text in it, the post stays, and says why.
 

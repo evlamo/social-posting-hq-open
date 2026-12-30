@@ -114,7 +114,7 @@ export const PLACE: Record<PlaceId, Place> = {
     hosts: ['instagram.com'], example: 'instagram.com/reel/...',
   },
   youtube: {
-    name: 'YouTube Shorts', short: 'YouTube', opens: 'https://www.youtube.com/upload', how: 'Add the video, then paste the title and description.', textName: 'Description',
+    name: 'YouTube Shorts', short: 'YouTube', opens: 'https://www.youtube.com/upload', how: 'Add the video. Then copy the title and description from here, one at a time.', textName: 'Description',
     hosts: ['youtube.com', 'youtu.be'], example: 'youtube.com/shorts/...',
   },
   tiktok: {

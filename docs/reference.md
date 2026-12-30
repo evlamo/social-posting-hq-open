@@ -72,6 +72,8 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 - The same video with other text is allowed, and the card says when it was posted before.
 - After a place is marked as posted, its text is fixed, and **Change the video** is gone.
 - The video you chose is used only while it is the one saved with the post. If the post's video changes in another tab or through a backup, the page asks you to choose it again. Until then that tab can't play, approve, save or mark that post.
+- If the approved text changed after you copied it, **Mark as posted** says so once and marks nothing. The next press marks it with the text on the screen.
+- **Mark as not posted** removes the mark and the link, after asking. If the text of the post is different by now, the text it was posted with goes away too, and the question says so.
 - An approval counts only for the text and video on your screen. If another tab changed them a moment ago, nothing is approved, and the page asks you to look again.
 
 ## Links
@@ -90,6 +92,7 @@ A link has to be on that place's own site, and not its front page or upload page
 |---|---|---|
 | Text, approvals, links, dates, and facts about the video, with its file name | This browser's storage | Until you delete it, or the browser clears it |
 | The video | This tab only | Until you close or reload the tab |
+| The sample to look around with | This tab only, apart from your posts | Until you close the tab |
 | Backups | Your downloads folder | Until you delete them |
 
 A backup is a JSON file you can open in a text editor. It is not encrypted. One from a newer version of the page is refused with a message. The largest it will read is 50 MB.

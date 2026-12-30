@@ -52,6 +52,12 @@ Approve, copy, save the video and mark also compare the post as it was drawn wit
 
 A browser can keep a page in memory, for the back button or while a phone sleeps, without telling it what other tabs saved meanwhile. So the list is read again whenever a page comes back.
 
+If the text was copied and then changed and approved again, a mark would record words that may not be on the site. So a tab remembers what it copied last for each place, in memory only, and `copiedOld` in `src/ui/state.ts` stops the first **Mark as posted** when the approved text is another one.
+
+## The sample
+
+`?sample` opens the same page with a clip and text of its own. The clip, `public/sample.mp4`, is a color gradient and a tone, made by `scripts/make-clips.ts`. Everything runs through the same code. Only the list is kept elsewhere: in `sessionStorage`, which belongs to one tab, so the sample can't read or change yours. Backups and choosing another video are left out there.
+
 ## The fingerprint
 
 The file is read in parts of 8 MB. Each part gets a SHA-256, and the list of those gets one more. All bytes count, and memory use stays small. It is not the same number as a plain SHA-256 of the file.

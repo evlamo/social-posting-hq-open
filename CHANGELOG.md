@@ -2,6 +2,17 @@
 
 What changed in Social Posting HQ, newest first.
 
+## 1.1.0, December 30, 2026
+
+- **Look around with a sample**, for when you have no video at hand. It is kept apart from your own posts and is gone when you close the tab.
+- On the Post screen, saving the video comes first. For YouTube, opening the site comes before the two copy buttons, so the second copy doesn't wipe a title that was not pasted yet.
+- If the text was changed after you copied it, **Mark as posted** says so before it records anything.
+- The reason under a button goes away once another button has worked, and says "Not copied." when nothing was copied.
+- The second tap of a double tap on **Mark as not posted** no longer answers the question. The link stays in the field, and the question says what goes away.
+- When two tabs changed the same text, the message says that deleting one leaves the text in your post as it is.
+- A missing title has a link to the field for it.
+- A shorter README, new pictures, and the list of other tools on its own page.
+
 ## 1.0.0, December 30, 2026
 
 The first public version.

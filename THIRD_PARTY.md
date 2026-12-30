@@ -21,4 +21,4 @@ These are used to build and test, and are not in the page:
 | [Oxlint](https://oxc.rs/) | MIT |
 | Type definitions from [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
 
-The page uses the fonts already on your device. The icon was drawn for this project.
+The page uses the fonts already on your device. The icon was drawn and the sample clip was made for this project.

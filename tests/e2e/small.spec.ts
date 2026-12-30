@@ -129,11 +129,23 @@ test('the question says when the text it was posted with goes away too', async (
   await expect(page.getByRole('dialog')).toContainText(GONE)
 })
 
-test('the site is open before anything is copied, so the second copy does not wipe a first one that was not pasted yet', async ({ page }) => {
-  await ready(page, 'YouTube')
-  await expect(page.locator('.hand > li')).toHaveCount(5)
-  const names = await page.locator('.hand .button').evaluateAll((all) => all.map((e) => e.textContent))
-  expect(names).toEqual(['Save the video', 'Open YouTube in a new tab', 'Copy title', 'Copy description'])
+test('each step says only what can be done by then', async ({ page }) => {
+  const names = () => page.locator('.hand .button').evaluateAll((all) => all.map((e) => e.textContent))
+  await choose(page)
+  await words(page)
+  await step(page, 'Post')
+  await expect(page.getByText('Approve it first.')).toBeVisible()
+  await step(page, 'Approve')
+  await approve(page, 'Instagram')
+  await approve(page, 'YouTube')
+  await step(page, 'Post')
+  // One text can wait on the clipboard while the site opens.
+  await expect(page.locator('.hand')).toContainText('paste the caption')
+  expect(await names()).toEqual(['Save the video', 'Copy caption', 'Open Instagram in a new tab'])
+  // Of two, the second copy would wipe the first one, so the site has to be open already.
+  await page.getByRole('button', { name: 'YouTube Shorts' }).click()
+  await expect(page.locator('.hand')).toContainText('one at a time')
+  expect(await names()).toEqual(['Save the video', 'Open YouTube in a new tab', 'Copy title', 'Copy description'])
 })
 
 test('a missing title is one press away from the field for it', async ({ page }) => {

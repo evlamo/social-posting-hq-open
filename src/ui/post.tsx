@@ -298,6 +298,8 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
     setNo(says ? { at: 'mark', why: says } : null)
     if (!says) done()
   }
+  // One text can wait on the clipboard while the site opens. Of two, the second copy would wipe the first, so then the site comes first.
+  const site = <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
   return (
     <form onSubmit={(e) => { e.preventDefault(); mark() }}>
       <ol className="hand">
@@ -305,9 +307,10 @@ function Hand({ post, place, was, done, undone }: { post: Post; place: PlaceId; 
           {why('save') && <p role="alert" className="refused">{why('save')}</p>}
           {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}
         </li>
-        <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
+        {s.approved.title && site}
         {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>}
         {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>}
+        {!s.approved.title && site}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
       </ol>
       <button type="submit" className="button main">Mark as posted</button>
@@ -329,7 +332,7 @@ function PostStep({ post }: { post: Post }) {
   const left = on.filter((p) => !post.spots[p].posted)
   return (
     <>
-      <p>{!on.length ? 'No place is chosen.' : left.length ? 'You post it yourself. Do these steps on each site.' : `All done. You posted this to ${list(on)}.`}</p>
+      <p>{!on.length ? 'No place is chosen.' : ready ? 'You post it yourself. Do these steps for each place.' : left.length ? 'Approve it first. Then the steps for posting it yourself are here.' : `All done. You posted this to ${list(on)}.`}</p>
       <div className="stack">
         {on.map((place) => {
           const s = post.spots[place]
