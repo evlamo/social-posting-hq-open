@@ -61,7 +61,7 @@ The list is one JSON text in `localStorage`, in the same form as a backup. Readi
 
 The fields and the reader share one pair of limits, `LONGEST` and `LONGEST_LINK` in `src/text.ts`. Before a change is saved it is read back the same way, and a change that would not come back is not made. So everything that was saved can be opened again.
 
-Each post is read on its own. One that can't be read does not hide the others: it moves to a second key and is offered as a file. That file loads again on the **Backup** page as far as it can be read, and the page asks before it does. A list that can't be read at all is put aside whole.
+Each post is read on its own. One that can't be read does not hide the others: it stays in the saved text exactly as it was found, and is offered as a file. A list that can't be read at all is moved whole to a second key and offered the same way. The file loads again on the **Backup** page as far as it can be read, and the page asks before it does.
 
 Any other backup is refused as a whole if one post in it is not right, unless you agree to load only the readable posts. A link in it must belong to the site it is for.
 
