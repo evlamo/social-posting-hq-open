@@ -332,7 +332,7 @@ function PostStep({ post }: { post: Post }) {
   const left = on.filter((p) => !post.spots[p].posted)
   return (
     <>
-      <p>{!on.length ? 'No place is chosen.' : ready ? 'You post it yourself. Do these steps for each place.' : left.length ? 'Approve it first. Then the steps for posting it yourself are here.' : `All done. You posted this to ${list(on)}.`}</p>
+      <p>{!on.length ? 'No place is chosen.' : ready ? 'You post it yourself. Do these steps for each place.' : left.length ? 'Approve it first. After that, the steps for posting it yourself show here.' : `All done. You posted this to ${list(on)}.`}</p>
       <div className="stack">
         {on.map((place) => {
           const s = post.spots[place]
