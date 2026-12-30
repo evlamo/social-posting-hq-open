@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { ASIDE } from '../storage.ts'
 import { Backup } from './backup.tsx'
 import { Home } from './home.tsx'
-import { Heading } from './kit.tsx'
+import { Ask, Heading } from './kit.tsx'
 import { Limits } from './limits.tsx'
 import { PostPage, STEPS, type Step } from './post.tsx'
 import { saveFile, store, useSaved } from './state.ts'
@@ -17,14 +17,14 @@ function Trouble() {
     <div className="trouble" role="alert">
       {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your posts will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
       {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a>, then delete old posts.</p>}
-      {trouble === 'damaged' && damaged !== null && (
-        <>
-          <p><b>Your saved list could not be read.</b> Nothing was thrown away. Save the unreadable copy, or load a backup.</p>
-          <div className="row">
-            <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), `${ASIDE}.txt`)}>Save the copy</button>
-            <button type="button" className="quiet" onClick={store.drop}>Hide this</button>
-          </div>
-        </>
+      {trouble === 'refused' && <p><b>Your last change could not be saved, so it was not made.</b> Your posts are as they were.</p>}
+      {trouble === 'damaged' && <p><b>Your saved list could not be read.</b> Nothing was thrown away. Save the copy, then load it or a backup in <a href="#/backup">Backup</a>.</p>}
+      {trouble === 'part' && <p><b>Part of your saved list could not be read.</b> Your other posts are here. Save a copy of that part.</p>}
+      {damaged !== null && (
+        <div className="row">
+          <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), `${ASIDE}.txt`)}>Save the copy</button>
+          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" onYes={store.drop} />}
+        </div>
       )}
     </div>
   )

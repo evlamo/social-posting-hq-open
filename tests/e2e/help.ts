@@ -21,7 +21,11 @@ export const test = base.extend<{ watched: void }>({
 export { expect }
 
 export const place = (page: Page, name: string) => page.locator('section').filter({ has: page.getByRole('heading', { name, exact: true }) })
-export const step = (page: Page, name: string) => page.getByRole('navigation', { name: 'Steps' }).getByRole('link', { name, exact: true }).click()
+/** Goes to a step and waits until it is on the screen. */
+export async function step(page: Page, name: string) {
+  await page.getByRole('navigation', { name: 'Steps' }).getByRole('link', { name, exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^${name}: `) })).toBeVisible()
+}
 export const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{"posts":[]}').posts, KEY)
 
 /** Picks a video on the first screen and waits for its checks. */

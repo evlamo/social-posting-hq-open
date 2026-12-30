@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import { type Check, checkText, checkVideo, clock, codecName, countText, type Facts, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, blockers, day, exact, markPosted, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
+  addLink, approve, blockers, day, exact, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
 } from '../posts.ts'
-import type { Words } from '../text.ts'
+import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
-import { attempt, hold, now, remove, saveFile, update, useHeld, useSaved } from './state.ts'
+import { attempt, handOver, hold, newest, now, remove, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -14,23 +14,28 @@ export type Step = (typeof STEPS)[number]['id']
 const CLEARED = { text: 'The text changed, so the approval was cleared.', video: 'The video changed, so the approval was cleared.' }
 const list = (places: PlaceId[]) => new Intl.ListFormat('en-US').format(places.map((p) => PLACE[p].short))
 
-/** Asks for the video again after a reload, and refuses to pretend a different file is the same one. */
-function Again({ post, main }: { post: Post; main?: boolean }) {
+/** Asks for the video again after a reload or a change elsewhere, and refuses to pretend a different file is the same one. */
+function Again({ post, main, details }: { post: Post; main?: boolean; details?: boolean }) {
+  const { moved } = useFile(post)
   const [other, setOther] = useState<{ file: File; facts: Facts } | null>(null)
-  const use = (file: File, facts: Facts) => { hold(post.id, file); update(post.id, (p) => swapVideo(p, facts, now())); setOther(null) }
+  const use = (file: File, facts: Facts) => { hold(post.id, file, facts.print); update(post.id, (p) => swapVideo(p, facts, now())); setOther(null) }
   if (other) return (
     <div className="again" role="alert">
-      <p><b>{other.file.name} is a different video.</b> Using it clears any approval.</p>
+      <p><b>{other.file.name} is a different video.</b> Using it clears any approval.{details && ` The details here are for ${post.video.name}.`}</p>
       <div className="row">
         <button type="button" className="button" onClick={() => setOther(null)}>Keep the first video</button>
         <button type="button" className="button" onClick={() => use(other.file, other.facts)}>Use this video</button>
       </div>
     </div>
   )
+  // Reading a file takes a while, so the answer is compared with the post as it is by then.
+  const done = (file: File, facts: Facts) => { if (facts.print === newest(post.id)?.video.print) hold(post.id, file, facts.print); else setOther({ file, facts }) }
   return (
-    <div className="again">
-      <p>This page does not keep your video. Choose <b>{post.video.name}</b> again and it checks that it is the same file.</p>
-      <PickVideo label="Choose the video again" main={main} done={(file, { facts }) => { if (facts.print === post.video.print) hold(post.id, file); else setOther({ file, facts }) }} />
+    <div className="again" role={moved ? 'alert' : undefined}>
+      {moved
+        ? <p><b>{MOVED}</b> Choose <b>{post.video.name}</b> again to go on.</p>
+        : <p>This page does not keep your video. Choose <b>{post.video.name}</b> again and it checks that it is the same file.</p>}
+      <PickVideo label="Choose the video again" main={main} done={(file, { facts }) => done(file, facts)} />
     </div>
   )
 }
@@ -61,16 +66,16 @@ function Verdict({ checks }: { checks: Check[] }) {
 }
 
 function CheckStep({ post }: { post: Post }) {
-  const held = useHeld(post.id)
+  const { file } = useFile(post)
   const { posts } = useSaved()
   const twins = posts.filter((p) => p.id !== post.id && p.video.print === post.video.print)
   return (
     <>
       <div className="split">
         <div className="side">
-          {held ? <Video url={held.url} name={post.video.name} /> : <Again post={post} />}
+          {file ? <Video url={file.url} name={post.video.name} onPlay={store.refresh} /> : <Again post={post} details />}
           <FactList f={post.video} />
-          {held && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(file, { facts }) => { hold(post.id, file); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
+          {file && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(next, { facts }) => { hold(post.id, next, facts.print); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
         </div>
         <div className="places">
           {twins[0] && <p className="again">This video is also in <a href={`#/post/${twins[0].id}/check`}>{nameOf(twins[0])}</a>, made {day(twins[0].made)}.</p>}
@@ -154,7 +159,7 @@ function WriteStep({ post }: { post: Post }) {
 }
 
 function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean }) {
-  const held = useHeld(post.id)
+  const { file } = useFile(post)
   const { posts } = useSaved()
   const [why, setWhy] = useState('')
   const head = useRef<HTMLHeadingElement>(null)
@@ -166,8 +171,9 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   const stuck = blockers(post, place).length > 0
   // The button that was pressed goes away, so the focus moves to the name of the place.
   const say = () => {
-    const no = attempt(post.id, (p, all) => approve(p, place, all, true, now()))
-    setWhy(no ?? '')
+    const no = attempt(post, place, (p, all, fileHere) => approve(p, place, all, fileHere, now()))
+    // A changed video is said once, above the places, with the button to choose it again.
+    setWhy(no === MOVED ? '' : no ?? '')
     if (!no) head.current?.focus()
   }
   return (
@@ -176,7 +182,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         <h2 ref={head} tabIndex={-1}>{name}</h2>
         {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : null}
       </div>
-      {held && (!s.posted || s.posted.print === post.video.print) && <Video url={held.url} name={`${post.video.name} for ${short}`} />}
+      {file && (!s.posted || s.posted.print === post.video.print) && <Video url={file.url} name={`${post.video.name} for ${short}`} onPlay={store.refresh} />}
       {e.title && <p className="title">{e.title}</p>}
       {e.text ? <p className="text">{e.text}</p> : <p className="note">No text</p>}
       <div className="foot">
@@ -185,7 +191,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
         {!s.posted && !s.approved && (stuck
           ? <p className="note">Fix this first, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
-          : held && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
+          : file && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
         {s.approved && !s.posted && <button type="button" className="quiet" onClick={() => { update(post.id, (p) => unapprove(p, place, now())); head.current?.focus() }}>Take back approval<span className="hidden"> for {short}</span></button>}
         <p role="alert" className="refused">{why}</p>
       </div>
@@ -194,13 +200,13 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
 }
 
 function ApproveStep({ post }: { post: Post }) {
-  const held = useHeld(post.id)
+  const { file, moved } = useFile(post)
   const on = placesOn(post)
   const waiting = on.filter((p) => !post.spots[p].approved && !post.spots[p].posted)
   const next = waiting.find((p) => !blockers(post, p).length)
   return (
     <>
-      {!held && next && <Again post={post} main />}
+      {!file && (next || moved) && <Again post={post} main />}
       {on.length ? <div className="cards">{on.map((p) => <Card key={p} post={post} place={p} main={p === next} />)}</div> : <p>No place is chosen. <a href={`#/post/${post.id}/check`}>Choose where to post</a></p>}
       {waiting.length < on.length && <Next post={post} to="post" main={!next} />}
     </>
@@ -227,9 +233,11 @@ function Copy({ label, text }: { label: string; text: string }) {
 const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 
 function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done: () => void; undone: () => void }) {
-  const held = useHeld(post.id)
+  const { file, moved } = useFile(post)
   const [link, setLink] = useState('')
   const [why, setWhy] = useState('')
+  const [lost, setLost] = useState('')
+  const [busy, setBusy] = useState(false)
   const s = post.spots[place]
   const { short, textName, opens, how, example } = PLACE[place]
   if (s.posted) {
@@ -238,26 +246,37 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
       <>
         <p>Posted {day(posted.at)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
         {!posted.link && (
-          <form className="link" onSubmit={(e) => { e.preventDefault(); setWhy(attempt(post.id, (p, all) => addLink(p, place, link, all, now())) ?? '') }}>
-            <Field label="Link to the post" value={link} onChange={setLink} placeholder={example} />
+          <form className="link" onSubmit={(e) => { e.preventDefault(); setWhy(attempt(post, place, (p, all) => addLink(p, place, link, all, now())) ?? '') }}>
+            <Field label="Link to the post" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} />
             <button type="submit" className="button">Add the link</button>
           </form>
         )}
         <p role="alert" className="refused">{why}</p>
-        <Ask quiet label="It is not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark" onYes={() => { update(post.id, (p) => unpost(p, place, now())); undone() }} />
+        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark" onYes={() => { const no = attempt(post, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); setWhy(no ?? ''); if (!no) undone() }} />
       </>
     )
   }
   if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
+  if (moved) return <Again post={post} />
   const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
+  const save = async () => {
+    if (busy) return
+    setBusy(true)
+    const no = await handOver(post, place, `${slug(nameOf(post)) || 'video'}${ending}`)
+    setBusy(false)
+    setLost(no ?? '')
+  }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); const no = attempt(post.id, (p, all) => markPosted(p, place, link, all, now())); setWhy(no ?? ''); if (!no) done() }}>
+    <form onSubmit={(e) => { e.preventDefault(); const no = attempt(post, place, (p, all) => markPosted(p, place, link, all, now())); setWhy(no ?? ''); if (!no) done() }}>
       <ol className="hand">
         {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} /></li>}
         {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} /></li>}
-        <li>{held ? <button type="button" className="button" onClick={() => saveFile(held.file, `${slug(nameOf(post)) || 'video'}${ending}`)}>Save the video</button> : <Again post={post} />}</li>
+        <li>
+          {lost && <p role="alert" className="refused">{lost}</p>}
+          {file ? <div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div> : <Again post={post} />}
+        </li>
         <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
-        <li><Field label="Link to the post (optional)" value={link} onChange={setLink} placeholder={example} /></li>
+        <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
       </ol>
       <button type="submit" className="button main">Mark as posted</button>
       <p role="alert" className="refused">{why}</p>
@@ -299,6 +318,7 @@ function PostStep({ post }: { post: Post }) {
 export function PostPage({ post, step }: { post: Post; step: Step }) {
   const name = nameOf(post)
   const here = STEPS.find((s) => s.id === step)!
+  const [why, setWhy] = useState('')
   return (
     <>
       <p className="back"><a href="#/">All posts</a></p>
@@ -313,7 +333,8 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       <div className="end">
         <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
           text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
-          onYes={() => { remove(post.id); window.location.hash = '#/' }} />
+          onYes={() => { const no = remove(post); setWhy(no ?? ''); if (!no) window.location.hash = '#/' }} />
+        <p role="alert" className="refused">{why}</p>
       </div>
     </>
   )

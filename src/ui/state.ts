@@ -1,52 +1,118 @@
 import { useSyncExternalStore } from 'react'
-import type { Outcome, Post } from '../posts.ts'
+import { type PlaceId, PLACES } from '../limits.ts'
+import { changedSince, MOVED, type Outcome, type Post } from '../posts.ts'
 import { Store } from '../storage.ts'
 
 export const store = new Store(() => window.localStorage)
 window.addEventListener('storage', store.refresh)
-window.addEventListener('beforeunload', (e) => {
-  const { trouble, posts } = store.get()
-  if (posts.length && (trouble === 'blocked' || trouble === 'full')) e.preventDefault()
-})
+window.addEventListener('beforeunload', (e) => { if (store.unsaved()) e.preventDefault() })
 
 export const useSaved = () => useSyncExternalStore(store.listen, store.get)
+export const newest = (id: string) => store.get().posts.find((p) => p.id === id)
 
-/** The video files themselves. They live in this tab only and are gone after a reload. */
-type Held = { file: File; url: string }
+/**
+ * The video files themselves. They live in this tab only and are gone after a reload.
+ * A file counts for a post only while its fingerprint is the one saved with that post. Another tab or a backup can change that at any time.
+ */
+type Held = { file: File; url: string; print: string }
 let held: ReadonlyMap<string, Held> = new Map()
 const heard = new Set<() => void>()
 const listen = (fn: () => void) => { heard.add(fn); return () => { heard.delete(fn) } }
-export function hold(id: string, file: File | null) {
+export function hold(id: string, file: File | null, print = '') {
   const old = held.get(id)
   if (old) URL.revokeObjectURL(old.url)
   const next = new Map(held)
-  if (file) next.set(id, { file, url: URL.createObjectURL(file) })
+  if (file) next.set(id, { file, url: URL.createObjectURL(file), print })
   else next.delete(id)
   held = next
   for (const fn of heard) fn()
 }
-export const useHeld = (id: string) => useSyncExternalStore(listen, () => held).get(id)
+const fits = (post: Post) => { const h = held.get(post.id); return h?.print === post.video.print ? h : undefined }
+/** True when this tab has a file for the post, but the post has moved on to another video. */
+const moved = (post: Post) => held.has(post.id) && !fits(post)
+/** The file for a post. `moved` is true when there is one, but the post has another video by now. */
+export function useFile(post: Post): { file: Held | undefined; moved: boolean } {
+  useSyncExternalStore(listen, () => held)
+  return { file: fits(post), moved: moved(post) }
+}
 
 export const now = () => new Date().toISOString()
+
+const GONE = 'This post is no longer in your list.'
 
 /** Changes one post, starting from the newest saved copy of it. */
 export const update = (id: string, fn: (post: Post) => Post) => { store.change((posts) => posts.map((p) => (p.id === id ? fn(p) : p))) }
 
-/** Runs a rule that can refuse. Returns the reason, or null when it went through. */
-export function attempt(id: string, rule: (post: Post, all: Post[]) => Outcome): string | null {
-  let why: string | null = 'This post is no longer in your list.'
-  store.change((posts) => posts.map((p) => {
-    if (p.id !== id) return p
-    const out = rule(p, posts)
+/**
+ * Runs a rule that can refuse, for one place of a post. `seen` is the post as it was drawn when the person pressed.
+ * If the newest copy has another video or text, nothing happens. Returns the reason, or null when it went through.
+ */
+export function attempt(seen: Post, place: PlaceId, rule: (post: Post, all: Post[], fileHere: boolean) => Outcome): string | null {
+  let why: string | null = GONE
+  const kept = store.change((posts) => posts.map((p) => {
+    if (p.id !== seen.id) return p
+    why = !seen.spots[place].posted && moved(p) ? MOVED : changedSince(seen, p, place)
+    if (why) return p
+    const out = rule(p, posts, !!fits(p))
     why = out.ok ? null : out.why
     return out.ok ? out.post : p
   }))
+  return why ?? (!kept && store.get().trouble === 'refused' ? 'This could not be saved, so nothing was changed.' : null)
+}
+
+/** Hands over the approved file, after reading it once more. Returns the reason when it does not. */
+export async function handOver(seen: Post, place: PlaceId, name: string): Promise<string | null> {
+  const mine = held.get(seen.id)
+  const stop = () => {
+    store.refresh()
+    const post = newest(seen.id)
+    if (!post) return GONE
+    if (!mine || fits(post) !== mine) return MOVED
+    if (post.spots[place].posted) return 'This is already marked as posted.'
+    return changedSince(seen, post, place) ?? (post.spots[place].approved ? null : 'This is not approved any more.')
+  }
+  const before = stop()
+  if (before || !mine) return before
+  const { fingerprint } = await import('../media.ts')
+  const print = await fingerprint(mine.file).catch(() => null)
+  const after = stop()
+  if (after) return after
+  if (print !== mine.print) {
+    hold(seen.id, null)
+    return `${mine.file.name} was changed or moved after you chose it. Choose it again.`
+  }
+  saveFile(mine.file, name)
+  return null
+}
+
+/** The notice above the page says why. */
+const notDone = (kept: boolean) => (!kept && store.get().trouble === 'refused' ? 'Nothing was deleted.' : null)
+
+/** Deletes a post, unless it was changed since the person was asked. */
+export function remove(seen: Post): string | null {
+  let why: string | null = null
+  const kept = store.change((posts) => posts.filter((p) => {
+    if (p.id !== seen.id) return true
+    if (PLACES.some((q) => p.spots[q].posted && !seen.spots[q].posted)) why = 'This post was marked as posted elsewhere, so it was not deleted.'
+    else if (JSON.stringify(p) !== JSON.stringify(seen)) why = 'This post was changed elsewhere, so it was not deleted.'
+    return why !== null
+  }))
+  why ??= notDone(kept)
+  if (!why) hold(seen.id, null)
   return why
 }
 
-export function remove(id: string) {
-  hold(id, null)
-  store.change((posts) => posts.filter((p) => p.id !== id))
+/** Deletes every post, unless the list was changed since the person was asked. */
+export function removeAll(seen: Post[]): string | null {
+  let why: string | null = null
+  const kept = store.change((posts) => {
+    if (JSON.stringify(posts) === JSON.stringify(seen)) return []
+    why = 'Your list was changed elsewhere, so nothing was deleted.'
+    return posts
+  })
+  why ??= notDone(kept)
+  if (!why) for (const id of held.keys()) hold(id, null)
+  return why
 }
 
 export function saveFile(blob: Blob, name: string) {

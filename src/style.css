@@ -85,7 +85,7 @@ main > .row ~ p:not(:empty) { margin-top: 16px; }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 .badge.bad { background: var(--bad-bg); color: var(--bad); }
 .refused { color: var(--bad); }
-.refused:not(:empty) { margin-top: 12px; }
+.refused:not(:empty), .refused + .button { margin-top: 12px; }
 .cleared:not(:empty) { margin-top: 12px; color: var(--warn); }
 .trouble { margin-bottom: 32px; padding: 16px 20px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); }
 .trouble .row { margin-top: 12px; }
@@ -98,7 +98,10 @@ main > .row ~ p:not(:empty) { margin-top: 16px; }
 .start .pick { margin-top: 28px; }
 .reading { min-height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
 
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; }
+/* A message goes on a line of its own under both, so it can't push the button. */
+.head .pick { display: contents; }
+.head .refused { flex-basis: 100%; }
 .posts { margin-top: 24px; border-top: 1px solid var(--line); }
 .posts li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .posts a { min-width: 0; text-decoration: none; }
@@ -173,7 +176,7 @@ main > .again + .cards { margin-top: 24px; }
 .stack { margin-top: 24px; max-width: 640px; }
 .stack h2 button { all: unset; position: relative; cursor: pointer; padding: 4px 0 4px 32px; }
 .body { padding-left: 32px; }
-.body > * + * { margin-top: 12px; }
+.body > * + *, .body > .again { margin-top: 12px; }
 .stack h2 button::before { content: ""; position: absolute; left: 3px; top: 11px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
 .stack h2 button[aria-expanded="true"]::before { top: 9px; left: 5px; transform: rotate(45deg); }
 .stack h2 button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; border-radius: 6px; }
@@ -214,6 +217,7 @@ dialog p { margin: 10px 0 20px; }
   .steps ol { gap: 24px; }
   .checks li { grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; }
   .card .button, .next .button, .pick .button { width: 100%; }
+  .head .pick .button { width: auto; }
   .stack form > .button, dialog .button { width: 100%; }
   .limits > div { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px 16px; }
   .limits dt { grid-row: 1 / 3; }

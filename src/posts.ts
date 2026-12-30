@@ -1,7 +1,7 @@
 /** The rules of the tool. Everything here is a plain function: a post goes in, a new post or a refusal comes out. */
 import { type Check, checkText, checkVideo, type Facts } from './checks.ts'
 import { PLACE, type PlaceId, PLACES } from './limits.ts'
-import { compose, type Exact, type Words } from './text.ts'
+import { compose, type Exact, LONGEST_LINK, type Words } from './text.ts'
 
 /** The exact text and file that a person said yes to. */
 export type Seal = Exact & { at: string; print: string }
@@ -54,6 +54,20 @@ export const shareText = (post: Post, place: PlaceId, now: string): Post => (pos
 export const turn = (post: Post, place: PlaceId, on: boolean, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { on }), now))
 export const swapVideo = (post: Post, video: Facts, now: string): Post => touch({ ...post, video }, now)
 
+export const MOVED = 'The video of this post was changed elsewhere.'
+
+/**
+ * What another tab or a backup changed for this place since `seen` was drawn. A yes only counts for what the person saw.
+ * A mark that was added meanwhile is left to the rules, which say it better.
+ */
+export function changedSince(seen: Post, post: Post, place: PlaceId): string | null {
+  const [was, is] = [seen.spots[place].posted, post.spots[place].posted]
+  if (was) return JSON.stringify(was) === JSON.stringify(is) ? null : `This ${PLACE[place].short} post was changed elsewhere. Look at it again first.`
+  if (is) return null
+  if (seen.video.print !== post.video.print) return `${MOVED} Look at it again first.`
+  return same({ ...exact(seen, place), print: '' }, { ...exact(post, place), print: '' }) ? null : 'The text of this post was changed elsewhere. Read it again first.'
+}
+
 /** What has to be fixed before this place can be approved. */
 export const blockers = (post: Post, place: PlaceId): Check[] =>
   [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state === 'bad')
@@ -96,7 +110,8 @@ export function readLink(place: PlaceId, raw: string): { link: string } | { why:
     const fits = hosts.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`))
     if (!fits || url.pathname.length < 2 || url.username || /^\/(upload|tiktokstudio)\b/.test(url.pathname) || url.hostname.startsWith('studio.')) return { why }
     url.protocol = 'https:'
-    return { link: url.href }
+    // Measured after tidying, because that can make a link longer, and it has to be readable again.
+    return url.href.length > LONGEST_LINK ? { why: 'That link is too long to keep here.' } : { link: url.href }
   } catch { return { why } }
 }
 

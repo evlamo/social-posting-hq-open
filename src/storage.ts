@@ -1,8 +1,13 @@
-import { pack, unpack } from './backup.ts'
+import { bundle, merge, pack, type Sifted, sift } from './backup.ts'
 import type { Post } from './posts.ts'
 
-/** Keeps the list in this browser. The video files are never stored, only what was read from them. */
-export type Trouble = 'blocked' | 'full' | 'damaged' | null
+/**
+ * Keeps the list in this browser. The video files are never stored, only what was read from them.
+ * blocked: nothing can be saved. full: no room for the last change. refused: the last change was not made, because it could not be read back.
+ * damaged: a whole list could not be read. part: some posts in it could not be read, and the others are here.
+ */
+export type Trouble = 'blocked' | 'full' | 'refused' | 'damaged' | 'part' | null
+/** `damaged` is what could not be read, as the text of a file the person can save and load again. */
 export type View = { posts: Post[]; trouble: Trouble; damaged: string | null }
 
 export const KEY = 'social-posting-hq'
@@ -12,8 +17,12 @@ type Box = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export class Store {
   private view: View = { posts: [], trouble: null, damaged: null }
-  /** True while what is on screen could not be saved, so the saved copy is older than it. */
-  private ahead = false
+  /** The saved list as this tab last read or wrote it. */
+  private saved: Post[] = []
+  /** Posts that could not be read. They stay in the saved list as they are, and every save writes them back. */
+  private unread: unknown[] = []
+  /** Why what is on screen is not saved yet. Null when it is. */
+  private behind: 'full' | 'blocked' | null = null
   private box: Box | null = null
   private readonly heard = new Set<() => void>()
 
@@ -29,50 +38,112 @@ export class Store {
     }
   }
 
+  /** Reads the saved list. Work of this tab that is not saved yet is put on top of it. */
   private load() {
-    const raw = this.box?.getItem(KEY)
-    const aside = this.box?.getItem(ASIDE) ?? null
-    if (!raw) { this.view = { posts: [], trouble: aside ? 'damaged' : null, damaged: aside }; return }
-    const read = unpack(raw)
-    if ('posts' in read) { this.view = { posts: read.posts, trouble: aside ? 'damaged' : null, damaged: aside }; return }
-    // Never write over something that could not be read. It is moved aside, and the screen offers it as a file.
-    this.view = { posts: [], trouble: 'damaged', damaged: raw }
-    try { this.box?.setItem(ASIDE, raw); this.box?.removeItem(KEY) } catch { this.box = null }
+    if (!this.box) return
+    const raw = this.box.getItem(KEY)
+    const read: Sifted = raw ? sift(raw) : { posts: [], unread: [], lost: [] }
+    if (raw && read.lost.length) {
+      if (!this.setAside(raw)) {
+        this.box = null
+        this.view = { posts: this.view.posts, trouble: 'blocked', damaged: raw }
+        return
+      }
+    }
+    const posts = this.behind ? onTop(this.saved, this.view.posts, read.posts) : read.posts
+    this.saved = read.posts
+    this.unread = read.unread
+    this.view = this.look(posts)
+  }
+
+  private look(posts: Post[]): View {
+    const damaged = bundle(this.box?.getItem(ASIDE) ?? null, this.unread)
+    return { posts, trouble: this.behind ?? (this.unread.length ? 'part' : damaged === null ? null : 'damaged'), damaged }
+  }
+
+  /** Never writes over something that could not be read. It is moved, next to any earlier copy, and the screen offers it as a file. */
+  private setAside(raw: string): boolean {
+    const box = this.box!
+    const all = bundle(box.getItem(ASIDE), [], raw)!
+    try { box.setItem(ASIDE, all); box.removeItem(KEY); return true } catch { /* Perhaps there is only room for it once. */ }
+    try { box.removeItem(KEY); box.setItem(ASIDE, all); return true } catch { /* Then it goes back to where it was. */ }
+    try { box.setItem(KEY, raw) } catch { /* It is still on screen, as a file to save. */ }
+    return false
   }
 
   readonly get = () => this.view
   readonly listen = (fn: () => void) => { this.heard.add(fn); return () => { this.heard.delete(fn) } }
+  /** True while something on screen would be gone after a reload. */
+  readonly unsaved = () => this.view.posts.length > 0 && (!this.box || this.behind !== null)
   private show(view: View) { this.view = view; for (const fn of this.heard) fn() }
 
-  /** Another tab saved something. */
+  /** Reads the list again: when another tab saved something, and right before a video is used. */
   readonly refresh = () => {
-    if (this.ahead || !this.box) return
+    if (!this.box) return
     try { this.load() } catch { return }
     this.show(this.view)
   }
 
   /** Every change starts from the newest saved list, so two open tabs do not undo each other. */
   readonly change = (fn: (posts: Post[]) => Post[]): boolean => {
-    if (this.box && !this.ahead) { try { this.load() } catch { /* The copy on screen is still good. */ } }
-    const posts = fn(this.view.posts)
-    if (!this.box) { this.show({ ...this.view, posts }); return false }
+    try { this.load() } catch { /* The copy on screen is still good. */ }
+    const next = fn(this.view.posts)
+    const raw = pack([...next, ...this.unread])
+    // Nothing is saved that could not be read back. What goes on screen is what was read back.
+    const { posts, unread, lost } = sift(raw)
+    if (lost.length || posts.length !== next.length || unread.length !== this.unread.length) {
+      this.show({ ...this.view, trouble: 'refused' })
+      return false
+    }
+    if (!this.box) { this.show({ ...this.view, posts, trouble: 'blocked' }); return false }
     try {
-      this.box.setItem(KEY, pack(posts))
-      this.ahead = false
-      this.show({ posts, trouble: this.view.damaged ? 'damaged' : null, damaged: this.view.damaged })
+      this.box.setItem(KEY, raw)
+      this.behind = null
+      this.saved = posts
+      this.show(this.look(posts))
       return true
     } catch (e) {
-      this.ahead = true
-      this.show({ ...this.view, posts, trouble: isFull(e) ? 'full' : 'blocked' })
+      this.behind = isFull(e) ? 'full' : 'blocked'
+      this.show({ ...this.view, posts, trouble: this.behind })
       return false
     }
   }
 
-  /** Forgets the unreadable copy, once the person has saved it or does not want it. */
+  /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown. */
   readonly drop = () => {
-    try { this.box?.removeItem(ASIDE) } catch { /* It stays, and the notice comes back next time. */ }
-    this.show({ ...this.view, trouble: this.ahead ? this.view.trouble : null, damaged: null })
+    if (!this.box) return
+    const shown = this.view.damaged
+    try {
+      this.load()
+      if (this.view.damaged === shown) {
+        if (this.unread.length) this.box.setItem(KEY, pack(this.saved))
+        this.box.removeItem(ASIDE)
+        this.unread = []
+        this.view = this.look(this.view.posts)
+      }
+    } catch { /* It stays, and so does the notice. */ }
+    this.show(this.view)
   }
+}
+
+const text = (p: Post | undefined) => JSON.stringify(p)
+
+/** Puts work that could not be saved yet on top of what another tab saved since. Only what this tab changed wins over the saved list. */
+function onTop(before: Post[], mine: Post[], theirs: Post[]): Post[] {
+  const was = new Map(before.map((p) => [p.id, p]))
+  const now = new Map(theirs.map((p) => [p.id, p]))
+  const out: Post[] = []
+  for (const p of mine) {
+    const [old, there] = [was.get(p.id), now.get(p.id)]
+    now.delete(p.id)
+    if (text(p) === text(old)) { if (there) out.push(there) }
+    else if (!there || text(there) === text(old)) out.push(p)
+    else out.push(...merge([there], [p]).posts)
+  }
+  const kept = new Set(mine.map((p) => p.id))
+  // What is left is new in the other tab, or was deleted here. A post deleted here comes back only if it was changed there since.
+  for (const p of now.values()) if (!kept.has(p.id) && text(p) !== text(was.get(p.id))) out.push(p)
+  return out
 }
 
 const isFull = (e: unknown) => e instanceof DOMException && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED')

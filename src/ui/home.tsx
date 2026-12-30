@@ -25,7 +25,7 @@ export function Home() {
   const { posts } = useSaved()
   const start = <PickVideo label="Choose a video" main done={(file, { facts }) => {
     const id = crypto.randomUUID()
-    hold(id, file)
+    hold(id, file, facts.print)
     store.change((all) => [newPost(facts, id, now()), ...all])
     window.location.hash = `#/post/${id}/check`
   }} />

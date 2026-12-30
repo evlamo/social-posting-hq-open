@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { Check, State } from '../checks.ts'
 import type { Read } from '../media.ts'
+import { LONGEST } from '../text.ts'
 
 export function Badge({ kind, children }: { kind: 'plain' | 'info' | 'good' | 'warn' | 'bad'; children: ReactNode }) {
   return <span className={`badge ${kind}`}>{children}</span>
@@ -52,14 +53,18 @@ export function PickFile({ label, main, accept, pick }: { label: string; main?: 
   )
 }
 
-export function Field({ label, note, value, rows, onChange, max, placeholder }: { label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string }) {
+/** Text that is too long is refused as a whole and said so. A browser's own limit would cut it off without a word. */
+export function Field({ label, note, value, rows, onChange, max = LONGEST, placeholder }: { label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string }) {
   const id = useId()
-  const shared = { id, value, placeholder, 'aria-describedby': note ? `${id}-note` : undefined, maxLength: max }
+  const [long, setLong] = useState(false)
+  const shared = { id, value, placeholder, 'aria-describedby': note ? `${id}-note` : undefined }
+  const change = (v: string) => { setLong(v.length > max); if (v.length <= max) onChange(v) }
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {note && <p id={`${id}-note`} className="note">{note}</p>}
-      {rows ? <textarea {...shared} rows={rows} onChange={(e) => onChange(e.target.value)} /> : <input type="text" {...shared} onChange={(e) => onChange(e.target.value)} />}
+      {rows ? <textarea {...shared} rows={rows} onChange={(e) => change(e.target.value)} /> : <input type="text" {...shared} onChange={(e) => change(e.target.value)} />}
+      {long && <p role="alert" className="refused">That is too long to keep here. The most is {max.toLocaleString('en-US')} characters. Your text was not changed.</p>}
     </div>
   )
 }
@@ -84,10 +89,10 @@ export function Ask({ label, title, text, yes, keep, quiet, onYes }: { label: st
 }
 
 /** The video, or a plain sentence when this browser cannot play it. */
-export function Video({ url, name }: { url: string; name: string }) {
+export function Video({ url, name, onPlay }: { url: string; name: string; onPlay: () => void }) {
   const [failed, setFailed] = useState('')
   if (failed === url) return <p className="blank">This browser cannot play this video. You can still post it.</p>
-  return <video key={url} src={url} controls playsInline preload="metadata" aria-label={name} onError={() => setFailed(url)} />
+  return <video key={url} src={url} controls playsInline preload="metadata" aria-label={name} onPlay={onPlay} onError={() => setFailed(url)} />
 }
 
 /** Moves the reader to the new heading after a change of screen, for keyboards and screen readers. */

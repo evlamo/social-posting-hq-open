@@ -3,6 +3,10 @@ import type { PlaceId } from './limits.ts'
 export type Words = { title: string; caption: string; tags: string }
 export type Exact = { title: string; text: string }
 
+/** The most one field takes, far above any platform limit. The fields refuse more, and reading a saved list allows exactly this. */
+export const LONGEST = 100_000
+export const LONGEST_LINK = 5000
+
 const tidy = (s: string) => s.replace(/\r\n?/g, '\n').trim()
 
 /**

@@ -1,17 +1,20 @@
 import type { Facts } from './checks.ts'
 import { type PlaceId, PLACES } from './limits.ts'
 import { type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
-import type { Words } from './text.ts'
+import { LONGEST, LONGEST_LINK, type Words } from './text.ts'
 
 /** Reading posts from outside: a backup file, or what this browser saved earlier. Nothing is trusted until its shape has been checked. */
 export const APP = 'social-posting-hq'
 export const VERSION = 1
-export const MAX_FILE = 20e6
+/** Far more than a browser stores for one page, so nothing this page made is too big to load. */
+export const MAX_FILE = 50e6
+/** What gets approved is the caption with its hashtags. Each hashtag can gain a #, so this is longer than any one field. */
+const LONGEST_TEXT = 3 * LONGEST
 
 type Rec = Record<string, unknown>
 class Bad extends Error {}
 const rec = (v: unknown): Rec => { if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new Bad(); return v as Rec }
-const str = (v: unknown, max = 100_000): string => { if (typeof v !== 'string' || v.length > max) throw new Bad(); return v }
+const str = (v: unknown, max = LONGEST): string => { if (typeof v !== 'string' || v.length > max) throw new Bad(); return v }
 const yes = (v: unknown): boolean => { if (typeof v !== 'boolean') throw new Bad(); return v }
 const num = (v: unknown): number => { if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) throw new Bad(); return v }
 const time = (v: unknown): string => { const s = str(v, 40); if (Number.isNaN(Date.parse(s))) throw new Bad(); return new Date(s).toISOString() }
@@ -19,14 +22,14 @@ const maybe = <T>(v: unknown, read: (v: unknown) => T): T | null => (v === null 
 
 const words = (v: unknown): Words => { const r = rec(v); return { title: str(r.title), caption: str(r.caption), tags: str(r.tags) } }
 const print = (v: unknown): string => { const s = str(v, 64); if (!/^[0-9a-f]{64}$/.test(s)) throw new Bad(); return s }
-const seal = (v: unknown): Seal => { const r = rec(v); return { at: time(r.at), print: print(r.print), title: str(r.title), text: str(r.text) } }
+const seal = (v: unknown): Seal => { const r = rec(v); return { at: time(r.at), print: print(r.print), title: str(r.title), text: str(r.text, LONGEST_TEXT) } }
 const video = (v: unknown): Facts => {
   const r = rec(v)
   const sound = str(r.sound, 10)
   if (sound !== 'yes' && sound !== 'silent' && sound !== 'none' && sound !== 'unknown') throw new Bad()
   return {
-    name: str(r.name, 1000), bytes: num(r.bytes), print: print(r.print), width: maybe(r.width, num), height: maybe(r.height, num), seconds: maybe(r.seconds, num), claimed: maybe(r.claimed, num),
-    rate: maybe(r.rate, num), type: maybe(r.type, (t) => str(t, 40)), codec: maybe(r.codec, (c) => str(c, 40)), sound,
+    name: str(r.name), bytes: num(r.bytes), print: print(r.print), width: maybe(r.width, num), height: maybe(r.height, num), seconds: maybe(r.seconds, num), claimed: maybe(r.claimed, num),
+    rate: maybe(r.rate, num), type: maybe(r.type, str), codec: maybe(r.codec, str), sound, ...(r.cut === undefined ? {} : { cut: yes(r.cut) }),
   }
 }
 const spot = (v: unknown, place: PlaceId): Spot => {
@@ -37,7 +40,7 @@ const spot = (v: unknown, place: PlaceId): Spot => {
     on: yes(r.on), own: maybe(r.own, words), approved: maybe(r.approved, seal), cleared,
     posted: maybe(r.posted, (p) => {
       // A link is shown as something to press, so it has to pass the same check as a pasted one.
-      const link = readLink(place, str(rec(p).link, 5000))
+      const link = readLink(place, str(rec(p).link, LONGEST_LINK))
       if ('why' in link) throw new Bad()
       return { ...seal(p), link: link.link }
     }),
@@ -54,7 +57,8 @@ const post = (v: unknown): Post => {
   })
 }
 
-export const pack = (posts: Post[], now?: string) => JSON.stringify({ app: APP, version: VERSION, ...(now ? { saved: now } : {}), posts }, null, now ? 2 : undefined)
+/** `posts` can also hold posts that could not be read, exactly as they were found. */
+export const pack = (posts: unknown[], now?: string) => JSON.stringify({ app: APP, version: VERSION, ...(now ? { saved: now } : {}), posts }, null, now ? 2 : undefined)
 
 export function unpack(text: string): { posts: Post[] } | { why: string } {
   let all: unknown
@@ -63,11 +67,66 @@ export function unpack(text: string): { posts: Post[] } | { why: string } {
     const r = rec(all)
     if (r.app !== APP) return { why: 'This is not a Social Posting HQ backup.' }
     if (typeof r.version === 'number' && r.version > VERSION) return { why: 'This was made by a newer version of Social Posting HQ. Reload the page to get the newest version, then try again.' }
-    if (r.version !== VERSION || !Array.isArray(r.posts)) throw new Bad()
+    if (r.version !== VERSION || !Array.isArray(r.posts) || r.copies !== undefined) throw new Bad()
     const posts = r.posts.map(post)
     if (new Set(posts.map((p) => p.id)).size !== posts.length) throw new Bad()
     return { posts }
   } catch { return { why: 'This backup is damaged or was changed by hand. Nothing was loaded.' } }
+}
+
+/** Whole lists that could not be read, inside a file made by `bundle`. */
+const copiesIn = (r: Rec): string[] => (r.copies === undefined ? [] : Array.isArray(r.copies) ? r.copies.map((c) => str(c, Infinity)) : (() => { throw new Bad() })())
+const open = (text: string) => {
+  const r = rec(JSON.parse(text))
+  if (r.app !== APP || r.version !== VERSION || !Array.isArray(r.posts)) throw new Bad()
+  return { posts: r.posts as unknown[], copies: copiesIn(r) }
+}
+
+/** unread: single posts that could not be read, as they were found. lost: whole texts that could not be read at all. */
+export type Sifted = { posts: Post[]; unread: unknown[]; lost: string[] }
+
+/** Reads as much as can be read. Every post passes the same check as in `unpack`, but one bad post does not take the others with it. */
+export function sift(text: string): Sifted {
+  let all
+  try { all = open(text) } catch { return { posts: [], unread: [], lost: [text] } }
+  const out: Sifted = { posts: [], unread: [], lost: [] }
+  const seen = new Set<string>()
+  const take = (raw: unknown) => {
+    try {
+      const p = post(raw)
+      if (seen.has(p.id)) throw new Bad()
+      seen.add(p.id)
+      out.posts.push(p)
+    } catch { out.unread.push(raw) }
+  }
+  for (const copy of all.copies) {
+    const inside = sift(copy)
+    for (const raw of [...inside.posts, ...inside.unread]) take(raw)
+    out.lost.push(...inside.lost)
+  }
+  for (const raw of all.posts) take(raw)
+  return out
+}
+
+/** Everything that could not be read as one text: an earlier copy, a newer one, and single posts. One piece alone stays exactly as it was. */
+export function bundle(earlier: string | null, unread: unknown[], newer?: string): string | null {
+  let copies = earlier === null ? [] : [earlier]
+  if (earlier !== null) try {
+    const { posts, copies: inside } = open(earlier)
+    if (!posts.length && inside.length) copies = inside
+  } catch { /* It is a single copy. */ }
+  if (newer !== undefined) copies.push(newer)
+  if (!unread.length && copies.length < 2) return copies[0] ?? null
+  return JSON.stringify({ app: APP, version: VERSION, posts: unread, ...(copies.length ? { copies } : {}) })
+}
+
+/** The posted marks that loading `from` would put on posts that are here without them. */
+export function broughtBack(here: Post[], from: Post[]): { id: string; place: PlaceId }[] {
+  const byId = new Map(here.map((p) => [p.id, p]))
+  return from.flatMap((b) => {
+    const a = byId.get(b.id)
+    return a ? PLACES.filter((place) => b.spots[place].posted && !a.spots[place].posted).map((place) => ({ id: b.id, place })) : []
+  })
 }
 
 /**
