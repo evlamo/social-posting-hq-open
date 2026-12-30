@@ -23,6 +23,7 @@ video file
 | `src/end.ts` | Telling if the end of a file is missing |
 | `src/backup.ts` | Writing, reading and merging backups |
 | `src/storage.ts` | Saving, and what happens when saving fails |
+| `src/join.ts` | Putting two versions of one post together, field by field |
 | `src/ui` | Screens and shared parts |
 | `scripts` | The license list, test clips, a small static server and the docs pictures |
 | `tests` | Unit tests and browser tests |
@@ -33,13 +34,21 @@ Approving stores the title, the text, the file's fingerprint and the time. Every
 
 `markPosted` runs `settle` again, then refuses if there is no approval, if the place is already marked, if another post with the same file and text is marked there, or if the link is not from that site or is used elsewhere. The copy buttons read from the stored approval, not from the text fields, so what is copied is what was approved.
 
-The steps are guarded in the rules and not only on the screen, and every change starts from the newest saved list, so a second open tab can't mark the same post again.
+The steps are guarded in the rules and not only on the screen, and every change goes onto the newest saved list, so a second open tab can't mark the same post again.
 
 ## Two tabs, one list
 
+Each tab remembers every post as it was saved when the tab last read it. What is different on its screen is what was changed in that tab. A save puts only those fields onto the post as it is saved now (`join` in `src/join.ts`). That goes for the title, the caption, the hashtags, text of its own for one place, the places, the video, the approvals and the posted marks. It works the same when a change waited because storage was full.
+
+If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The other text is kept with the post, in `aside`, and the page shows it with **Use this one** and **Delete it**. For a video only the name of the other file is kept. A posted mark always stays, and a second link is shown.
+
+After every join, `settle` runs, so an approval stays only if it matches the joined post exactly.
+
+A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. If that is the backup's, the text it replaces is kept beside it in the same way.
+
 A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
 
-Approve and mark also compare the post as it was drawn with the post as it is now (`changedSince` in `src/posts.ts`). If the text or video differs, the action is refused and the screen shows the new version. A post or list is deleted only if it is still the one the person was asked about.
+Approve and mark also compare the post as it was drawn with the post as it is now (`changedSince` in `src/posts.ts`). If the text or video differs, the action is refused and the screen shows the new version. A post or list is deleted only if it is still the one the person was asked about. If it changed meanwhile, the page says so and asks again. Removing a posted mark works the same way.
 
 ## The fingerprint
 

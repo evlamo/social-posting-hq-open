@@ -57,9 +57,11 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 
 | Mark | Meaning |
 |---|---|
-| Draft | At least one place you ticked is not approved |
-| Approved | Every place you ticked is approved or posted, and at least one is not posted yet |
+| Draft | Nothing is posted yet, and at least one place you ticked is not approved |
+| Approved | Nothing is posted yet, and every place you ticked is approved |
+| 1 of 3 posted | Posted to some places and not to others yet |
 | Posted | Every place you ticked is marked as posted |
+| Needs a look | Something was changed in two tabs, or by a backup, and the post has a message about it. This comes before the others |
 
 ## Approval rules
 

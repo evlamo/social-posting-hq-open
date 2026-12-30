@@ -67,7 +67,13 @@ You can also set a time on the site itself instead of posting right away. Mark i
 
 ## Come back later
 
-The first screen now shows your posts, each marked **Draft**, **Approved** or **Posted**. A post counts as approved when every place you ticked is approved, and as posted when every place is posted.
+The first screen now shows your posts, each with one mark:
+
+- **Draft**: at least one place you ticked is not approved yet, and nothing is posted.
+- **Approved**: every place you ticked is approved.
+- **1 of 3 posted**: posted to some places and not to others yet.
+- **Posted**: posted to every place.
+- **Needs a look**: something was changed in two tabs, or by a backup, and the post has a message about it.
 
 The page keeps your text, approvals and links. It does **not** keep the video. When you come back or reload, it asks you to choose the video again. It then checks every byte to see if it is the same file:
 
@@ -76,7 +82,11 @@ The page keeps your text, approvals and links. It does **not** keep the video. W
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
-You can keep the page open in two tabs. Text and marks follow along. If you change a post's video in one tab, the other one asks you to choose that video before it goes on.
+You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete it**.
+
+When this browser's storage is full, a change stays in its own tab until there is room, and the page says so. If you delete a post while another tab has unsaved text in it, the post stays, and says why.
+
+If you change a post's video in one tab, the other one asks you to choose that video before it goes on.
 
 ## Keep a backup
 
@@ -84,4 +94,4 @@ Your list lives in this one browser. It is gone if you clear your browsing data,
 
 Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
 
-To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, but a post marked as posted in either one stays marked. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.
+To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept. If that is the one in the backup, text it replaces is shown beside it, so nothing you wrote here is lost. And a post marked as posted in either one stays marked. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.

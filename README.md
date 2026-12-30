@@ -90,7 +90,7 @@ The website that serves the page (GitHub Pages, for the web version) can see tha
 
 **Does it work on a phone?** Yes. On a phone, save the video and use the Instagram, YouTube or TikTok app to post it.
 
-**Which browsers were tested?** On December 30, 2026, on a Mac, with automated tests: Chromium at computer and phone size, Google Chrome, and Firefox. Safari was not tested, and neither was a real phone. If you use one, please tell us how it goes.
+**Which browsers were tested?** On December 30, 2026, on a Mac, with automated tests: Chromium at computer and phone size, and Firefox at computer size. The Firefox run covers the whole way from a video to a link, the video checks and two open tabs. Safari was not tested, and neither was a real phone. If you use one, please tell us how it goes.
 
 **It says something does not fit, but the site takes it.** Then the limit may have changed. Please [tell us](https://github.com/evlamo/social-posting-hq-open/issues) with a link to the platform's page.
 
