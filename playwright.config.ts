@@ -18,13 +18,13 @@ export default defineConfig({
   projects: more
     ? [
         { name: 'chrome', testMatch: ['flow.spec.ts', 'files.spec.ts'], use: { channel: 'chrome', viewport: computer } },
-        { name: 'firefox', testMatch: ['flow.spec.ts', 'files.spec.ts', 'tabs.spec.ts', 'together.spec.ts'], use: { browserName: 'firefox', viewport: computer } },
+        { name: 'firefox', testMatch: ['flow.spec.ts', 'files.spec.ts', 'tabs.spec.ts', 'together.spec.ts', 'small.spec.ts', 'sample.spec.ts'], use: { browserName: 'firefox', viewport: computer } },
         { name: 'webkit', testMatch: ['flow.spec.ts', 'files.spec.ts'], use: { browserName: 'webkit', viewport: computer } },
         { name: 'webkit phone', testMatch: ['flow.spec.ts'], use: { browserName: 'webkit', isMobile: true, ...phone } },
       ]
     : [
         { name: 'computer', use: { viewport: computer } },
-        { name: 'phone', testMatch: ['flow.spec.ts', 'look.spec.ts'], use: { isMobile: true, ...phone } },
+        { name: 'phone', testMatch: ['flow.spec.ts', 'look.spec.ts', 'sample.spec.ts'], use: { isMobile: true, ...phone } },
       ],
   webServer: { command: 'node scripts/serve.ts 4392', url, reuseExistingServer: false },
 })

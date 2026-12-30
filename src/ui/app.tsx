@@ -5,14 +5,15 @@ import { Home } from './home.tsx'
 import { Ask, Heading } from './kit.tsx'
 import { Limits } from './limits.tsx'
 import { PostPage, STEPS, type Step } from './post.tsx'
-import { saveFile, store, useSaved } from './state.ts'
+import { SampleNote, SampleStart, useOpening } from './sample.tsx'
+import { SAMPLE, saveFile, store, useSaved } from './state.ts'
 
 const REPO = 'https://github.com/evlamo/social-posting-hq-open'
 const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
 
 function Trouble() {
   const { trouble, damaged } = useSaved()
-  if (!trouble) return null
+  if (!trouble || SAMPLE) return null
   return (
     <div className="trouble" role="alert">
       {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your posts will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
@@ -33,16 +34,17 @@ function Trouble() {
 function Screen({ path }: { path: string }) {
   const { posts } = useSaved()
   if (path === '/limits') return <Limits />
-  if (path === '/backup') return <Backup />
+  if (path === '/backup') return SAMPLE ? <><Heading title="Backup">Backup</Heading><p>There is nothing to back up here. With your own posts, this page saves one file with all your text, approvals and links, and loads it again.</p></> : <Backup />
   const [, id, step] = /^\/post\/([\w-]+)\/(\w+)$/.exec(path) ?? []
   const post = posts.find((p) => p.id === id)
   if (post && STEPS.some((s) => s.id === step)) return <PostPage key={`${id}/${step}`} post={post} step={step as Step} />
   if (path !== '/') return <><Heading title="Not found">That post is not here</Heading><p>It may have been deleted, or made in another browser.</p><p><a href="#/">See all posts</a></p></>
-  return <Home />
+  return SAMPLE && !posts.length ? <SampleStart /> : <Home />
 }
 
 export function App() {
   const path = useSyncExternalStore(listen, () => window.location.hash.slice(1) || '/')
+  const opening = useOpening(SAMPLE)
   return (
     <>
       <header>
@@ -53,8 +55,9 @@ export function App() {
         </nav>
       </header>
       <main>
+        {SAMPLE && <SampleNote />}
         <Trouble />
-        <Screen path={path} />
+        {opening ? <p role="status">Opening the sample</p> : <Screen path={path} />}
       </main>
       <footer>
         <a href={REPO} target="_blank" rel="noreferrer">Source code</a>

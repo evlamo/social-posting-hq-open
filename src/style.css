@@ -143,6 +143,7 @@ details { margin-top: 8px; }
 summary { width: fit-content; padding: 4px 0; cursor: pointer; font-size: 15px; color: var(--soft); }
 summary:hover { color: var(--ink); }
 .again { padding: 16px; border-radius: 10px; background: var(--well); }
+.sample { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; max-width: none; margin: 0 0 32px; font-size: 15px; }
 .other { padding: 16px; border-radius: 10px; background: var(--warn-bg); }
 .other .text { margin-top: 8px; max-height: 160px; overflow: auto; }
 .other .row { margin-top: 12px; gap: 12px 20px; }

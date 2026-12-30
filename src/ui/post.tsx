@@ -7,7 +7,7 @@ import {
 import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, copied, copiedOld, handOver, hold, newest, now, remove, stopped, store, update, useFile, useSaved } from './state.ts'
+import { attempt, copied, copiedOld, handOver, hold, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -76,7 +76,7 @@ function CheckStep({ post }: { post: Post }) {
         <div className="side">
           {file ? <Video url={file.url} name={post.video.name} onPlay={store.refresh} /> : <Again post={post} details />}
           <FactList f={post.video} />
-          {file && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(next, { facts }) => { hold(post.id, next, facts.print); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
+          {file && !SAMPLE && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(next, { facts }) => { hold(post.id, next, facts.print); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
         </div>
         <div className="places">
           {twins[0] && <p className="again">This video is also in <a href={`#/post/${twins[0].id}/check`}>{nameOf(twins[0])}</a>, made {day(twins[0].made)}.</p>}

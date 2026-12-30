@@ -1,7 +1,7 @@
 import { PLACE } from '../limits.ts'
 import { day, nameOf, newPost, placesOn, type Post, statusOf } from '../posts.ts'
 import { Badge, Heading, PickVideo } from './kit.tsx'
-import { hold, now, store, useSaved } from './state.ts'
+import { hold, now, SAMPLE, store, useSaved } from './state.ts'
 
 /** One thing about a post. Something that waits for an answer comes first. */
 function Mark({ post, posted }: { post: Post; posted: number }) {
@@ -43,12 +43,13 @@ export function Home() {
       <p>Check it for Instagram Reels, YouTube Shorts and TikTok. Approve the exact words. Then post it yourself.</p>
       {start}
       <p className="note">The video never leaves this device.</p>
+      <p>No video at hand? <a href="?sample">Look around with a sample</a></p>
     </section>
   )
   const newest = posts.toSorted((a, b) => b.made.localeCompare(a.made))
   return (
     <>
-      <div className="head"><Heading title="Posts">Posts</Heading>{start}</div>
+      <div className="head"><Heading title="Posts">Posts</Heading>{!SAMPLE && start}</div>
       <ul className="posts">{newest.map((p) => <Row key={p.id} post={p} />)}</ul>
     </>
   )

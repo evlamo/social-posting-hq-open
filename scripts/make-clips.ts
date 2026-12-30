@@ -1,12 +1,15 @@
-/** Makes the small test clips with ffmpeg: test patterns and tones, nothing downloaded. They go to tests/clips, which Git ignores. */
+/**
+ * Makes the small test clips with ffmpeg: test patterns and tones, nothing downloaded. They go to tests/clips, which Git ignores.
+ * The sample clip of the page is made the same way. It is part of the repository, so it is only made again after you delete it.
+ */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const OUT = 'tests/clips'
 mkdirSync(OUT, { recursive: true })
-const run = (name: string, args: string[]) => {
-  if (existsSync(`${OUT}/${name}`)) return
-  try { execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, `${OUT}/${name}`], { stdio: ['ignore', 'inherit', 'inherit'] }) } catch (e) {
+const run = (name: string, args: string[], out = OUT) => {
+  if (existsSync(`${out}/${name}`)) return
+  try { execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, `${out}/${name}`], { stdio: ['ignore', 'inherit', 'inherit'] }) } catch (e) {
     throw new Error(`ffmpeg could not make ${name}. The browser tests need ffmpeg with libx264, libvpx-vp9 and libopus.`, { cause: e })
   }
 }
@@ -18,6 +21,10 @@ const VP9 = ['-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-
 const AAC = ['-c:a', 'aac', '-shortest']
 const OPUS = ['-c:a', 'libopus', '-shortest']
 
+run('sample.mp4', [
+  '-f', 'lavfi', '-i', 'gradients=size=1080x1920:rate=30:duration=12:c0=0x2f4858:c1=0xd8a25e:x0=200:y0=0:x1=900:y1=1900:speed=0.00001',
+  '-f', 'lavfi', '-i', 'sine=frequency=330:duration=12', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-movflags', '+faststart',
+], 'public')
 run('tall.mp4', [...picture('1080x1920', 2), ...tone(2), ...H264, ...AAC])
 run('tall.webm', [...picture('720x1280', 2), ...tone(2), ...VP9, ...OPUS])
 run('other.webm', [...picture('720x1280', 3), ...tone(3), ...VP9, ...OPUS])

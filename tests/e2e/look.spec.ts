@@ -163,6 +163,23 @@ for (const scheme of ['light', 'dark'] as const) test(`what two tabs changed is 
   await look(page, '26-part-posted', scheme)
 })
 
+for (const scheme of ['light', 'dark'] as const) test(`the sample is clean, ${scheme}`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+  await page.goto('?sample')
+  await expect(page.locator('.facts')).toBeVisible({ timeout: 30_000 })
+  await look(page, '27-sample-check', scheme)
+  await page.getByRole('link', { name: 'All posts' }).click()
+  await look(page, '28-sample-posts', scheme)
+  await page.getByRole('link', { name: 'Backup' }).click()
+  await look(page, '29-sample-backup', scheme)
+  await page.getByRole('link', { name: 'Social Posting HQ' }).click()
+  await page.locator('.posts a').click()
+  await page.getByRole('button', { name: 'Delete this post' }).click()
+  await page.getByRole('button', { name: 'Delete the post' }).click()
+  await expect(page.getByRole('button', { name: 'Open the sample again' })).toBeEnabled()
+  await look(page, '30-sample-empty', scheme)
+})
+
 test('long words and names do not break the page', async ({ page }) => {
   await choose(page)
   await words(page, 'x'.repeat(100), `https://example.com/${'long'.repeat(60)}`, 'y'.repeat(90))

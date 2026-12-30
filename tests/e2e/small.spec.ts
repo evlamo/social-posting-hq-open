@@ -3,7 +3,7 @@ import { approve, choose, clip, expect, KEY, saved, step, test, words } from './
 
 /** What the page says and keeps when something small goes differently than planned. */
 const TEXT = 'The text of this post was changed in another tab or by a backup.'
-const OLD = 'The text was changed after you copied it.'
+const OLD = 'The text was changed since you pressed Copy.'
 const deaf = (page: Page) => page.addInitScript(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true))
 const fakeCopy = (page: Page) => page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }) })
 const reason = (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text })

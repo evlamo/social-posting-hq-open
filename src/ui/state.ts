@@ -3,12 +3,14 @@ import { type PlaceId, PLACES } from '../limits.ts'
 import { changedSince, MOVED, OTHER, type Outcome, type Post } from '../posts.ts'
 import { Store } from '../storage.ts'
 
-export const store = new Store(() => window.localStorage)
+/** The sample to look around with, at ?sample. Its list lives in this tab's own storage, so it cannot reach the person's posts. */
+export const SAMPLE = new URLSearchParams(window.location.search).has('sample')
+export const store = new Store(() => (SAMPLE ? window.sessionStorage : window.localStorage))
 window.addEventListener('storage', store.refresh)
 // A page that comes back from the browser's memory, or a tab that was asleep, may not have been told what changed meanwhile.
 window.addEventListener('pageshow', store.refresh)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) store.refresh() })
-window.addEventListener('beforeunload', (e) => { if (store.unsaved()) e.preventDefault() })
+window.addEventListener('beforeunload', (e) => { if (!SAMPLE && store.unsaved()) e.preventDefault() })
 
 export const useSaved = () => useSyncExternalStore(store.listen, store.get)
 export const newest = (id: string) => store.get().posts.find((p) => p.id === id)
@@ -87,7 +89,7 @@ export function copiedOld(seen: Post, place: PlaceId): string | null {
   const mine = copies.get(at(seen, place))
   if (!approved || !mine || ((mine.title ?? approved.title) === approved.title && (mine.text ?? approved.text) === approved.text)) return null
   copies.delete(at(seen, place))
-  return 'The text was changed after you copied it. Nothing is marked yet. If the old text is on the site, change it there. Then press Mark as posted again, and the text you see here is kept as what you posted.'
+  return 'The text was changed since you pressed Copy. Nothing is marked yet. If the old text is on the site, change it there. Then press Mark as posted again, and the text you see here is kept as what you posted.'
 }
 
 /** Hands over the approved file, after reading it once more. Returns the reason when it does not. */

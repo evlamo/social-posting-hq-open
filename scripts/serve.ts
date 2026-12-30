@@ -9,7 +9,7 @@ import { extname, join, normalize } from 'node:path'
 const port = Number(process.argv[2] ?? 4392)
 const FOLDER = '/social-posting-hq-open/'
 const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4',
 }
 
 const server = createServer(async (req, res) => {
