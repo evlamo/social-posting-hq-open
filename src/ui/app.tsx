@@ -1,0 +1,65 @@
+import { useSyncExternalStore } from 'react'
+import { ASIDE } from '../storage.ts'
+import { Backup } from './backup.tsx'
+import { Home } from './home.tsx'
+import { Heading } from './kit.tsx'
+import { Limits } from './limits.tsx'
+import { PostPage, STEPS, type Step } from './post.tsx'
+import { saveFile, store, useSaved } from './state.ts'
+
+const REPO = 'https://github.com/evlamo/social-posting-hq-open'
+const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
+
+function Trouble() {
+  const { trouble, damaged } = useSaved()
+  if (!trouble) return null
+  return (
+    <div className="trouble" role="alert">
+      {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your posts will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
+      {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a>, then delete old posts.</p>}
+      {trouble === 'damaged' && damaged !== null && (
+        <>
+          <p><b>Your saved list could not be read.</b> Nothing was thrown away. Save the unreadable copy, or load a backup.</p>
+          <div className="row">
+            <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), `${ASIDE}.txt`)}>Save the copy</button>
+            <button type="button" className="quiet" onClick={store.drop}>Hide this</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function Screen({ path }: { path: string }) {
+  const { posts } = useSaved()
+  if (path === '/limits') return <Limits />
+  if (path === '/backup') return <Backup />
+  const [, id, step] = /^\/post\/([\w-]+)\/(\w+)$/.exec(path) ?? []
+  const post = posts.find((p) => p.id === id)
+  if (post && STEPS.some((s) => s.id === step)) return <PostPage key={`${id}/${step}`} post={post} step={step as Step} />
+  if (path !== '/') return <><Heading title="Not found">That post is not here</Heading><p>It may have been deleted, or made in another browser.</p><p><a href="#/">See all posts</a></p></>
+  return <Home />
+}
+
+export function App() {
+  const path = useSyncExternalStore(listen, () => window.location.hash.slice(1) || '/')
+  return (
+    <>
+      <header>
+        <a href="#/" className="brand">Social Posting HQ</a>
+        <nav aria-label="Pages">
+          <a href="#/limits" aria-current={path === '/limits' ? 'page' : undefined}>Limits</a>
+          <a href="#/backup" aria-current={path === '/backup' ? 'page' : undefined}>Backup</a>
+        </nav>
+      </header>
+      <main>
+        <Trouble />
+        <Screen path={path} />
+      </main>
+      <footer>
+        <a href={REPO} target="_blank" rel="noreferrer">Source code</a>
+        <a href="licenses.txt">Licenses</a>
+      </footer>
+    </>
+  )
+}

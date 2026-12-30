@@ -1,0 +1,49 @@
+{
+  "name": "social-posting-hq",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Checks a short video for Instagram Reels, YouTube Shorts and TikTok, lets a person approve the exact post, and hands over the video and text to post by hand. Runs in the browser. Nothing is uploaded.",
+  "license": "MIT",
+  "author": "Evan LaMontagne",
+  "homepage": "https://evlamo.github.io/social-posting-hq-open/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evlamo/social-posting-hq-open.git"
+  },
+  "bugs": "https://github.com/evlamo/social-posting-hq-open/issues",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run licenses && vite --port 4391 --strictPort",
+    "lint": "oxlint --deny-warnings",
+    "types": "tsc --noEmit",
+    "build": "npm run licenses && vite build",
+    "preview": "node scripts/serve.ts",
+    "test": "vitest run",
+    "clips": "node scripts/make-clips.ts",
+    "e2e": "npm run clips && playwright test",
+    "e2e:more": "npm run clips && MORE_BROWSERS=1 playwright test",
+    "picture": "node scripts/picture.ts",
+    "check": "npm run lint && npm run types && npm run build && npm test && npm run e2e",
+    "licenses": "node scripts/build-licenses.ts"
+  },
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

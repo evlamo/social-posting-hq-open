@@ -1,0 +1,8 @@
+node_modules/
+dist/
+tests/clips/
+test-results/
+playwright-report/
+public/licenses.txt
+*.log
+.DS_Store

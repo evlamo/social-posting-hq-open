@@ -1,0 +1,85 @@
+# Walk-through
+
+From a video on your device to three posts, one screen at a time. You need a finished clip, saved from your video app. MP4 works everywhere.
+
+Open <https://evlamo.github.io/social-posting-hq-open/>. There is nothing to install and no account to make.
+
+## 1. Choose a video
+
+Press **Choose a video** and pick the file. The page reads it on your device and doesn't send it anywhere. A big file takes longer, and the page shows how far it is.
+
+## 2. Check
+
+![The Check screen, with the facts about the video on the left and the three places on the right.](images/check.png)
+
+The page lists what it found in your file. Each place has one of these beside it:
+
+- **Fits**: nothing to do.
+- **Worth a look**: it can be posted, but there is something to know, such as no sound. You can approve it anyway.
+- **Does not fit**: it is outside that place's limit, and you can't approve it there. The line below says why.
+- **Not fully checked**: your browser couldn't tell something. That is not a pass. Check it yourself before you post.
+
+Untick a place you don't want to post to. If the video needs a fix, save it again from your video app and press **Change the video**.
+
+Press **Next: write**.
+
+## 3. Write
+
+![The Write screen, with the text on the left and the counts for each place on the right.](images/write.png)
+
+Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit.
+
+Want other words in one place? Press **Change for Instagram**, **Change for YouTube** or **Change for TikTok**. That place now has its own text, starting from a copy of yours. **Use the shared text** throws the separate text away.
+
+Everything you type is saved in this browser as you go.
+
+Press **Next: approve**.
+
+## 4. Approve
+
+![The Approve screen, with one card for each place.](images/approve.png)
+
+Each card is one post: the video and the exact text that will be copied, line breaks and hashtags included. Read it, then press **Approve for Instagram**, and so on.
+
+The approval is for that exact text and that exact file. If either changes later, the approval goes away and the page says so. Changing it back doesn't bring the approval back. Press **Approve** again.
+
+Changed your mind? Press **Take back approval**.
+
+Press **Next: post**.
+
+## 5. Post
+
+![The Post screen, with the steps for Instagram open.](images/post.png)
+
+The page doesn't post for you. Do these steps for each place:
+
+1. Press **Copy title** (YouTube only) and **Copy caption** or **Copy description**.
+2. Press **Save the video**. You get the same file you chose, named after your post. If you still have the first file, you can use that instead.
+3. Press **Open Instagram**, **Open YouTube** or **Open TikTok**. It opens in a new tab. Sign in there as you always do, add the video and paste the text.
+4. Once it is posted, copy its link and paste it under **Link to the post**. You can leave this empty and add it later.
+5. Press **Mark as posted**. The next approved place opens.
+
+On a phone, save the video, then post from the Instagram, YouTube or TikTok app.
+
+If you marked one by mistake, open it and press **It is not posted**.
+
+You can also set a time on the site itself instead of posting right away. Mark it as posted here once you have, and add the link later.
+
+## Come back later
+
+The first screen now shows your posts, each marked **Draft**, **Approved** or **Posted**. A post counts as approved when every place you ticked is approved, and as posted when every place is posted.
+
+The page keeps your text, approvals and links. It does **not** keep the video. When you come back or reload, it asks you to choose the video again. It then checks every byte to see if it is the same file:
+
+- The same file: you carry on, and your approvals still count.
+- A different file: the page tells you. **Keep the first video** changes nothing. **Use this video** swaps it and clears the approvals.
+
+A file that was saved again from your video app is a different file, even if it looks the same.
+
+## Keep a backup
+
+Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it if you don't visit for 7 days.
+
+Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
+
+To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, but a post marked as posted in either one stays marked.

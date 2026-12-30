@@ -1,0 +1,34 @@
+# Security
+
+## Reporting a problem
+
+Please report security problems privately, not in a public issue.
+
+On GitHub, use the [private report form](https://github.com/evlamo/social-posting-hq-open/security/advisories/new). Only the maintainer can see it. You need a GitHub account.
+
+Say what you did, what happened, and which browser and version you used. Please don't attach a real customer's video.
+
+This is a small project with one maintainer, so there is no promised response time and no bounty.
+
+## Which version is covered
+
+Only the newest version gets fixes.
+
+## What matters most
+
+These would be serious:
+
+- any way for a video, text or list to leave the browser without the person choosing it
+- a video or backup file that runs code in the page
+- a backup file that puts a harmful link behind **See it on Instagram**, or that removes posts
+- a way to mark a post as posted when its text or video differs from what was approved
+
+## What it does and doesn't protect
+
+There is no server that receives anything, and there are no accounts, so there is no copy with us to steal. The built page tells the browser to refuse requests to any address but its own.
+
+Approval guards against mistakes, not against people. Anyone who can use the browser can press **Approve**, and anyone who can edit a backup file can change what it says.
+
+Browsers keep saved work per domain, not per folder. Any other page on the same domain as your copy could read your list. For the web version that means other pages published under `evlamo.github.io`.
+
+The list is not encrypted. A backup is a plain text file with your captions and links in it. On a shared computer, save a backup and then use **Delete everything** on the **Backup** page before you leave.

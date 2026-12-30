@@ -1,0 +1,320 @@
+import { useRef, useState } from 'react'
+import { type Check, checkText, checkVideo, clock, codecName, countText, type Facts, rateName, weight } from '../checks.ts'
+import { PLACE, type PlaceId, PLACES } from '../limits.ts'
+import {
+  addLink, approve, blockers, day, exact, markPosted, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
+} from '../posts.ts'
+import type { Words } from '../text.ts'
+import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
+import { attempt, hold, now, remove, saveFile, update, useHeld, useSaved } from './state.ts'
+
+export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
+export type Step = (typeof STEPS)[number]['id']
+
+const CLEARED = { text: 'The text changed, so the approval was cleared.', video: 'The video changed, so the approval was cleared.' }
+const list = (places: PlaceId[]) => new Intl.ListFormat('en-US').format(places.map((p) => PLACE[p].short))
+
+/** Asks for the video again after a reload, and refuses to pretend a different file is the same one. */
+function Again({ post, main }: { post: Post; main?: boolean }) {
+  const [other, setOther] = useState<{ file: File; facts: Facts } | null>(null)
+  const use = (file: File, facts: Facts) => { hold(post.id, file); update(post.id, (p) => swapVideo(p, facts, now())); setOther(null) }
+  if (other) return (
+    <div className="again" role="alert">
+      <p><b>{other.file.name} is a different video.</b> Using it clears any approval.</p>
+      <div className="row">
+        <button type="button" className="button" onClick={() => setOther(null)}>Keep the first video</button>
+        <button type="button" className="button" onClick={() => use(other.file, other.facts)}>Use this video</button>
+      </div>
+    </div>
+  )
+  return (
+    <div className="again">
+      <p>This page does not keep your video. Choose <b>{post.video.name}</b> again and it checks that it is the same file.</p>
+      <PickVideo label="Choose the video again" main={main} done={(file, { facts }) => { if (facts.print === post.video.print) hold(post.id, file); else setOther({ file, facts }) }} />
+    </div>
+  )
+}
+
+function Next({ post, to, main }: { post: Post; to: Step; main: boolean }) {
+  return <div className="next"><a className={`button ${main ? 'main' : ''}`} href={`#/post/${post.id}/${to}`}>Next: {STEPS.find((s) => s.id === to)!.name.toLowerCase()}</a></div>
+}
+
+function FactList({ f }: { f: Facts }) {
+  const unknown = 'Could not check'
+  const rows: [string, string][] = [
+    ['Picture size', f.width && f.height ? `${f.width} x ${f.height}` : unknown],
+    ['Length', f.seconds ? clock(f.seconds) : unknown],
+    ['File size', weight(f.bytes)],
+    ['File type', f.type ?? unknown],
+    ['Video format', codecName(f.codec) ?? unknown],
+    ['Frame rate', f.rate ? `${rateName(f.rate)} a second` : unknown],
+    ['Sound', { yes: 'Yes', silent: 'Silent', none: 'None', unknown: 'Could not check' }[f.sound]],
+  ]
+  return <dl className="facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+}
+
+function Verdict({ checks }: { checks: Check[] }) {
+  if (checks.some((c) => c.state === 'bad')) return <Badge kind="bad">Does not fit</Badge>
+  if (checks.some((c) => c.state === 'warn')) return <Badge kind="warn">Worth a look</Badge>
+  if (checks.some((c) => c.state === 'unknown')) return <Badge kind="warn">Not fully checked</Badge>
+  return <Badge kind="good">Fits</Badge>
+}
+
+function CheckStep({ post }: { post: Post }) {
+  const held = useHeld(post.id)
+  const { posts } = useSaved()
+  const twins = posts.filter((p) => p.id !== post.id && p.video.print === post.video.print)
+  return (
+    <>
+      <div className="split">
+        <div className="side">
+          {held ? <Video url={held.url} name={post.video.name} /> : <Again post={post} />}
+          <FactList f={post.video} />
+          {held && !PLACES.some((p) => post.spots[p].posted) && <PickVideo label="Change the video" done={(file, { facts }) => { hold(post.id, file); update(post.id, (p) => swapVideo(p, facts, now())) }} />}
+        </div>
+        <div className="places">
+          {twins[0] && <p className="again">This video is also in <a href={`#/post/${twins[0].id}/check`}>{nameOf(twins[0])}</a>, made {day(twins[0].made)}.</p>}
+          {PLACES.map((place) => {
+            const s = post.spots[place]
+            const checks = checkVideo(place, post.video)
+            const look = checks.filter((c) => c.state !== 'ok' && c.state !== 'open')
+            const rest = checks.filter((c) => c.state === 'ok' || c.state === 'open')
+            return (
+              <section key={place} className={s.on ? '' : 'off'}>
+                <div className="line">
+                  <h2><label><input type="checkbox" checked={s.on} disabled={!!s.posted} onChange={(e) => update(post.id, (p) => turn(p, place, e.target.checked, now()))} />{PLACE[place].name}</label></h2>
+                  {s.on && <Verdict checks={checks} />}
+                </div>
+                {s.on && <Checks checks={look} />}
+                {s.on && s.cleared === 'video' && !s.approved && <p className="cleared" role="status">{CLEARED.video}</p>}
+                {s.on && rest.length > 0 && <details><summary>{look.length ? 'Other checks' : 'See the checks'}<span className="hidden"> for {PLACE[place].name}</span></summary><Checks checks={rest} /></details>}
+              </section>
+            )
+          })}
+        </div>
+      </div>
+      <Next post={post} to="write" main />
+    </>
+  )
+}
+
+const TAGS_NOTE = 'With or without #, with spaces between.'
+
+function Fields({ words, title, name, change }: { words: Words; title: boolean; name?: PlaceId; change: (w: Partial<Words>) => void }) {
+  const on = name ? ` for ${PLACE[name].short}` : ''
+  return (
+    <>
+      {title && <Field label={name ? 'Title' : 'Title, for YouTube only'} value={words.title} onChange={(v) => change({ title: v })} />}
+      <Field label={name ? `${PLACE[name].textName}${on}` : 'Caption'} rows={6} value={words.caption} onChange={(v) => change({ caption: v })} />
+      <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })} />
+    </>
+  )
+}
+
+function WriteStep({ post }: { post: Post }) {
+  const on = placesOn(post)
+  const sharing = on.filter((p) => !post.spots[p].own && !post.spots[p].posted)
+  return (
+    <>
+      <div className="split words">
+        <div>
+          {sharing.length > 0
+            ? <Fields words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()))} />
+            : <p>{on.length ? 'Every place has its own text.' : 'No place is chosen.'} {!on.length && <a href={`#/post/${post.id}/check`}>Choose where to post</a>}</p>}
+        </div>
+        <div className="places">
+          {on.map((place) => {
+            const s = post.spots[place]
+            const { name, short, textName } = PLACE[place]
+            if (s.posted) return <section key={place}><div className="line"><h2>{name}</h2><Badge kind="good">Posted</Badge></div></section>
+            const e = exact(post, place)
+            const w = wordsFor(post, place)
+            return (
+              <section key={place}>
+                <div className="line">
+                  <h2>{name}</h2>
+                  {s.own
+                    ? <button type="button" className="quiet" onClick={() => update(post.id, (p) => shareText(p, place, now()))}>Use the shared text<span className="hidden"> for {short}</span></button>
+                    : <button type="button" className="quiet" onClick={() => update(post.id, (p) => write(p, place, {}, now()))}>Change for {short}</button>}
+                </div>
+                {s.own && <div className="own"><Fields words={w} title={place === 'youtube'} name={place} change={(c) => update(post.id, (p) => write(p, place, c, now()))} /></div>}
+                <dl className="counts">
+                  {countText(place, e).map((c) => <div key={c.about} className={c.state}><dt>{c.about}{c.about === textName && e.text.includes('#') ? ' with hashtags' : ''}</dt><dd>{c.used.toLocaleString('en-US')} <span>of {c.max.toLocaleString('en-US')}</span></dd></div>)}
+                </dl>
+                <Checks checks={checkText(place, e, w)} />
+                <p className="cleared" role="status">{s.cleared && !s.approved ? `${CLEARED[s.cleared]} Approve it again for ${short}.` : ''}</p>
+              </section>
+            )
+          })}
+        </div>
+      </div>
+      <Next post={post} to="approve" main />
+    </>
+  )
+}
+
+function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean }) {
+  const held = useHeld(post.id)
+  const { posts } = useSaved()
+  const [why, setWhy] = useState('')
+  const head = useRef<HTMLHeadingElement>(null)
+  const s = post.spots[place]
+  const { name, short } = PLACE[place]
+  const e = s.posted ?? exact(post, place)
+  const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
+  const before = s.posted ? undefined : postedBefore(post, place, posts)
+  const stuck = blockers(post, place).length > 0
+  // The button that was pressed goes away, so the focus moves to the name of the place.
+  const say = () => {
+    const no = attempt(post.id, (p, all) => approve(p, place, all, true, now()))
+    setWhy(no ?? '')
+    if (!no) head.current?.focus()
+  }
+  return (
+    <section className="card" aria-label={name}>
+      <div className="line">
+        <h2 ref={head} tabIndex={-1}>{name}</h2>
+        {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : null}
+      </div>
+      {held && (!s.posted || s.posted.print === post.video.print) && <Video url={held.url} name={`${post.video.name} for ${short}`} />}
+      {e.title && <p className="title">{e.title}</p>}
+      {e.text ? <p className="text">{e.text}</p> : <p className="note">No text</p>}
+      <div className="foot">
+        <Checks checks={issues} />
+        {before && !s.approved && <p className="cleared">You posted this video to {short} on {day(before.spots[place].posted!.at)}, with other text.</p>}
+        <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
+        {!s.posted && !s.approved && (stuck
+          ? <p className="note">Fix this first, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
+          : held && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
+        {s.approved && !s.posted && <button type="button" className="quiet" onClick={() => { update(post.id, (p) => unapprove(p, place, now())); head.current?.focus() }}>Take back approval<span className="hidden"> for {short}</span></button>}
+        <p role="alert" className="refused">{why}</p>
+      </div>
+    </section>
+  )
+}
+
+function ApproveStep({ post }: { post: Post }) {
+  const held = useHeld(post.id)
+  const on = placesOn(post)
+  const waiting = on.filter((p) => !post.spots[p].approved && !post.spots[p].posted)
+  const next = waiting.find((p) => !blockers(post, p).length)
+  return (
+    <>
+      {!held && next && <Again post={post} main />}
+      {on.length ? <div className="cards">{on.map((p) => <Card key={p} post={post} place={p} main={p === next} />)}</div> : <p>No place is chosen. <a href={`#/post/${post.id}/check`}>Choose where to post</a></p>}
+      {waiting.length < on.length && <Next post={post} to="post" main={!next} />}
+    </>
+  )
+}
+
+function Copy({ label, text }: { label: string; text: string }) {
+  const [said, setSaid] = useState('')
+  const box = useRef<HTMLParagraphElement>(null)
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setSaid('Copied') } catch {
+      window.getSelection()?.selectAllChildren(box.current!)
+      setSaid('This browser blocked copying. The text is selected, so copy it with your keyboard or a long press.')
+    }
+  }
+  return (
+    <div className="copy">
+      <p ref={box} className="text">{text}</p>
+      <div className="row"><button type="button" className="button" onClick={() => void copy()}>{label}</button><span role="status">{said}</span></div>
+    </div>
+  )
+}
+
+const slug = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+
+function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done: () => void; undone: () => void }) {
+  const held = useHeld(post.id)
+  const [link, setLink] = useState('')
+  const [why, setWhy] = useState('')
+  const s = post.spots[place]
+  const { short, textName, opens, how, example } = PLACE[place]
+  if (s.posted) {
+    const { posted } = s
+    return (
+      <>
+        <p>Posted {day(posted.at)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
+        {!posted.link && (
+          <form className="link" onSubmit={(e) => { e.preventDefault(); setWhy(attempt(post.id, (p, all) => addLink(p, place, link, all, now())) ?? '') }}>
+            <Field label="Link to the post" value={link} onChange={setLink} placeholder={example} />
+            <button type="submit" className="button">Add the link</button>
+          </form>
+        )}
+        <p role="alert" className="refused">{why}</p>
+        <Ask quiet label="It is not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark" onYes={() => { update(post.id, (p) => unpost(p, place, now())); undone() }} />
+      </>
+    )
+  }
+  if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
+  const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const no = attempt(post.id, (p, all) => markPosted(p, place, link, all, now())); setWhy(no ?? ''); if (!no) done() }}>
+      <ol className="hand">
+        {s.approved.title && <li><Copy label="Copy title" text={s.approved.title} /></li>}
+        {s.approved.text && <li><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} /></li>}
+        <li>{held ? <button type="button" className="button" onClick={() => saveFile(held.file, `${slug(nameOf(post)) || 'video'}${ending}`)}>Save the video</button> : <Again post={post} />}</li>
+        <li><a className="button" href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a><p className="note">{how} On a phone, use the {short} app instead.</p></li>
+        <li><Field label="Link to the post (optional)" value={link} onChange={setLink} placeholder={example} /></li>
+      </ol>
+      <button type="submit" className="button main">Mark as posted</button>
+      <p role="alert" className="refused">{why}</p>
+    </form>
+  )
+}
+
+function PostStep({ post }: { post: Post }) {
+  const on = placesOn(post)
+  const ready = on.find((p) => post.spots[p].approved && !post.spots[p].posted)
+  const [picked, setPicked] = useState<PlaceId | null>(null)
+  const open = picked ?? ready ?? on[0]
+  const heads = useRef<Partial<Record<PlaceId, HTMLButtonElement | null>>>({})
+  const show = (place: PlaceId) => { setPicked(place); heads.current[place]?.focus() }
+  /** After one is posted, the next approved one opens. */
+  const finish = (place: PlaceId) => show(on.find((p) => p !== place && post.spots[p].approved && !post.spots[p].posted) ?? place)
+  const left = on.filter((p) => !post.spots[p].posted)
+  return (
+    <>
+      <p>{!on.length ? 'No place is chosen.' : left.length ? 'Nothing is posted for you. Do these steps on each site.' : `All done. You posted this to ${list(on)}.`}</p>
+      <div className="stack">
+        {on.map((place) => {
+          const s = post.spots[place]
+          return (
+            <section key={place}>
+              <div className="line">
+                <h2><button type="button" ref={(b) => { heads.current[place] = b }} aria-expanded={open === place} onClick={() => setPicked(place)}>{PLACE[place].name}</button></h2>
+                {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : <Badge kind="plain">Draft</Badge>}
+              </div>
+              {open === place && <div className="body"><Hand key={`${place}${!!s.posted}`} post={post} place={place} done={() => finish(place)} undone={() => show(place)} /></div>}
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+export function PostPage({ post, step }: { post: Post; step: Step }) {
+  const name = nameOf(post)
+  const here = STEPS.find((s) => s.id === step)!
+  return (
+    <>
+      <p className="back"><a href="#/">All posts</a></p>
+      <Heading title={`${here.name}, ${name}`}><span className="hidden">{here.name}: </span>{name}</Heading>
+      <nav aria-label="Steps" className="steps">
+        <ol>{STEPS.map((s) => <li key={s.id}><a href={`#/post/${post.id}/${s.id}`} aria-current={s.id === step ? 'step' : undefined}>{s.name}</a></li>)}</ol>
+      </nav>
+      {step === 'check' && <CheckStep post={post} />}
+      {step === 'write' && <WriteStep post={post} />}
+      {step === 'approve' && <ApproveStep post={post} />}
+      {step === 'post' && <PostStep post={post} />}
+      <div className="end">
+        <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
+          text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
+          onYes={() => { remove(post.id); window.location.hash = '#/' }} />
+      </div>
+    </>
+  )
+}
