@@ -9,21 +9,31 @@ The page looks inside the file. It doesn't go by the file's name.
 | Check | Instagram Reels | YouTube Shorts | TikTok |
 |---|---|---|---|
 | Shape | Warns if it is not 9:16 | Stops a wide video | Shows it. No rule found |
-| Picture size | Warns if the short side is under 720 pixels | No rule found | Stops anything under 720 x 1280, either way up |
-| Length | Warns over 3 minutes, stops over 20 | Stops over 3 minutes | Stops over 30 minutes |
+| Picture size | Warns if the short side is under 720 pixels | No rule found | Warns under 720 x 1280, either way up, and over 4,096 pixels. Stops under 360 pixels |
+| Length | Warns under 3 seconds and over 3 minutes, stops over 20 | Stops over 3 minutes | Stops over 30 minutes |
 | File size | No rule found | Stops over 256 GB | Stops at 10 GB |
 | Sound | Warns if there is none, or it is silent | Same | Same |
 | File type | Warns if not MP4 or MOV | Warns if not MP4, MOV or WebM | Warns for MOV, stops others that are not MP4 or WebM |
 | Video format | Warns if not H.264 or HEVC | Warns if not H.264 | Warns if not H.264, HEVC, VP8 or VP9 |
 | Frame rate | Warns under 30 a second | Not checked | Warns outside 23 to 60 a second |
 
-One more warning shows when a file holds much less video than it says it should.
+One more warning shows when part of the file is missing: it holds much less video than it says it should, or an MP4, MOV or WebM file says that it goes on after its own end. This can't always be told. A file cut off exactly between two of its parts, and other file types, can pass without a warning. Play a downloaded video to the end before you approve it.
 
-"Stops" means that you can't approve the video for that place. "Warns" never stops you. A length may run a tenth of a second over, because the last frame often does, and 29.97 frames a second counts as 30. A GB is 1,000,000,000 bytes.
+"Stops" means that you can't approve the video for that place. "Warns" never stops you. A length may be off by a tenth of a second, because the last frame often is, and 29.97 frames a second counts as 30. A GB is 1,000,000,000 bytes.
 
 Anything your browser can't read says **Could not check**. It is never shown as a pass.
 
-TikTok's pages differ on MOV. The page about its website lists MP4 and WebM. The page for software also lists MOV. That is why MOV gives a warning and not a stop.
+### Where a platform's own pages disagree
+
+Each platform has pages for people who post and pages for software that posts. Some numbers differ. For picture size and file type, this page stops only what both refuse. For length and hashtags it goes by the page for people, because you post by hand.
+
+| | For people who post | For software that posts | What this page does |
+|---|---|---|---|
+| TikTok, picture size | [720 x 1280 or higher](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) | [360 to 4,096 pixels on each side](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Warns between the two, so a square or small video can be approved |
+| TikTok, file type | [MP4 or WebM](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) | [MP4, WebM or MOV](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Warns for MOV |
+| TikTok, length | [Up to 30 minutes](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) | [Up to 10 minutes, and 3 or 5 for some accounts](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Uses 30, because you post by hand |
+| Instagram, length | [Up to 20 minutes](https://help.instagram.com/270963803047681) | [3 seconds to 15 minutes](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Uses 20, and warns under 3 seconds |
+| Instagram, hashtags | [Up to 5](https://help.instagram.com/351460621611097) | [Up to 30](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Uses 5, because you post by hand |
 
 ## Text
 
@@ -41,6 +51,8 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 
 **What stops an approval:** text or hashtags over the limit on Instagram, a caption over the limit on TikTok, a title or description over YouTube's limit, more than 60 hashtags on YouTube, no title for YouTube, and < or > in YouTube text. More than 5 hashtags on TikTok only warns.
 
+**The most one field can hold** is 100,000 characters, far above any platform's limit, and 5,000 for a link. A longer paste is not taken: the field keeps what it had, and a message under it says so.
+
 ## Marks on a post
 
 | Mark | Meaning |
@@ -57,6 +69,8 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 - The same post can't be marked twice for one place. The same video with the same text can't be marked from a second post either.
 - The same video with other text is allowed, and the card says when it was posted before.
 - After a place is marked as posted, its text is fixed, and **Change the video** is gone.
+- The video you chose is used only while it is the one saved with the post. If the post's video changes in another tab or through a backup, the page asks you to choose it again. Until then that tab can't play, approve, save or mark that post.
+- An approval counts only for the text and video on your screen. If another tab changed them a moment ago, nothing is approved, and the page asks you to look again.
 
 ## Links
 
@@ -76,11 +90,11 @@ A link has to be on that place's own site, and not its front page or upload page
 | The video | This tab only | Until you close or reload the tab |
 | Backups | Your downloads folder | Until you delete them |
 
-A backup is a JSON file you can open in a text editor. It is not encrypted. One from a newer version of the page is refused with a message. The largest it will read is 20 MB.
+A backup is a JSON file you can open in a text editor. It is not encrypted. One from a newer version of the page is refused with a message. The largest it will read is 50 MB.
 
 ## Platform limits
 
-All read on December 29, 2026. "Written for software that posts" means the platform states it in its pages for developers, and the tool has no such number for posting by hand. The site you see may differ.
+All read on December 29 and 30, 2026. "Written for software that posts" means the platform states it in its pages for developers, and the tool has no such number for posting by hand. The site you see may differ.
 
 ### Instagram Reels
 
@@ -94,6 +108,8 @@ All read on December 29, 2026. "Written for software that posts" means the platf
 | Frame rate | At least 30 a second | [Reel size and aspect ratios on Instagram](https://help.instagram.com/1038071743007909) |  |
 | Length | Up to 20 minutes | [Record a reel on Instagram](https://help.instagram.com/270963803047681) |  |
 | Length for new audiences | Over 3 minutes is not recommended to new audiences | [Record a reel on Instagram](https://help.instagram.com/270963803047681) |  |
+| Hashtags, for software that posts | Up to 30 | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
+| Length, for software that posts | 3 seconds to 15 minutes | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
 | File type | MP4 or MOV | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
 | Video format | H.264 or HEVC | [Instagram Platform, IG User Media](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) | Written for software that posts |
 
@@ -125,6 +141,8 @@ Not found: No smallest picture size for Shorts.
 | Length | Up to 30 minutes | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
 | File size | Less than 10 GB | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
 | File type | MP4 or WebM | [Tools for creators (TikTok Studio on the web)](https://support.tiktok.com/en/using-tiktok/creating-videos/creator-tools-on-tiktok) |  |
+| Picture size, for software that posts | 360 to 4,096 pixels on each side | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
+| Length, for software that posts | Up to 10 minutes, and 3 or 5 for some accounts | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
 | File type, for software that posts | MP4, WebM or MOV | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
 | Video format | H.264, HEVC, VP8 or VP9 | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |
 | Frame rate | 23 to 60 a second | [Content Posting API, Media Requirements](https://developers.tiktok.com/docs/en/content-posting-api-media-requirements) | Written for software that posts |

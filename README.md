@@ -55,7 +55,7 @@ Open <http://localhost:4391/social-posting-hq-open/>.
 
 ## How it fits into a normal day
 
-You finish a clip in your video app and save it as an MP4. Open Social Posting HQ, choose the clip, and read what does not fit. If TikTok says the picture is too small, save it again larger now, not after a failed upload.
+You finish a clip in your video app and save it as an MP4. Open Social Posting HQ, choose the clip, and read what does not fit. If the picture is too small for TikTok, save it again larger now, not after a failed upload.
 
 Write the caption once. Shorten it for one place if you like. Look at the three cards and approve them, or ask the person who decides to look and press the button.
 
@@ -71,6 +71,7 @@ Then post: copy, save, open, paste. Press **Mark as posted** each time. Next mon
 - Your video is not kept. After a reload it asks for the video again and checks that it is the same file.
 - Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data, and Safari may do it after 7 days without a visit.
 - When your browser can't tell something, the page says "Could not check". It never calls that a pass.
+- It can't always tell that the end of a file is missing. Play a downloaded video to the end first.
 - Approval is a clear step, not a lock. Anyone who can use the browser can press the button.
 - It can't judge what is in the video, music rights, or a platform's content rules.
 - It knows three places, and its text is in English only.

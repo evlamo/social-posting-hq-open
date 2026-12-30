@@ -61,7 +61,7 @@ The page doesn't post for you. Do these steps for each place:
 
 On a phone, save the video, then post from the Instagram, YouTube or TikTok app.
 
-If you marked one by mistake, open it and press **It is not posted**.
+If you marked one by mistake, open it and press **Mark as not posted**.
 
 You can also set a time on the site itself instead of posting right away. Mark it as posted here once you have, and add the link later.
 
@@ -76,10 +76,12 @@ The page keeps your text, approvals and links. It does **not** keep the video. W
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
+You can keep the page open in two tabs. Text and marks follow along. If you change a post's video in one tab, the other one asks you to choose that video before it goes on.
+
 ## Keep a backup
 
 Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it if you don't visit for 7 days.
 
 Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
 
-To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, but a post marked as posted in either one stays marked.
+To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, but a post marked as posted in either one stays marked. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.

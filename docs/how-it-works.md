@@ -20,6 +20,7 @@ video file
 | `src/checks.ts` | The checks and the live counts |
 | `src/posts.ts` | All rules about approval and posting, as plain functions |
 | `src/media.ts` | Reading the video with Mediabunny, listening for sound, the fingerprint |
+| `src/end.ts` | Telling if the end of a file is missing |
 | `src/backup.ts` | Writing, reading and merging backups |
 | `src/storage.ts` | Saving, and what happens when saving fails |
 | `src/ui` | Screens and shared parts |
@@ -33,6 +34,12 @@ Approving stores the title, the text, the file's fingerprint and the time. Every
 `markPosted` runs `settle` again, then refuses if there is no approval, if the place is already marked, if another post with the same file and text is marked there, or if the link is not from that site or is used elsewhere. The copy buttons read from the stored approval, not from the text fields, so what is copied is what was approved.
 
 The steps are guarded in the rules and not only on the screen, and every change starts from the newest saved list, so a second open tab can't mark the same post again.
+
+## Two tabs, one list
+
+A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
+
+Approve and mark also compare the post as it was drawn with the post as it is now (`changedSince` in `src/posts.ts`). If the text or video differs, the action is refused and the screen shows the new version. A post or list is deleted only if it is still the one the person was asked about.
 
 ## The fingerprint
 
@@ -50,7 +57,13 @@ The page counts UTF-16 units, the way JavaScript does. TikTok's documents name t
 
 ## Saving
 
-The list is one JSON text in `localStorage`, in the same form as a backup. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen. A list that can't be read is moved to a second key and offered as a file.
+The list is one JSON text in `localStorage`, in the same form as a backup. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
+
+The fields and the reader share one pair of limits, `LONGEST` and `LONGEST_LINK` in `src/text.ts`. Before a change is saved it is read back the same way, and a change that would not come back is not made. So everything that was saved can be opened again.
+
+Each post is read on its own. One that can't be read does not hide the others: it moves to a second key and is offered as a file. That file loads again on the **Backup** page as far as it can be read, and the page asks before it does. A list that can't be read at all is put aside whole.
+
+Any other backup is refused as a whole if one post in it is not right, unless you agree to load only the readable posts. A link in it must belong to the site it is for.
 
 Videos are not stored. They can be large, browsers limit and clear such storage, and a clear question after a reload is more honest than a copy that may be gone.
 
