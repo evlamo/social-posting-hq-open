@@ -96,7 +96,7 @@
 
 **"This post was changed in another tab or by a backup. Nothing is deleted yet."** It changed while the page was asking you. Look at it, then answer again.
 
-**My list is empty.** Check that you use the same browser, on the same device, and not a private window. If the browser cleared its data, load your last backup. Safari does that after 7 days without a visit.
+**My list is empty.** Check that you use the same browser, on the same device, and not a private window. If the browser cleared its data, load your last backup. Safari may do that after 7 days without a visit.
 
 **"This backup is damaged or was changed by hand."** Nothing was loaded and your list is as it was. If some posts in it can still be read, a button offers to load only those. Otherwise try an older backup.
 

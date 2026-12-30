@@ -45,7 +45,7 @@ export function Home() {
     <>
       <div className="head"><Heading title="Posts">Posts</Heading>{!SAMPLE && start}</div>
       <ul className="posts">{newest.map((p) => <Row key={p.id} post={p} />)}</ul>
-      {!SAMPLE && trouble !== 'blocked' && <p className="note">This list is kept in this browser only. <LastBackup /> <a href="#/backup">Make a backup</a></p>}
+      {!SAMPLE && trouble !== 'blocked' && <p className="note">This list is kept in this browser only. Safari may clear it after 7 days without a visit. <LastBackup /> <a href="#/backup">Make a backup</a></p>}
     </>
   )
 }

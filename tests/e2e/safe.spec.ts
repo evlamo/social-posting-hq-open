@@ -33,16 +33,16 @@ test('the list and the backup page say where the list lives and when it was last
   await page.clock.install({ time: new Date('2026-12-03T15:00:00') })
   await choose(page)
   await list(page)
-  await expect(page.locator('main')).toContainText('This list is kept in this browser only. No backup yet.')
+  await expect(page.locator('main')).toContainText('This list is kept in this browser only. Safari may clear it after 7 days without a visit. No backup yet.')
   await page.getByRole('link', { name: 'Make a backup' }).click()
   await expect(page.locator('main')).toContainText('No backup yet.')
-  await expect(page.locator('main')).toContainText('Safari does it after 7 days without a visit')
+  await expect(page.locator('main')).toContainText('Safari may do it after 7 days without a visit')
   await backup(page)
   await expect(page.locator('main')).toContainText('Last backup: Dec 3.')
   await page.reload()
   await expect(page.locator('main')).toContainText('Last backup: Dec 3.')
   await list(page)
-  await expect(page.locator('main')).toContainText('This list is kept in this browser only. Last backup: Dec 3.')
+  await expect(page.locator('main')).toContainText('This list is kept in this browser only. Safari may clear it after 7 days without a visit. Last backup: Dec 3.')
   // The date belongs to the list. When the list is deleted, the next one starts without it.
   await page.getByRole('link', { name: 'Backup', exact: true }).click()
   await page.getByRole('button', { name: 'Delete everything' }).click()
@@ -65,27 +65,12 @@ test('the browser is asked to keep the list when there is something to keep, and
   expect(await saved(page)).toHaveLength(1)
 })
 
-test('two copies in two folders of one domain do not share a list', async ({ page, baseURL }) => {
+test('the same page in another folder of the domain still opens the list', async ({ page, baseURL }) => {
   await choose(page)
-  const live = await saved(page)
-  // The same built page, answered at other addresses of the same domain.
   const html = await (await page.request.get(baseURL!)).text()
-  await page.route(/\/client-[ab]\/$/, (r) => r.fulfill({ contentType: 'text/html', body: html }))
-  const at = (folder: string) => new URL(folder, baseURL).href
-  await page.goto(at('/client-a/'))
-  await expect(page.getByRole('heading', { level: 1, name: 'Get a short video ready to post' })).toBeVisible()
-  await page.getByLabel('Choose a video').setInputFiles('tests/clips/other.webm')
-  await expect(page.getByRole('heading', { level: 1, name: 'Check: other.webm' })).toBeVisible({ timeout: 30_000 })
-  await page.goto(at('/client-b/'))
-  await expect(page.getByRole('heading', { level: 1, name: 'Get a short video ready to post' })).toBeVisible()
-  await page.goto(at('/client-a/#/backup'))
-  await page.getByRole('button', { name: 'Delete everything' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click()
-  await expect(page.getByText('Everything was deleted.')).toBeVisible()
-  expect(await saved(page)).toEqual(live)
-  await page.goto('')
+  await page.route(/\/moved\/$/, (r) => r.fulfill({ contentType: 'text/html', body: html }))
+  await page.goto(new URL('/moved/', baseURL).href)
   await expect(page.getByRole('link', { name: 'tall.webm' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'other.webm' })).toHaveCount(0)
 })
 
 test('a list and a backup from the version before open with everything in them', async ({ page }) => {

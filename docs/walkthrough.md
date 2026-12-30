@@ -100,7 +100,7 @@ If you change a post's video in one tab, the other one asks you to choose that v
 
 ## Keep a backup
 
-Your list lives in this one browser. It is gone if you clear your browsing data, and Safari deletes it after 7 days in which you don't visit the page. WebKit, the engine of Safari, [says so on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. The page asks the browser to keep your list, but the browser may say no. The day of your last backup is under the list and on the **Backup** page.
+Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no. The day of your last backup is under the list and on the **Backup** page.
 
 Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
 

@@ -75,7 +75,7 @@ The page counts UTF-16 units, the way JavaScript does. TikTok's documents name t
 
 ## Saving
 
-The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so the name it is saved under comes from the folder of the page (`keyFor` in `src/site.ts`). Two copies in two folders have two lists. The folder of the web version keeps the name it had from the start. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
+The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so two copies on one domain need two names. The name is `STORE` in `src/site.ts`. It is typed there and does not come from the folder, so a page that moves to another folder still finds its list. The web version keeps the name it had from the start. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
 
 The fields and the reader share one pair of limits, `LONGEST` and `LONGEST_LINK` in `src/text.ts`. Before a change is saved it is read back the same way, and a change that would not come back is not made. So everything that was saved can be opened again.
 
@@ -91,4 +91,4 @@ The build adds a content security policy that allows only the page's own files. 
 
 ## Hosting your own copy
 
-Run `npm run build` and put `dist/` on any static host, under `/social-posting-hq-open/`. For another folder, name or code address, change `src/site.ts`. Nothing else holds them. Each folder has a list of its own, so if you move your copy to another folder, save a backup first and load it there. Use HTTPS: browsers switch off the fingerprint and copy features on plain HTTP, except on `localhost`.
+Run `npm run build` and put `dist/` on any static host, under `/social-posting-hq-open/`. For another folder, name or code address, change `src/site.ts`. Nothing else holds them. If another copy runs on the same domain, give yours its own `STORE` there, or the two share one list and "Delete everything" in one empties the other. Do it before anyone uses your copy, and don't change it later: under a new name the page opens as on a first visit. Use HTTPS: browsers switch off the fingerprint and copy features on plain HTTP, except on `localhost`.

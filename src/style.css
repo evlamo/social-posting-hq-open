@@ -157,7 +157,8 @@ main > .others:not(:empty) { margin-bottom: 24px; }
 .places > .again { margin-bottom: 20px; }
 .places > .again + section { padding-top: 0; border-top: 0; }
 
-.field + .field { margin-top: 20px; }
+.field + .field, .last + * { margin-top: 20px; }
+.last .note { margin-top: 6px; }
 .field label { display: block; font-weight: 550; }
 .field input, .field textarea { width: 100%; margin-top: 8px; padding: 10px 12px; min-height: 44px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; }
 .field textarea { display: block; resize: vertical; field-sizing: content; min-height: 160px; }
@@ -198,11 +199,13 @@ main > .again + .cards { margin-top: 24px; }
 .hand > li::before { content: counter(n); position: absolute; left: 2px; top: 9px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .hand > li:has(.copy)::before { top: 12px; }
 .hand > li:has(.again)::before { top: 16px; }
-.hand > li:has(.field)::before { top: 0; }
+.hand > li:has(.field)::before, .hand > li:has(> p + .note)::before { top: 0; }
 .hand .note { margin-top: 6px; }
 .copy .text { padding: 12px 14px; border-radius: 8px; background: var(--well); max-height: 220px; overflow: auto; }
 .copy .row { margin-top: 10px; }
 .link .button { margin-top: 12px; }
+.link .row { margin-top: 12px; }
+.link .row .button { margin-top: 0; }
 
 .end { margin-top: 48px; }
 section > h2 { margin-top: 36px; }

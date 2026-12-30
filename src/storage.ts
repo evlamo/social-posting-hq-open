@@ -1,7 +1,7 @@
 import { bundle, pack, type Sifted, sift } from './backup.ts'
 import { back, join } from './join.ts'
 import type { Post } from './posts.ts'
-import { KEY } from './site.ts'
+import { STORE } from './site.ts'
 
 /**
  * Keeps the list in this browser. The video files are never stored, only what was read from them.
@@ -12,7 +12,7 @@ export type Trouble = 'blocked' | 'full' | 'refused' | 'damaged' | 'part' | null
 /** `damaged` is what could not be read, as the text of a file the person can save and load again. */
 export type View = { posts: Post[]; trouble: Trouble; damaged: string | null }
 
-export { KEY }
+export const KEY = STORE
 export const ASIDE = `${KEY}-unreadable`
 /** When the person last saved a backup of this list. */
 export const SAVED = `${KEY}-backup`

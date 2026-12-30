@@ -56,7 +56,7 @@ Open <http://localhost:4391/social-posting-hq-open/>. Tests and the other comman
 - It does not post, schedule, or know what happened on the site. "Posted" means you said so, on the day you pressed the button. You can put that day right.
 - It knows a video by its exact file. The same clip saved again from your video app is a new file to it, so look through the list as well.
 - Your video is not kept. After a reload it asks for the video again and checks that it is the same file.
-- Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data. Safari deletes it [after 7 days without a visit](https://webkit.org/tracking-prevention/). The page asks the browser to keep it, and the browser may say no.
+- Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data. Safari may do it [after 7 days without a visit](https://webkit.org/tracking-prevention/), which we did not test. The page asks the browser to keep it, and the browser may say no.
 - It can't always tell that the end of a file is missing. Play a downloaded video to the end first.
 - Approval is a clear step, not a lock. Anyone who can use the browser can press the button.
 - It can't judge what is in the video, music rights, or a platform's content rules.

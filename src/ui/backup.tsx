@@ -56,7 +56,7 @@ export function Backup() {
     <>
       <Heading title="Backup">Backup</Heading>
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
-      <p>{posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari does it after 7 days without a visit.</p>
+      <p>{posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari may do it after 7 days without a visit.</p>
       <div className="row">
         {posts.length > 0 && <button type="button" className="button main" onClick={() => {
           store.refresh()
