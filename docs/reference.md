@@ -43,7 +43,7 @@ Each platform has pages for people who post and pages for software that posts. S
 | Caption | The caption on Instagram and TikTok, the description on YouTube |
 | Hashtags | Added under the caption after an empty line |
 
-Hashtags can be typed with or without #, with spaces, commas or new lines between them. Repeats are dropped. One with a sign inside, such as `#new-york`, gets a warning, because sites may cut it off at the sign.
+Hashtags can be typed with or without #, with spaces, commas or new lines between them. Repeats are dropped, also one that stands in the caption already. The finished hashtags are shown under the field. One with a sign inside, such as `#new-york`, gets a warning, because sites may cut it off at the sign.
 
 Spaces and empty lines at the start and end are removed. Line breaks inside the caption stay.
 

@@ -29,7 +29,7 @@ Press **Next: write**.
 
 ![The Write screen, with the text on the left and the counts for each place on the right.](images/write.png)
 
-Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit.
+Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit. Under the hashtags you see what they become: `mill lane` is two hashtags, `#mill` and `#lane`. One that is in your caption already is not added again.
 
 Want other words in one place? Press **Change for Instagram**, **Change for YouTube** or **Change for TikTok**. That place now has its own text, starting from a copy of yours. **Use the shared text** throws the separate text away.
 

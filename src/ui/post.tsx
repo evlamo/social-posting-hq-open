@@ -4,7 +4,7 @@ import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
   addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, setDay, shareText, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
 } from '../posts.ts'
-import { LONGEST_LINK, type Words } from '../text.ts'
+import { LONGEST_LINK, tagsOf, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
 import { Others } from './other.tsx'
 import { attempt, begin, copied, copiedOld, handOver, hold, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
@@ -124,12 +124,19 @@ const TAGS_NOTE = 'With or without #, with spaces between.'
 
 function Fields({ post, words, title, name, change }: { post: Post; words: Words; title: boolean; name?: PlaceId; change: (w: Partial<Words>) => void }) {
   const on = name ? ` for ${PLACE[name].short}` : ''
+  const { added, there } = tagsOf(words)
+  const many = (name ? [name] : sharingIn(post)).flatMap((place) => countText(place, exact(post, place)).filter((c) => c.about === 'Hashtags' && c.state !== 'ok').map((c) => ({ ...c, place })))
   const other = (what: keyof Words) => <Others post={post} show={(a) => a.what === what && a.place === (name ?? null)} />
   return (
     <>
       {title && <Field label={name ? 'Title' : 'Title, for YouTube only'} value={words.title} onChange={(v) => change({ title: v })}>{other('title')}</Field>}
       <Field label={name ? `${PLACE[name].textName}${on}` : 'Caption'} rows={6} value={words.caption} onChange={(v) => change({ caption: v })}>{other('caption')}</Field>
-      <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })}>{other('tags')}</Field>
+      <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })}>
+        {added.length > 0 && <p className="note">Added under the caption: {added.join(' ')}</p>}
+        {there.length > 0 && <p className="note">In the caption already, so not added again: {there.join(' ')}</p>}
+        {many.map((c) => <p key={c.place} className={`toomany ${c.state}`}>{c.used} {c.state === 'bad' ? `of ${c.max} for ${PLACE[c.place].short}` : `for ${PLACE[c.place].short}, which may allow only ${c.max}`}</p>)}
+        {other('tags')}
+      </Field>
     </>
   )
 }
@@ -191,7 +198,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   const head = useRef<HTMLHeadingElement>(null)
   const s = post.spots[place]
   const { name, short } = PLACE[place]
-  const e = s.posted ?? exact(post, place)
+  const e = s.posted ?? s.approved ?? exact(post, place)
   const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
   const open = !s.posted && !s.approved
   const again = open ? twin(post, place, posts)?.spots[place].posted : undefined

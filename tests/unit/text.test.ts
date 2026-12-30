@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { compose, countTags, readTags, size } from '../../src/text.ts'
+import { compose, countTags, readTags, size, tagsOf } from '../../src/text.ts'
 
 describe('counting', () => {
   test('letters, accents and line breaks', () => {
@@ -32,6 +32,23 @@ describe('hashtags', () => {
     expect(countTags('#東京 #café #🍵')).toBe(3)
     expect(countTags('see https://example.com/#part and www.example.com/#part')).toBe(0)
     expect(countTags('one\n#two\n#three')).toBe(2)
+  })
+})
+
+const text = (caption: string, tags: string) => compose('instagram', { title: '', caption, tags }).text
+describe('a hashtag that is in the caption already', () => {
+  test('goes out once, whatever the case', () => {
+    expect(text('Fresh #bakery buns #Rolls', 'bakery rolls oven morning')).toBe('Fresh #bakery buns #Rolls\n\n#oven #morning')
+    expect(countTags(text('Fresh #bakery buns #Rolls', 'bakery rolls oven morning'))).toBe(4)
+  })
+  test('adds no empty line when nothing is left', () => expect(text('All of it: #one #two.', '#two one')).toBe('All of it: #one #two.'))
+  test('a longer one, a plain word and a part of a web address do not count as the same', () => {
+    expect(text('#bakerylife', 'bakery')).toBe('#bakerylife\n\n#bakery')
+    expect(text('bakery', 'bakery')).toBe('bakery\n\n#bakery')
+    expect(text('https://example.com/#bakery', 'bakery')).toBe('https://example.com/#bakery\n\n#bakery')
+  })
+  test('is told apart from the ones that are added', () => {
+    expect(tagsOf({ title: '', caption: 'Hi #One', tags: 'one, mill lane' })).toEqual({ added: ['#mill', '#lane'], there: ['#one'] })
   })
 })
 

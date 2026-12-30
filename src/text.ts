@@ -31,18 +31,23 @@ export function readTags(raw: string): string[] {
 /** Hashtags with a sign inside, such as #new-york. A sign ends a hashtag, so it would come out as #new. */
 export const brokenTags = (raw: string) => readTags(raw).filter((t) => /[!-/:-@[-^`{-~]/.test(t.slice(1)))
 
-/** Counts hashtags anywhere in a text. The part after # in a web address is not one. */
-export function countTags(text: string): number {
-  let n = 0
-  for (const word of text.split(/\s+/)) {
-    if (/:\/\/|^www\./i.test(word)) continue
-    n += word.match(/[#＃][\p{L}\p{M}\p{N}_\p{Extended_Pictographic}]/gu)?.length ?? 0
-  }
-  return n
+/** The hashtags anywhere in a text, without their #. The part after # in a web address is not one. */
+const tagsIn = (text: string) => text.split(/\s+/).filter((word) => !/:\/\/|^www\./i.test(word)).flatMap((word) => word.match(/[#＃][\p{L}\p{M}\p{N}_\p{Extended_Pictographic}]+/gu)?.map((t) => t.slice(1)) ?? [])
+export const countTags = (text: string) => tagsIn(text).length
+
+/** The hashtags of the field: `added` go under the caption, `there` stand in the caption already and would count twice. */
+export function tagsOf(w: Words): { added: string[]; there: string[] } {
+  const inside = new Set(tagsIn(w.caption).map((t) => t.toLowerCase()))
+  const all = readTags(w.tags)
+  const has = (t: string) => inside.has(t.slice(1).toLowerCase())
+  return { added: all.filter((t) => !has(t)), there: all.filter(has) }
 }
 
-/** Exactly what gets copied for a place. Only YouTube has a title of its own. */
-export function compose(place: PlaceId, w: Words): Exact {
-  const text = [tidy(w.caption), readTags(w.tags).join(' ')].filter(Boolean).join('\n\n')
+/**
+ * Exactly what gets copied for a place. Only YouTube has a title of its own.
+ * `twice` is how it was before version 1.2.0: a hashtag in the caption and in the field went out two times. Only old approvals need it.
+ */
+export function compose(place: PlaceId, w: Words, twice = false): Exact {
+  const text = [tidy(w.caption), (twice ? readTags(w.tags) : tagsOf(w).added).join(' ')].filter(Boolean).join('\n\n')
   return { title: place === 'youtube' ? tidy(w.title).replace(/\s+/g, ' ') : '', text }
 }

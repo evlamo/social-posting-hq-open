@@ -42,7 +42,8 @@ export function settle(post: Post): Post {
     const s = spots[place]
     if (!s.approved || s.posted) continue
     const print = post.video.print
-    if (same(s.approved, { ...exact(post, place), print })) continue
+    // An approval from before version 1.2.0 can have a hashtag twice. The person said yes to that text, so it stands until the text is changed.
+    if ([false, true].some((twice) => same(s.approved!, { ...compose(place, wordsFor(post, place), twice), print }))) continue
     spots[place] = { ...s, approved: null, cleared: s.approved.print === print ? 'text' : 'video' }
   }
   const { aside, ...rest } = post
