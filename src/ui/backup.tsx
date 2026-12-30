@@ -63,7 +63,7 @@ export function Backup() {
       {posts.length > 0 && <div className="end"><Ask
         quiet label="Delete everything" title="Delete everything?" yes="Delete everything" keep="Keep my posts"
         text={`This removes ${many(posts.length, 'post')} from this browser, with the record of what you posted. Your video files are not touched.`}
-        onYes={() => { const no = removeAll(posts); say(no ? '' : 'Everything was deleted.', no ?? '') }}
+        of={posts} onYes={(seen) => { const { again, no } = removeAll(seen); if (!again) say(no ? '' : 'Everything was deleted.', no); return again ?? null }}
       /></div>}
     </>
   )

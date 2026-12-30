@@ -23,7 +23,7 @@ function Trouble() {
       {damaged !== null && (
         <div className="row">
           <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), `${ASIDE}.txt`)}>Save the copy</button>
-          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" onYes={store.drop} />}
+          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={(seen) => (store.drop(seen) ? null : 'There is more that could not be read by now. Save the copy again first.')} />}
         </div>
       )}
     </div>

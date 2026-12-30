@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { approve, choose, clip, expect, saved, step, test, words } from './help.ts'
 
 /** Two real tabs on one saved list. The rule: a file is only used for a post while it is the video saved with that post. */
-const MOVED = 'The video of this post was changed elsewhere.'
+const MOVED = 'The video of this post was changed in another tab or by a backup.'
 const region = (page: Page) => page.getByRole('region', { name: 'Instagram Reels' })
 const spot = async (page: Page) => (await saved(page))[0].spots.instagram
 
@@ -92,7 +92,7 @@ test('an approval never lands on a video or a text that this screen did not show
   await step(other, 'Write')
   await other.getByLabel('Caption', { exact: true }).fill('Words nobody approved.')
   await approve(page, 'Instagram')
-  await expect(page.getByRole('alert').filter({ hasText: 'The text of this post was changed elsewhere.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'The text of this post was changed in another tab or by a backup.' })).toBeVisible()
   expect((await spot(page)).approved).toBeNull()
   // The screen now shows the new text, so a second press is a real yes to it.
   await expect(region(page)).toContainText('Words nobody approved.')
@@ -136,7 +136,7 @@ test('Save the video and Mark as posted look again when they are pressed', async
   expect((await spot(page)).posted).toBeNull()
 })
 
-test('pressing play on a video that was changed elsewhere takes it off the screen', async ({ page }) => {
+test('pressing play on a video that was changed in another tab takes it off the screen', async ({ page }) => {
   await deaf(page)
   await ready(page)
   const other = await second(page)
@@ -157,10 +157,9 @@ test('a posted mark made in another tab is not deleted unseen', async ({ page })
   await expect(other.getByText(/^Posted [A-Z]/)).toBeVisible()
   await page.getByRole('button', { name: 'Delete this post' }).click()
   await page.getByRole('button', { name: 'Delete the post' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'marked as posted elsewhere' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'This post was marked as posted in another tab or by a backup. Nothing is deleted yet.' })).toBeVisible()
   expect(await saved(page)).toHaveLength(1)
-  // Now the question names the record, so a second yes is meant.
-  await page.getByRole('button', { name: 'Delete this post' }).click()
+  // The question is put again and names the record now, so a second yes is meant.
   await expect(page.getByRole('dialog')).toContainText('the record of what you posted')
   await page.getByRole('button', { name: 'Delete the post' }).click()
   await expect.poll(() => saved(page)).toHaveLength(0)
@@ -278,7 +277,7 @@ test('a backup loaded in another tab: an approval here does not land on what it 
   await other.getByLabel('Load a backup').setInputFiles({ ...file, buffer: Buffer.from(JSON.stringify(all)) })
   await expect(other.getByText('1 post updated.')).toBeVisible()
   await approve(page, 'Instagram')
-  await expect(page.getByRole('alert').filter({ hasText: 'The text of this post was changed elsewhere.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'The text of this post was changed in another tab or by a backup.' })).toBeVisible()
   expect((await spot(page)).approved).toBeNull()
 })
 
@@ -309,9 +308,8 @@ test('Delete everything does not take posts this screen did not count', async ({
   await choose(other, 'other.webm')
   await page.getByRole('button', { name: 'Delete everything' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click()
-  await expect(page.getByRole('alert')).toContainText('Your list was changed elsewhere, so nothing was deleted.')
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Your list was changed in another tab or by a backup. Nothing is deleted yet.')
   expect(await saved(page)).toHaveLength(2)
-  await page.getByRole('button', { name: 'Delete everything' }).click()
   await expect(page.getByRole('dialog')).toContainText('2 posts')
   await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click()
   await expect(page.getByText('Everything was deleted.')).toBeVisible()

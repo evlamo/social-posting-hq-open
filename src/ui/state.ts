@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { type PlaceId, PLACES } from '../limits.ts'
-import { changedSince, MOVED, type Outcome, type Post } from '../posts.ts'
+import { changedSince, MOVED, OTHER, type Outcome, type Post } from '../posts.ts'
 import { Store } from '../storage.ts'
 
 export const store = new Store(() => window.localStorage)
@@ -84,34 +84,38 @@ export async function handOver(seen: Post, place: PlaceId, name: string): Promis
   return null
 }
 
-/** The notice above the page says why. */
-const notDone = (kept: boolean) => (!kept && store.get().trouble === 'refused' ? 'Nothing was deleted.' : null)
+/** `again`: something was changed since the person was asked, so they have to be asked again. `no`: it could not be done, and the notice above the page says why. */
+export type Deleted = { again?: string; no?: string }
+const YET = `${OTHER}. Nothing is deleted yet.`
+
+/** Runs a delete that can find out it was asked about something older. */
+function del(fn: (posts: Post[], again: (why: string) => void) => Post[]): Deleted {
+  let again = ''
+  const kept = store.change((posts) => fn(posts, (why) => { again = `${why} ${YET}` }))
+  return again ? { again } : !kept && store.get().trouble === 'refused' ? { no: 'Nothing was deleted.' } : {}
+}
 
 /** Deletes a post, unless it was changed since the person was asked. */
-export function remove(seen: Post): string | null {
-  let why: string | null = null
-  const kept = store.change((posts) => posts.filter((p) => {
+export function remove(seen: Post): Deleted {
+  const out = del((posts, again) => posts.filter((p) => {
     if (p.id !== seen.id) return true
-    if (PLACES.some((q) => p.spots[q].posted && !seen.spots[q].posted)) why = 'This post was marked as posted elsewhere, so it was not deleted.'
-    else if (JSON.stringify(p) !== JSON.stringify(seen)) why = 'This post was changed elsewhere, so it was not deleted.'
-    return why !== null
+    if (JSON.stringify(p) === JSON.stringify(seen)) return false
+    again(PLACES.some((q) => p.spots[q].posted && !seen.spots[q].posted) ? 'This post was marked as posted' : 'This post was changed')
+    return true
   }))
-  why ??= notDone(kept)
-  if (!why) hold(seen.id, null)
-  return why
+  if (!out.again && !out.no) hold(seen.id, null)
+  return out
 }
 
 /** Deletes every post, unless the list was changed since the person was asked. */
-export function removeAll(seen: Post[]): string | null {
-  let why: string | null = null
-  const kept = store.change((posts) => {
+export function removeAll(seen: Post[]): Deleted {
+  const out = del((posts, again) => {
     if (JSON.stringify(posts) === JSON.stringify(seen)) return []
-    why = 'Your list was changed elsewhere, so nothing was deleted.'
+    again('Your list was changed')
     return posts
   })
-  why ??= notDone(kept)
-  if (!why) for (const id of held.keys()) hold(id, null)
-  return why
+  if (!out.again && !out.no) for (const id of held.keys()) hold(id, null)
+  return out
 }
 
 export function saveFile(blob: Blob, name: string) {

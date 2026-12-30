@@ -81,7 +81,7 @@ for (const scheme of ['light', 'dark'] as const) test(`every message is clean, $
   await expect(other.getByRole('button', { name: 'Use this video' })).toBeVisible()
   await look(other, '16-other-video', scheme)
   await other.getByRole('button', { name: 'Use this video' }).click()
-  await expect(page.getByText('The video of this post was changed elsewhere.')).toBeVisible()
+  await expect(page.getByText('The video of this post was changed in another tab or by a backup.')).toBeVisible()
   await look(page, '17-moved-approve', scheme)
   await step(other, 'Approve')
   await approve(other, 'Instagram')
@@ -109,6 +109,58 @@ for (const scheme of ['light', 'dark'] as const) test(`every message is clean, $
   await page.getByLabel('Choose a video').setInputFiles(clip('notes.mp4'))
   await expect(page.getByText('is not a video this page can read')).toBeVisible()
   await look(page, '21-part-of-the-list', scheme)
+})
+
+for (const scheme of ['light', 'dark'] as const) test(`what two tabs changed is clean, ${scheme}`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+  await choose(page)
+  await words(page)
+  await page.getByRole('button', { name: 'Change for TikTok' }).click()
+  await step(page, 'Approve')
+  await approve(page, 'Instagram')
+  await step(page, 'Post')
+  await page.getByRole('button', { name: 'Mark as posted' }).click()
+  const post = async (aside: unknown[]) => {
+    const [one] = await saved(page)
+    await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, JSON.stringify({ app: 'social-posting-hq', version: 1, posts: [{ ...one, aside }] })])
+    await page.reload()
+  }
+  await post([
+    { what: 'caption', place: null, text: 'Two stones, a strop and ten quiet minutes.' },
+    { what: 'caption', place: 'tiktok', text: `${'A long one. '.repeat(40)}${'x'.repeat(90)}` },
+  ])
+  await step(page, 'Write')
+  await expect(page.locator('.field .other')).toHaveCount(2)
+  await look(page, '22-other-text', scheme)
+  await post([
+    { what: 'back', place: null, text: '' }, { what: 'video', place: null, text: 'another-clip.mp4' }, { what: 'caption', place: 'instagram', text: 'Not used any more.' },
+    { what: 'posted', place: 'instagram', text: 'https://www.instagram.com/reel/abc/' }, { what: 'posted', place: 'instagram', text: '' },
+  ])
+  await expect(page.locator('main > .others .other')).toHaveCount(5)
+  await look(page, '23-other-rest', scheme)
+  await page.getByRole('link', { name: 'All posts' }).click()
+  await expect(page.locator('.posts .badge')).toHaveText('Needs a look')
+  await look(page, '24-needs-a-look', scheme)
+  await page.locator('.posts a').click()
+  for (let left = 5; left > 0; left--) {
+    await page.locator('.other .row button').last().click()
+    await expect(page.locator('.other')).toHaveCount(left - 1)
+    await expect(page.getByRole('heading', { level: 1 }), 'the focus is not lost').toBeFocused()
+  }
+  await page.getByRole('button', { name: 'Delete this post' }).click()
+  const [one] = await saved(page)
+  const other = await page.context().newPage()
+  await other.goto('')
+  await other.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, JSON.stringify({ app: 'social-posting-hq', version: 1, posts: [{ ...one, words: { ...one.words, title: 'Changed meanwhile' } }] })])
+  await other.close()
+  await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toContainText('Changed meanwhile')
+  await page.getByRole('button', { name: 'Delete the post' }).click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Nothing is deleted yet.')
+  await look(page, '25-ask-again', scheme)
+  await page.getByRole('button', { name: 'Keep the post' }).click()
+  await page.getByRole('link', { name: 'All posts' }).click()
+  await expect(page.locator('.posts .badge')).toHaveText('1 of 3 posted')
+  await look(page, '26-part-posted', scheme)
 })
 
 test('long words and names do not break the page', async ({ page }) => {

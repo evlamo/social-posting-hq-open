@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import { type Check, checkText, checkVideo, clock, codecName, countText, type Facts, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, blockers, day, exact, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
+  addLink, approve, type Aside, blockers, day, exact, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, shareText, swapVideo, turn, unapprove, unpost, wordsFor, write,
 } from '../posts.ts'
 import { LONGEST_LINK, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, Video } from './kit.tsx'
+import { Others } from './other.tsx'
 import { attempt, handOver, hold, newest, now, remove, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
@@ -14,7 +15,7 @@ export type Step = (typeof STEPS)[number]['id']
 const CLEARED = { text: 'The text changed, so the approval was cleared.', video: 'The video changed, so the approval was cleared.' }
 const list = (places: PlaceId[]) => new Intl.ListFormat('en-US').format(places.map((p) => PLACE[p].short))
 
-/** Asks for the video again after a reload or a change elsewhere, and refuses to pretend a different file is the same one. */
+/** Asks for the video again after a reload or a change in another tab, and refuses to pretend a different file is the same one. */
 function Again({ post, main, details }: { post: Post; main?: boolean; details?: boolean }) {
   const { moved } = useFile(post)
   const [other, setOther] = useState<{ file: File; facts: Facts } | null>(null)
@@ -105,26 +106,35 @@ function CheckStep({ post }: { post: Post }) {
 
 const TAGS_NOTE = 'With or without #, with spaces between.'
 
-function Fields({ words, title, name, change }: { words: Words; title: boolean; name?: PlaceId; change: (w: Partial<Words>) => void }) {
+function Fields({ post, words, title, name, change }: { post: Post; words: Words; title: boolean; name?: PlaceId; change: (w: Partial<Words>) => void }) {
   const on = name ? ` for ${PLACE[name].short}` : ''
+  const other = (what: keyof Words) => <Others post={post} show={(a) => a.what === what && a.place === (name ?? null)} />
   return (
     <>
-      {title && <Field label={name ? 'Title' : 'Title, for YouTube only'} value={words.title} onChange={(v) => change({ title: v })} />}
-      <Field label={name ? `${PLACE[name].textName}${on}` : 'Caption'} rows={6} value={words.caption} onChange={(v) => change({ caption: v })} />
-      <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })} />
+      {title && <Field label={name ? 'Title' : 'Title, for YouTube only'} value={words.title} onChange={(v) => change({ title: v })}>{other('title')}</Field>}
+      <Field label={name ? `${PLACE[name].textName}${on}` : 'Caption'} rows={6} value={words.caption} onChange={(v) => change({ caption: v })}>{other('caption')}</Field>
+      <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })}>{other('tags')}</Field>
     </>
   )
 }
 
+const sharingIn = (post: Post) => placesOn(post).filter((p) => !post.spots[p].own && !post.spots[p].posted)
+/** True when the Write screen has the field that this belongs to, so it is shown right under it. */
+function hasField(post: Post, { what, place }: Aside): boolean {
+  if (what === 'video' || what === 'posted' || what === 'back') return false
+  const users = place ? (post.spots[place].own && !post.spots[place].posted && placesOn(post).includes(place) ? [place] : []) : sharingIn(post)
+  return what === 'title' ? users.includes('youtube') : users.length > 0
+}
+
 function WriteStep({ post }: { post: Post }) {
   const on = placesOn(post)
-  const sharing = on.filter((p) => !post.spots[p].own && !post.spots[p].posted)
+  const sharing = sharingIn(post)
   return (
     <>
       <div className="split words">
         <div>
           {sharing.length > 0
-            ? <Fields words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()))} />
+            ? <Fields post={post} words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()))} />
             : <p>{on.length ? 'Every place has its own text.' : 'No place is chosen.'} {!on.length && <a href={`#/post/${post.id}/check`}>Choose where to post</a>}</p>}
         </div>
         <div className="places">
@@ -142,7 +152,7 @@ function WriteStep({ post }: { post: Post }) {
                     ? <button type="button" className="quiet" onClick={() => update(post.id, (p) => shareText(p, place, now()))}>Use the shared text<span className="hidden"> for {short}</span></button>
                     : <button type="button" className="quiet" onClick={() => update(post.id, (p) => write(p, place, {}, now()))}>Change for {short}</button>}
                 </div>
-                {s.own && <div className="own"><Fields words={w} title={place === 'youtube'} name={place} change={(c) => update(post.id, (p) => write(p, place, c, now()))} /></div>}
+                {s.own && <div className="own"><Fields post={post} words={w} title={place === 'youtube'} name={place} change={(c) => update(post.id, (p) => write(p, place, c, now()))} /></div>}
                 <dl className="counts">
                   {countText(place, e).map((c) => <div key={c.about} className={c.state}><dt>{c.about}{c.about === textName && e.text.includes('#') ? ' with hashtags' : ''}</dt><dd>{c.used.toLocaleString('en-US')} <span>of {c.max.toLocaleString('en-US')}</span></dd></div>)}
                 </dl>
@@ -214,18 +224,19 @@ function ApproveStep({ post }: { post: Post }) {
 }
 
 function Copy({ label, text }: { label: string; text: string }) {
-  const [said, setSaid] = useState('')
+  /** What was said, and about which text. It does not count for another one. */
+  const [said, setSaid] = useState({ text, says: '' })
   const box = useRef<HTMLParagraphElement>(null)
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setSaid('Copied') } catch {
+    try { await navigator.clipboard.writeText(text); setSaid({ text, says: 'Copied' }) } catch {
       window.getSelection()?.selectAllChildren(box.current!)
-      setSaid('This browser blocked copying. The text is selected, so copy it with your keyboard or a long press.')
+      setSaid({ text, says: 'This browser blocked copying. The text is selected, so copy it with your keyboard or a long press.' })
     }
   }
   return (
     <div className="copy">
       <p ref={box} className="text">{text}</p>
-      <div className="row"><button type="button" className="button" onClick={() => void copy()}>{label}</button><span role="status">{said}</span></div>
+      <div className="row"><button type="button" className="button" onClick={() => void copy()}>{label}</button><span role="status">{said.text === text ? said.says : ''}</span></div>
     </div>
   )
 }
@@ -252,7 +263,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
           </form>
         )}
         <p role="alert" className="refused">{why}</p>
-        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark" onYes={() => { const no = attempt(post, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); setWhy(no ?? ''); if (!no) undone() }} />
+        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text="The mark and the link go away, and you can post it again. This does not delete anything on the site." keep="Keep the mark" yes="Remove the mark"
+          of={post} onYes={(seen) => { const no = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!no) undone(); return no }} />
       </>
     )
   }
@@ -326,6 +338,7 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       <nav aria-label="Steps" className="steps">
         <ol>{STEPS.map((s) => <li key={s.id}><a href={`#/post/${post.id}/${s.id}`} aria-current={s.id === step ? 'step' : undefined}>{s.name}</a></li>)}</ol>
       </nav>
+      <Others post={post} show={(a) => step !== 'write' || !hasField(post, a)} />
       {step === 'check' && <CheckStep post={post} />}
       {step === 'write' && <WriteStep post={post} />}
       {step === 'approve' && <ApproveStep post={post} />}
@@ -333,7 +346,7 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       <div className="end">
         <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
           text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
-          onYes={() => { const no = remove(post); setWhy(no ?? ''); if (!no) window.location.hash = '#/' }} />
+          of={post} onYes={(seen) => { const { again, no } = remove(seen); setWhy(no ?? ''); if (!again && !no) window.location.hash = '#/'; return again ?? null }} />
         <p role="alert" className="refused">{why}</p>
       </div>
     </>

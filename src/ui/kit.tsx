@@ -53,35 +53,55 @@ export function PickFile({ label, main, accept, pick }: { label: string; main?: 
   )
 }
 
+/** Scrolls to a message that is out of view. On a phone the keyboard covers a part of the page, so that part does not count. */
+export function bringUp(e: Element | null | undefined) {
+  if (!e) return
+  const { top, bottom } = e.getBoundingClientRect()
+  const { offsetTop, height } = window.visualViewport ?? { offsetTop: 0, height: window.innerHeight }
+  if (top < offsetTop || bottom > offsetTop + height) e.scrollIntoView({ block: 'center' })
+}
+
 /** Text that is too long is refused as a whole and said so. A browser's own limit would cut it off without a word. */
-export function Field({ label, note, value, rows, onChange, max = LONGEST, placeholder }: { label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string }) {
+export function Field({ label, note, value, rows, onChange, max = LONGEST, placeholder, children }: { children?: ReactNode; label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string }) {
   const id = useId()
-  const [long, setLong] = useState(false)
+  /** How many times in a row a text was too long. */
+  const [long, setLong] = useState(0)
+  const refused = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (long) bringUp(refused.current) }, [long])
   const shared = { id, value, placeholder, 'aria-describedby': note ? `${id}-note` : undefined }
-  const change = (v: string) => { setLong(v.length > max); if (v.length <= max) onChange(v) }
+  const change = (v: string) => { setLong(v.length > max ? long + 1 : 0); if (v.length <= max) onChange(v) }
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {note && <p id={`${id}-note`} className="note">{note}</p>}
       {rows ? <textarea {...shared} rows={rows} onChange={(e) => change(e.target.value)} /> : <input type="text" {...shared} onChange={(e) => change(e.target.value)} />}
-      {long && <p role="alert" className="refused">That is too long to keep here. The most is {max.toLocaleString('en-US')} characters. Your text was not changed.</p>}
+      {long > 0 && <p ref={refused} role="alert" className="refused">That is too long to keep here. The most is {max.toLocaleString('en-US')} characters. Your text was not changed.</p>}
+      {children}
     </div>
   )
 }
 
-/** A button that asks before it does something that cannot be taken back. */
-export function Ask({ label, title, text, yes, keep, quiet, onYes }: { label: string; title: string; text: string; yes: string; keep: string; quiet?: boolean; onYes: () => void }) {
+/**
+ * A button that asks before it does something that cannot be taken back. `of` is what it is about, as it is now.
+ * `onYes` gets it as it was when the question was put. If it was changed since, it returns why, and the question is put again.
+ */
+export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { label: string; title: string; text: string; yes: string; keep: string; quiet?: boolean; of: T; onYes: (seen: T) => string | null }) {
   const box = useRef<HTMLDialogElement>(null)
   const id = useId()
+  /** `seen` is null for a moment, until the question is drawn with the newest `of`. */
+  const [asked, setAsked] = useState<{ why: string; seen: { of: T } | null }>({ why: '', seen: null })
+  if (!asked.seen) setAsked({ ...asked, seen: { of } })
+  const ask = (why: string) => { setAsked({ why, seen: null }); box.current?.showModal() }
   return (
     <>
-      <button type="button" className={quiet ? 'quiet' : 'button'} onClick={() => box.current?.showModal()}>{label}</button>
+      <button type="button" className={quiet ? 'quiet' : 'button'} onClick={() => ask('')}>{label}</button>
       <dialog ref={box} aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
+        <p role="alert" className="refused">{asked.why}</p>
         <p>{text}</p>
         <div className="row">
           <button type="button" className="button" onClick={() => box.current?.close()}>{keep}</button>
-          <button type="button" className="button danger" onClick={() => { box.current?.close(); onYes() }}>{yes}</button>
+          <button type="button" className="button danger" onClick={() => { box.current?.close(); const why = onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
         </div>
       </dialog>
     </>

@@ -143,6 +143,12 @@ details { margin-top: 8px; }
 summary { width: fit-content; padding: 4px 0; cursor: pointer; font-size: 15px; color: var(--soft); }
 summary:hover { color: var(--ink); }
 .again { padding: 16px; border-radius: 10px; background: var(--well); }
+.other { padding: 16px; border-radius: 10px; background: var(--warn-bg); }
+.other .text { margin-top: 8px; max-height: 160px; overflow: auto; }
+.other .row { margin-top: 12px; gap: 12px 20px; }
+.other + .other { margin-top: 12px; }
+main > .others:not(:empty) { margin-bottom: 24px; }
+.field .others:not(:empty) { margin-top: 12px; }
 .again .pick, .again .row { margin-top: 12px; }
 .places > .again { margin-bottom: 20px; }
 .places > .again + section { padding-top: 0; border-top: 0; }
@@ -205,6 +211,7 @@ dialog[open] { margin: auto; }
 dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 dialog h2 { font-size: 20px; margin: 0; }
 dialog p { margin: 10px 0 20px; }
+dialog p:empty { margin: 0; }
 
 @media (max-width: 760px) {
   main { padding-top: 16px; }
