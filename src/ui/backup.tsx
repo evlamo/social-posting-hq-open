@@ -77,7 +77,7 @@ export function Backup() {
       )}
       {newer.length > 0 && (
         <div className="again">
-          <p>These were changed here after the backup was made, so nothing in them was replaced. The older text is beside the newer one, to use or delete:</p>
+          <p>Changed here after the backup was made, so nothing was replaced. The older text is beside the newer one, to use or delete:</p>
           <ul>{newer.map((id) => { const post = newest(id); return post && <li key={id}><a href={`#/post/${id}/write`}>{nameOf(post)}</a></li> })}</ul>
         </div>
       )}

@@ -19,7 +19,12 @@ test('a caption that was typed over comes back from a backup, and what is newer 
   await page.getByLabel('Caption', { exact: true }).fill('oops')
   await page.getByRole('link', { name: 'Backup', exact: true }).click()
   await page.getByLabel('Load a backup').setInputFiles(file)
-  await expect(page.getByText('1 post newer here and kept.')).toBeVisible()
+  const said = page.getByText('1 post newer here and kept.')
+  await expect(said).toBeVisible()
+  const box = page.locator('.again', { hasText: 'Changed here after the backup was made, so nothing was replaced.' })
+  await expect(box).toBeVisible()
+  const [over, under] = [await said.boundingBox(), await box.boundingBox()]
+  expect(under!.y - over!.y - over!.height).toBeGreaterThanOrEqual(12)
   expect((await saved(page))[0].words.caption).toBe('oops')
   await page.getByRole('link', { name: 'How we sharpen a chisel' }).click()
   await expect(page.getByText('There is another caption.')).toBeVisible()
