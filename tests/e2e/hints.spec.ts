@@ -106,6 +106,7 @@ test('the words and places of the last post can be used again, not its video or 
   await page.getByLabel('Hashtags', { exact: true }).fill('bakery')
   await step(page, 'Approve')
   await approve(page, 'Instagram')
+  await expect(page.getByRole('region', { name: 'Instagram Reels' })).toContainText('Approved')
   await page.goto('')
   await page.getByLabel('Choose a video').setInputFiles(clip('other.webm'))
   await expect(page.getByRole('heading', { level: 1, name: 'Check: other.webm' })).toBeVisible({ timeout: 30_000 })

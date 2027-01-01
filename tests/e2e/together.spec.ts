@@ -110,6 +110,7 @@ test('a separate text for one place is kept the same way', async ({ page }) => {
   await expect(page.locator('.other')).toContainText('TikTok, second tab.')
   await caption(other).fill('Shared, second tab.')
   await tags(page).fill('first tab')
+  await expect(page.getByText('Saving changes...')).toHaveCount(0)
   expect((await saved(page))[0].words).toMatchObject({ caption: 'Shared, second tab.', tags: 'first tab' })
   // Without a separate text there is no field for it, so it is shown at the top.
   await page.getByRole('button', { name: 'Use the shared text' }).click()

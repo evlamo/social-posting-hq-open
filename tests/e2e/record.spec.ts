@@ -122,6 +122,7 @@ test('one post on the site is one link, however it was shared, and a profile is 
   await expect(page.getByRole('alert').filter({ hasText: 'goes to a profile or channel' })).toBeVisible()
   await page.getByLabel('Link to the post').fill(LINK)
   await page.getByRole('button', { name: 'Add the link' }).click()
+  await expect(page.getByRole('link', { name: 'See it on Instagram' })).toHaveAttribute('href', LINK)
   await choose(page, 'other.webm')
   await words(page)
   await step(page, 'Approve')
