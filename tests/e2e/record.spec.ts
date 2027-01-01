@@ -104,7 +104,7 @@ test('the same file with the same words says so at once, and there is nothing to
   await expect(page.getByText('This video is also in')).toContainText(/posted to Instagram [A-Z]/)
   await words(page)
   await step(page, 'Approve')
-  await expect(place(page, 'Instagram Reels')).toContainText('You already posted this exact video and text to Instagram on')
+  await expect(place(page, 'Instagram Reels')).toContainText('This exact video and text are already marked as posted to Instagram on')
   await expect(page.getByText('with other text')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Approve for Instagram' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Approve for YouTube' })).toBeVisible()

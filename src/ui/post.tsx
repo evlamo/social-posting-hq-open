@@ -2,12 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { type Check, checkText, checkVideo, codecName, countText, type Facts, lengthName, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, lastWords, markPosted, MOVED, nameOf, oldTags, placesOn, type Post, postedBefore, setDay, shareText, startFrom, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
+  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, lastWords, markPosted, MOVED, nameOf, oldTags, placesOn, type Post, postedBefore, repeat, setDay, shareText, startFrom, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
 } from '../posts.ts'
 import { LONGEST_LINK, tagsOf, type Words } from '../text.ts'
-import { Ask, Badge, Checks, Field, Heading, PickVideo, useOnPhone, Video } from './kit.tsx'
+import { Ask, Badge, bringUp, Checks, Field, Heading, PickVideo, useOnPhone, Video } from './kit.tsx'
 import { Others } from './other.tsx'
-import { attempt, begin, copied, copiedOld, handOver, hold, keepLink, linkFor, newest, now, remove, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
+import { attempt, begin, copied, copiedOld, handOver, hold, keepLink, linkFor, newest, now, remove, requested, SAMPLE, stopped, store, update, useFile, useSaved } from './state.ts'
 
 export const STEPS = [{ id: 'check', name: 'Check' }, { id: 'write', name: 'Write' }, { id: 'approve', name: 'Approve' }, { id: 'post', name: 'Post' }] as const
 export type Step = (typeof STEPS)[number]['id']
@@ -233,13 +233,14 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         <h2 ref={head} tabIndex={-1}>{name}</h2>
         {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : null}
       </div>
+      {(s.approved || s.posted) && <button type="button" className="skip quiet" onClick={() => document.querySelector<HTMLAnchorElement>('.next a')?.focus()}>Skip to Post</button>}
       {file && (!s.posted || s.posted.print === post.video.print) && <Video url={file.url} name={`${post.video.name} for ${short}`} onPlay={store.refresh} />}
       {e.title && <p className="title">{e.title}</p>}
       {e.text ? <p className="text">{e.text}</p> : <p className="note">No text</p>}
       <div className="foot">
         <Checks checks={issues} />
-        {again && <p className="cleared">You already posted this exact video and text to {short} on {day(again.at)}. To post the video again, change the text in <a href={`#/post/${post.id}/write`}>Write</a> first.</p>}
-        {before && <p className="cleared">You posted this video to {short} on {day(before.at)}, with other text.</p>}
+        {again && <p className="cleared">{repeat(place, again)} To post the video again, change the text in <a href={`#/post/${post.id}/write`}>Write</a> first.</p>}
+        {before && <p className="cleared">This video is marked as posted to {short} on {day(before.at)}, with other text.</p>}
         <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
         {open && !again && (stuck
           ? <p className="note">Fix this first{words && <> in <a href={`#/post/${post.id}/write`}>Write</a></>}, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
@@ -318,6 +319,11 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   const [no, setNo] = useState<{ at: 'title' | 'text' | 'save' | 'mark'; why: string } | null>(null)
   const why = (at: NonNullable<typeof no>['at']) => (no?.at === at ? no.why : '')
   const [busy, setBusy] = useState(false)
+  const [asked, setAsked] = useState('')
+  const { posts } = useSaved()
+  const refusal = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (no?.at === 'mark') bringUp(refusal.current) }, [no])
+  const error = <p ref={refusal} role="alert" className="refused">{why('mark')}</p>
   const s = post.spots[place]
   const { short, textName, opens, how, example } = PLACE[place]
   if (s.posted) {
@@ -334,7 +340,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
             <button type="submit" className="button">Add the link</button>
           </form>
         )}
-        <p role="alert" className="refused">{why('mark')}</p>
+        {error}
         <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
           of={post} onYes={async (seen) => {
             const says = await attempt(seen, place, (p) => {
@@ -349,14 +355,18 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     )
   }
   if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
-  if (moved) return <Again post={post} />
+  const again = twin(post, place, posts)?.spots[place].posted
+  const warning = again && <p className="cleared" role="status">{repeat(place, again)} Check before posting again. You can still use the steps, but you cannot mark it twice.</p>
+  if (moved) return <>{warning}<Again post={post} /></>
   const approved = exact(post, place)
   const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
+  const filename = `${slug(nameOf(post)) || 'video'}${ending}`
   const save = async () => {
     if (busy) return
     setBusy(true)
-    const says = await handOver(post, place, `${slug(nameOf(post)) || 'video'}${ending}`)
+    const says = await handOver(post, place, filename)
     setBusy(false)
+    setAsked(says ? '' : filename)
     setNo(says ? { at: 'save', why: says } : null)
   }
   const copy = (at: 'title' | 'text', text: string) => () => {
@@ -371,27 +381,29 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     if (!says) { keepLink(post, place, ''); done() }
   }
   // One text can wait on the clipboard while the site opens. Of two, the second copy would wipe the first, so then the site comes first.
-  const app = `Open the ${short} app. ${approved.title ? how : 'Add the video, then paste the caption.'}`
+  const instructions = how(!!approved.text, phone)
+  const app = `Open the ${short} app. ${instructions}`
   const video = (
     <li key="video">
       {why('save') && <p role="alert" className="refused">{why('save')}</p>}
       {file
-        ? <><div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : ''}</span></div><p className="note">{SKIP}</p></>
+        ? <><div className="row"><button type="button" className="button" onClick={() => void save()}>Save the video</button><span role="status">{busy ? 'Checking the video' : asked === filename ? requested(asked) : ''}</span></div><p className="note">{SKIP}</p></>
         : <Again post={post} skip />}
     </li>
   )
   const text = approved.text && <li key="text"><Copy label={`Copy ${textName.toLowerCase()}`} text={approved.text} why={why('text')} start={copy('text', approved.text)} /></li>
   const visit = <a className={phone ? '' : 'button'} href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a>
-  const site = <li key="site">{phone ? <><p>{app}</p><p className="note">No app? {visit}</p></> : <>{visit}<p className="note">{how}</p></>}</li>
+  const site = <li key="site">{phone ? <><p>{app}</p><p className="note">No app? {visit}</p></> : <>{visit}<p className="note">{instructions}</p></>}</li>
   return (
     <form onSubmit={(e) => { e.preventDefault(); mark() }}>
+      {warning}
       <ol className="hand">
         {phone && !approved.title ? [text, video] : video}
         {approved.title && [site, <li key="title"><Copy label="Copy title" text={approved.title} why={why('title')} start={copy('title', approved.title)} /></li>]}
         {(approved.title || !phone) && text}
         {!approved.title && site}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
-        <li><button type="submit" className="button main">Mark as posted</button><p role="alert" className="refused">{why('mark')}</p></li>
+        <li><button type="submit" className="button main">Mark as posted</button>{error}</li>
       </ol>
     </form>
   )
@@ -409,10 +421,12 @@ function PostStep({ post }: { post: Post }) {
   const left = on.filter((p) => !post.spots[p].posted)
   const drafts = left.filter((p) => !post.spots[p].approved)
   const gone = on.filter((p) => post.spots[p].posted)
+  const { moved } = useFile(post)
   const says = () => {
     if (!on.length) return 'No place is chosen.'
-    if (ready) return drafts.length ? `You post it yourself. Do these steps for each approved place. Still to approve: ${list(drafts)}.` : 'You post it yourself. Do these steps for each place.'
-    if (!left.length) return `All done. You posted this to ${list(on)}.`
+    if (moved && left.length) return <>Choose the video again first. <a href={`#/post/${post.id}/check`}>Go to Check</a>{drafts.length > 0 && ` Still to approve: ${list(drafts)}.`}</>
+    if (ready) return drafts.length ? `You post it yourself. Do these steps for each approved place. Still to approve: ${list(drafts)}.` : `You post it yourself. Do these steps for each place${gone.length ? ' still to post' : ''}.`
+    if (!left.length) return `All done. Marked as posted to ${list(on)}.`
     if (!gone.length) return 'Approve it first. After that, the steps for posting it yourself show here.'
     return <>Marked as posted: {list(gone)}. <a href={`#/post/${post.id}/approve`}>Approve {list(drafts)}</a> to see the steps for posting there.</>
   }

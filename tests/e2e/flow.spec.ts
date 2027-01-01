@@ -37,7 +37,7 @@ test('from a video to a posted link, for all three places', async ({ page }) => 
     await page.getByLabel('Link to the post (optional)').fill(link)
     await page.getByRole('button', { name: 'Mark as posted' }).click()
   }
-  await expect(page.getByText('All done. You posted this to Instagram, YouTube, and TikTok.')).toBeVisible()
+  await expect(page.getByText('All done. Marked as posted to Instagram, YouTube, and TikTok.')).toBeVisible()
   await page.getByRole('button', { name: 'YouTube Shorts' }).click()
   await expect(page.getByRole('link', { name: 'See it on YouTube' })).toHaveAttribute('href', links.YouTube)
   await page.getByRole('link', { name: 'All posts' }).click()

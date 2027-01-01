@@ -36,8 +36,8 @@ test('a chosen day is not a timestamp, even when confirming today', () => {
   }
 })
 
+const read = (file: string) => readFileSync(file, 'utf8')
 test('the README distinguishes the project minimum from the test runner range', () => {
-  const read = (file: string) => readFileSync(file, 'utf8')
   const doc = read('README.md')
   expect(doc).toContain(JSON.parse(read('package.json')).engines.node)
   expect(doc).toContain(JSON.parse(read('node_modules/vitest/package.json')).engines.node)

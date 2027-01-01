@@ -137,16 +137,18 @@ export const day = (iso: string, year = true) => new Date(iso).toLocaleDateStrin
   month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), ...(calendarDay(iso) ? { timeZone: 'UTC' } : {}),
 })
 
+export const repeat = (place: PlaceId, mark: Mark) => `This exact video and text are already marked as posted to ${PLACE[place].short} on ${day(mark.at)}.`
+
 export function approve(post: Post, place: PlaceId, all: Post[], fileHere: boolean, now: string): Outcome {
   const s = post.spots[place]
   const name = PLACE[place].short
-  if (s.posted) return no(`This is already posted to ${name}.`)
+  if (s.posted) return no(`This is already marked as posted to ${name}.`)
   if (!s.on) return no(`${name} is turned off for this post.`)
   if (!fileHere) return no('Choose the video again first, so you approve the file you can see.')
   const first = blockers(post, place)[0]
   if (first) return no(`${first.about}: ${first.says}`)
   const before = twin(post, place, all)?.spots[place].posted
-  if (before) return no(`You already posted this exact video and text to ${name} on ${day(before.at)}.`)
+  if (before) return no(repeat(place, before))
   return { ok: true, post: { ...withSpot(post, place, { approved: { ...exact(post, place), print: post.video.print, at: now, single: true }, cleared: null }), changed: now } }
 }
 
@@ -201,7 +203,7 @@ export function markPosted(post: Post, place: PlaceId, rawLink: string, all: Pos
   if (!s.on) return no(`${name} is turned off for this post.`)
   if (!s.approved) return no(`Approve the ${name} post first.`)
   const before = twin(settled, place, all)?.spots[place].posted
-  if (before) return no(`You already posted this exact video and text to ${name} on ${day(before.at)}. It was not marked again.`)
+  if (before) return no(`${repeat(place, before)} It was not marked again.`)
   const read = newLink(settled, place, rawLink, all)
   if ('why' in read) return no(read.why)
   const words = exact(settled, place)

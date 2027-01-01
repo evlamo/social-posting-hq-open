@@ -65,7 +65,7 @@ test('the same post cannot be marked twice, not even from two tabs or a second c
   await expect(page.getByText('This video is also in')).toBeVisible()
   await words(page)
   await step(page, 'Approve')
-  await expect(place(page, 'Instagram Reels')).toContainText('You already posted this exact video and text to Instagram')
+  await expect(place(page, 'Instagram Reels')).toContainText('This exact video and text are already marked as posted to Instagram')
   await expect(page.getByRole('button', { name: 'Approve for Instagram' })).toHaveCount(0)
   expect((await saved(page)).filter((p: { spots: { instagram: { posted: unknown } } }) => p.spots.instagram.posted)).toHaveLength(1)
 })

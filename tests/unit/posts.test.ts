@@ -42,7 +42,7 @@ describe('approval', () => {
     expect(approve(newPost(facts(), 'x', T1), 'youtube', [], true, T2)).toMatchObject({ ok: false, why: expect.stringContaining('title') })
     expect(approve(ready('x', facts({ width: 1920, height: 1080 })), 'youtube', [], true, T2)).toMatchObject({ ok: false })
     expect(approve(turn(ready(), 'tiktok', false, T1), 'tiktok', [], true, T2)).toMatchObject({ ok: false })
-    expect(approve(posted('tiktok'), 'tiktok', [], true, T3)).toMatchObject({ ok: false, why: expect.stringContaining('already posted') })
+    expect(approve(posted('tiktok'), 'tiktok', [], true, T3)).toMatchObject({ ok: false, why: expect.stringContaining('already marked as posted') })
   })
   test('can be taken back', () => expect(unapprove(approved('instagram'), 'instagram', T3).spots.instagram.approved).toBeNull())
 })
@@ -60,8 +60,8 @@ describe('posted', () => {
   test('the same video and text from a second post is refused, at approval and at marking', () => {
     const first = posted('instagram')
     const second = ready('two')
-    expect(approve(second, 'instagram', [first, second], true, T3)).toMatchObject({ ok: false, why: expect.stringContaining('already posted this exact') })
-    expect(markPosted(approved('instagram', second), 'instagram', '', [first], T3)).toMatchObject({ ok: false, why: expect.stringContaining('already posted this exact') })
+    expect(approve(second, 'instagram', [first, second], true, T3)).toMatchObject({ ok: false, why: expect.stringContaining('This exact video and text are already marked as posted') })
+    expect(markPosted(approved('instagram', second), 'instagram', '', [first], T3)).toMatchObject({ ok: false, why: expect.stringContaining('This exact video and text are already marked as posted') })
     expect(approve(second, 'tiktok', [first, second], true, T3).ok).toBe(true)
   })
   test('the same video with other text is allowed, and can be pointed out', () => {

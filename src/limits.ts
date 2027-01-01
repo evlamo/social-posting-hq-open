@@ -111,23 +111,26 @@ export type Place = {
   short: string
   /** The site's own page for posting. A plain link, opened in a new tab. */
   opens: string
-  how: string
+  how: (hasText: boolean, phone: boolean) => string
   textName: string
   hosts: string[]
   example: string
 }
 
+const addVideo = (hasText: boolean) => hasText ? 'Add the video, then paste the caption.' : 'Add the video.'
 export const PLACE: Record<PlaceId, Place> = {
   instagram: {
-    name: 'Instagram Reels', short: 'Instagram', opens: 'https://www.instagram.com/', how: 'Choose Create, then Post. Add the video and paste the caption.', textName: 'Caption',
+    name: 'Instagram Reels', short: 'Instagram', opens: 'https://www.instagram.com/', textName: 'Caption',
+    how: (hasText, phone) => phone ? addVideo(hasText) : `Choose Create, then Post. ${hasText ? 'Add the video and paste the caption.' : 'Add the video.'}`,
     hosts: ['instagram.com'], example: 'instagram.com/reel/...',
   },
   youtube: {
-    name: 'YouTube Shorts', short: 'YouTube', opens: 'https://www.youtube.com/upload', how: 'Add the video. Then copy the title and description here and paste them there, one at a time.', textName: 'Description',
+    name: 'YouTube Shorts', short: 'YouTube', opens: 'https://www.youtube.com/upload', textName: 'Description',
+    how: (hasText) => hasText ? 'Add the video. Then copy the title and description here and paste them there, one at a time.' : 'Add the video. Then copy the title here and paste it there.',
     hosts: ['youtube.com', 'youtu.be'], example: 'youtube.com/shorts/...',
   },
   tiktok: {
-    name: 'TikTok', short: 'TikTok', opens: 'https://www.tiktok.com/tiktokstudio/upload', how: 'Add the video, then paste the caption.', textName: 'Caption',
+    name: 'TikTok', short: 'TikTok', opens: 'https://www.tiktok.com/tiktokstudio/upload', how: addVideo, textName: 'Caption',
     hosts: ['tiktok.com'], example: 'tiktok.com/@you/video/...',
   },
 }

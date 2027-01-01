@@ -145,7 +145,7 @@ test('the top of Post names the places that still need approval', async ({ page 
   await approve(page, 'YouTube')
   await approve(page, 'TikTok')
   await step(page, 'Post')
-  await expect(main).toContainText('You post it yourself. Do these steps for each place.')
+  await expect(main).toContainText('You post it yourself. Do these steps for each place still to post.')
 })
 
 test('each step says only what can be done by then', async ({ page }) => {
