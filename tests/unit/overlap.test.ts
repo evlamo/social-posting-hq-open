@@ -54,9 +54,12 @@ test('queued typing, loading a backup and adding a post all use the newest list'
 test('deleting everything and saving a backup have one order, including the date', async () => {
   const { a, other, next } = waiting()
   const early = a.download(() => T1)
+  next(); expect(await early).toBe(true)
+  expect(other.backup()).toBeNull()
+  const confirmed = a.confirm(T1)
   const clear = other.change(() => [], 'all')
   const late = a.download(() => T2)
-  next(); expect(await early).toBe(true)
+  next(); expect(await confirmed).toBe(true)
   expect(other.backup()).toBe(T1)
   next(); expect(await clear).toBe(true)
   next(); expect(await late).toBe(false)
@@ -100,6 +103,21 @@ test('a refused lock never falls back to an unlocked write', async () => {
   expect(tab.get().trouble).toBe('blocked')
   expect(tab.unsaved()).toBe(true)
   expect(b.data.get(KEY)).toBe(pack([ready()]))
+})
+
+test('a later request in another tab makes the first confirmation stale', async () => {
+  const { a, other, next } = waiting()
+  const first = a.download(() => T1)
+  const second = other.download(() => T2)
+  const stale = a.confirm(T1)
+  next(); expect(await first).toBe(true)
+  next(); expect(await second).toBe(true)
+  next(); expect(await stale).toBe(false)
+  expect(a.backup()).toBeNull()
+  expect(a.unconfirmed()).toBe(true)
+  const right = other.confirm(T2)
+  next(); expect(await right).toBe(true)
+  expect(a.backup()).toBe(T2)
 })
 
 test('a backup of a stale screen does not set the backup date', async () => {

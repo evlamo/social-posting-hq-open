@@ -32,4 +32,4 @@ Approval guards against mistakes, not against people. Anyone who can use the bro
 
 Browsers keep saved work per domain, not per folder. Two copies of this page on one domain share one list, unless each has its own name for it in `src/site.ts`. That name keeps them apart, but it does not protect anything: any other page on the same domain could still read the list. For the web version that means other pages published under `evlamo.github.io`.
 
-The list is not encrypted. A backup is a plain text file with your captions and links in it. On a shared computer, save a backup and then use **Delete everything** on the **Backup** page before you leave. If a message says that something could not be read, press **Delete the copy** there too.
+The list is not encrypted. A backup is a plain text file with your captions and links in it. On a shared computer, save a backup somewhere private and check that the new file is there before using **Delete everything** on the **Backup** page. If part of the list could not be read, use **Save the copy** and check for that file too before pressing **Delete the copy**.

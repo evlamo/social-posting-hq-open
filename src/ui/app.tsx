@@ -6,7 +6,7 @@ import { Ask, Heading } from './kit.tsx'
 import { Limits } from './limits.tsx'
 import { PostPage, STEPS, type Step } from './post.tsx'
 import { SampleNote, SampleStart, useOpening } from './sample.tsx'
-import { SAMPLE, saveFile, store, useSaved } from './state.ts'
+import { requested, SAMPLE, saveFile, store, useSaved } from './state.ts'
 
 const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
 
@@ -22,6 +22,8 @@ function Saving() {
 
 function Trouble() {
   const { trouble, damaged, saving } = useSaved()
+  const [copy, setCopy] = useState<string | null>(null)
+  const name = 'social-posting-hq-unreadable.txt'
   const note = useRef<HTMLDivElement>(null)
   const stay = trouble === 'full' || trouble === 'refused' || trouble === 'blocked'
   // The message stays at the top of the window. If it lands on the field that is being typed in, the page moves so both are in sight.
@@ -40,15 +42,16 @@ function Trouble() {
   if (!trouble) return saving ? <Saving /> : null
   return (
     <div ref={note} className={stay ? 'trouble stay' : 'trouble'} role="alert">
-      {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your changes will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
-      {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a>, then delete old posts.</p>}
+      {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your changes will be gone when you close this tab. <a href="#/backup">Save a backup</a> and check for the file before you leave.</p>}
+      {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a> and check for the file before deleting old posts.</p>}
       {trouble === 'refused' && <p><b>Your last change could not be saved, so it was not made.</b> Your posts are as they were.</p>}
       {trouble === 'damaged' && <p><b>Your saved list could not be read.</b> Nothing was thrown away. Save the copy, then load it or a backup in <a href="#/backup">Backup</a>.</p>}
       {trouble === 'part' && <p><b>Part of your saved list could not be read.</b> Your other posts are here. Save a copy of that part.</p>}
       {damaged !== null && (
         <div className="row">
-          <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), 'social-posting-hq-unreadable.txt')}>Save the copy</button>
-          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={async (seen) => (await store.drop(seen) ? null : 'The copy could not be deleted. Save it again first.')} />}
+          <button type="button" className="button" onClick={() => { saveFile(new Blob([damaged], { type: 'text/plain' }), name); setCopy(damaged) }}>Save the copy</button>
+          {copy === damaged && <p role="status">{requested(name)}</p>}
+          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="Check for the file first if you need it. What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={async (seen) => (await store.drop(seen) ? null : 'The copy could not be deleted. Save it again first.')} />}
         </div>
       )}
     </div>
@@ -58,7 +61,7 @@ function Trouble() {
 function Screen({ path }: { path: string }) {
   const { posts } = useSaved()
   if (path === '/limits') return <Limits />
-  if (path === '/backup') return SAMPLE ? <><Heading title="Backup">Backup</Heading><p>There is nothing to back up here. With your own posts, this page saves one file with all your text, approvals and links, and loads it again.</p></> : <Backup />
+  if (path === '/backup') return SAMPLE ? <><Heading title="Backup">Backup</Heading><p>There is nothing to back up here. With your own posts, you can request a file with your text, approvals and links, then load it again.</p></> : <Backup />
   const [, id, step] = /^\/post\/([\w-]+)\/(\w+)$/.exec(path) ?? []
   const post = posts.find((p) => p.id === id)
   if (post && STEPS.some((s) => s.id === step)) return <PostPage key={`${id}/${step}`} post={post} step={step as Step} />

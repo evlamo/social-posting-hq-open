@@ -14,7 +14,7 @@ export type View = { posts: Post[]; trouble: Trouble; damaged: string | null; sa
 
 export const KEY = STORE
 export const ASIDE = `${KEY}-unreadable`
-/** When the person last saved a backup of this list. */
+/** Last request or confirmed backup for this list. */
 export const SAVED = `${KEY}-backup`
 
 type Box = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -126,7 +126,7 @@ export class Store {
       this.show({ ...this.view, posts: deleting ? this.view.posts : posts, trouble: this.behind })
       return false
     }
-    if (deleting === 'all' && !posts.length) this.backup(null)
+    if (deleting === 'all' && !posts.length) this.receipt(null)
     this.behind = null
     this.saved = posts
     this.base = byId(posts)
@@ -150,13 +150,12 @@ export class Store {
     }))
   }
 
-  /** The day of the last backup, or null. With a time it is noted, with null it is forgotten. */
-  readonly backup = (at?: string | null): string | null => {
+  /** A request has no date. A bare timestamp from an older page was never confirmed. */
+  readonly receipt = (value?: string | null): string | null => {
     try {
-      if (at === null) this.box?.removeItem(SAVED)
-      else if (at) this.box?.setItem(SAVED, at)
-      const read = this.box?.getItem(SAVED)
-      return read && !Number.isNaN(Date.parse(read)) ? read : null
+      if (value === null) this.box?.removeItem(SAVED)
+      else if (value) this.box?.setItem(SAVED, value)
+      return this.box?.getItem(SAVED) ?? null
     } catch { return null }
   }
 

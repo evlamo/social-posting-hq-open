@@ -3,14 +3,15 @@ import { broughtBack, keptHere, markNews, MAX_FILE, merge, pack, sift, unpack } 
 import { PLACE } from '../limits.ts'
 import { day, nameOf, type Post } from '../posts.ts'
 import { Ask, Heading, PickFile } from './kit.tsx'
-import { askToKeep, newest, now, removeAll, saveFile, store, useSaved } from './state.ts'
+import { askToKeep, newest, now, removeAll, requested, saveFile, store, useSaved } from './state.ts'
 
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-/** Says when this list was last saved as a file. The year is there only when it is another one. */
+/** Only the person who checked the file can confirm it. */
 export function LastBackup() {
   const at = store.backup()
-  return at ? `Last backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'This browser has no record of a backup.'
+  if (store.unconfirmed()) return 'The last backup was not confirmed.'
+  return at ? `Last confirmed backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'This browser has no record of a backup.'
 }
 
 type Marks = ReturnType<typeof broughtBack>
@@ -29,7 +30,8 @@ export function Backup() {
   const [part, setPart] = useState<{ posts: Post[]; left: number } | null>(null)
   const [marks, setMarks] = useState(NONE)
   const [newer, setNewer] = useState<string[]>([])
-  const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
+  const [pending, setPending] = useState('')
+  const say = (good: string, bad = '') => { setPending(''); setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
 
   const take = async (from: Post[], left = 0) => {
     let text = ''
@@ -69,19 +71,26 @@ export function Backup() {
         {posts.length > 0 && <button type="button" className="button main" onClick={async () => {
           say('')
           let count = 0
-          const dated = await store.download((all) => {
-            const at = now()
+          let at = ''
+          const name = `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`
+          const tracked = await store.download((all) => {
+            at = now()
             count = all.length
-            saveFile(new Blob([pack(all, at)], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
+            saveFile(new Blob([pack(all, at)], { type: 'application/json' }), name)
             return at
           })
           if (!count) { say('', 'There are no posts left to back up.'); return }
           askToKeep()
-          say(`${many(count, 'post')} saved to your downloads.`, dated ? '' : 'The backup date was not saved.')
+          say(`${many(count, 'post')}. ${requested(name)} Check that it is the new file before clearing this browser.`, tracked ? '' : 'The last backup was not confirmed. This browser could not record the request.')
+          setPending(at)
         }}>Save a backup</button>}
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
       </div>
       <p role="status">{said}</p>
+      {pending && !!posts.length && <button type="button" className="button" onClick={async () => {
+        const kept = await store.confirm(pending)
+        say('You confirmed that you have the file.', kept ? '' : 'The backup date was not saved.')
+      }}>I have the file</button>}
       {MARKS.map(([kind, what]) => marks[kind].length > 0 && (
         <div key={kind} className="again">
           <p>{what}</p>
@@ -98,7 +107,7 @@ export function Backup() {
       {part && <button type="button" className="button" onClick={() => take(part.posts, part.left)}>Load the {many(part.posts.length, 'post')} that can be read</button>}
       {posts.length > 0 && <div className="end"><Ask
         quiet label="Delete everything" title="Delete everything?" yes="Delete everything" keep="Keep my posts"
-        text={`This removes ${many(posts.length, 'post')} from this browser, with the record of what you posted. Your video files are not touched.`}
+        text={`Check your backup file first if you need these posts. This removes ${many(posts.length, 'post')} from this browser, with the record of what you posted. Your video files are not touched.`}
         of={posts} onYes={async (seen) => { const { again, no } = await removeAll(seen); if (!again) say(no ? '' : 'Everything was deleted.', no); return again ?? null }}
       /></div>}
     </>

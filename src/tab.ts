@@ -40,7 +40,13 @@ export class Tab {
   readonly unsaved = () => !!this.pending || this.store.unsaved()
   readonly refresh = () => this.store.refresh()
   readonly stored = (id: string) => this.store.stored(id)
-  readonly backup = () => this.store.backup()
+  private request?: { id: string; at: string }
+  readonly unconfirmed = () => !!this.store.receipt() && !this.backup()
+  readonly backup = () => {
+    const value = this.store.receipt()
+    const at = value?.startsWith('confirmed:') && value.slice('confirmed:'.length)
+    return at && !Number.isNaN(Date.parse(at)) ? at : null
+  }
   readonly drop = (shown: string) => this.run(() => this.store.drop(shown))
   readonly change = (fn: (posts: Post[]) => Post[], deleting?: 'one' | 'all') => this.run(() => this.store.change(fn, deleting))
 
@@ -49,7 +55,16 @@ export class Tab {
     const { posts } = this.store.get()
     if (!posts.length) return false
     const at = save(posts)
-    return fresh && this.store.backup(at) === at
+    const id = `pending:${crypto.randomUUID()}`
+    this.request = { id, at }
+    return fresh && this.store.receipt(id) === id
+  })
+
+  /** A later request in another tab, or deleting the list, cancels this confirmation. */
+  readonly confirm = (at: string) => this.run(() => {
+    const ask = this.request
+    if (!ask || ask.at !== at || !this.store.refresh() || !this.store.get().posts.length || this.store.receipt() !== ask.id) return false
+    return this.store.receipt(`confirmed:${at}`) === `confirmed:${at}`
   })
 
   private draw = () => {

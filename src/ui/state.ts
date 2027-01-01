@@ -178,6 +178,8 @@ export async function removeAll(seen: Post[]): Promise<Deleted> {
   return out
 }
 
+export const requested = (name: string) => `Asked the browser to download a file. Look for ${name} in your downloads.`
+
 export function saveFile(blob: Blob, name: string) {
   const a = document.createElement('a')
   const url = URL.createObjectURL(blob)
