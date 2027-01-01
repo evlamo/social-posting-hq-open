@@ -275,6 +275,6 @@ export function about(post: Post, now: string): string {
   return [
     nameOf(post) === post.video.name ? '' : post.video.name,
     `made ${day(post.made, year)}`,
-    ...out.map(({ p, at }, i) => `${i ? '' : 'posted to '}${PLACE[p].short} ${day(at, year)}${wentAs(post, p)}`),
+    ...out.map(({ p, at }, i) => `${i ? '' : 'marked as posted to '}${PLACE[p].short} ${day(at, year)}${wentAs(post, p)}`),
   ].filter(Boolean).join(', ')
 }

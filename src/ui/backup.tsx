@@ -107,7 +107,7 @@ export function Backup() {
       {part && <button type="button" className="button" onClick={() => take(part.posts, part.left)}>Load the {many(part.posts.length, 'post')} that can be read</button>}
       {posts.length > 0 && <div className="end"><Ask
         quiet label="Delete everything" title="Delete everything?" yes="Delete everything" keep="Keep my posts"
-        text={`Check your backup file first if you need these posts. This removes ${many(posts.length, 'post')} from this browser, with the record of what you posted. Your video files are not touched.`}
+        text={`Check your backup file first if you need these posts. This removes ${many(posts.length, 'post')} from this browser, with the record of what you marked as posted. Your video files are not touched.`}
         of={posts} onYes={async (seen) => { const { again, no } = await removeAll(seen); if (!again) say(no ? '' : 'Everything was deleted.', no); return again ?? null }}
       /></div>}
     </>

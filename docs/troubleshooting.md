@@ -94,7 +94,7 @@
 
 **"... with another video (its file name was not kept)"** The mark was made with an older version of this page, and the post got another video afterwards. That version did not write down the first file's name.
 
-**"This post went out to ..., so it keeps its video."** You chose a different file. Press **Make a new post with it**, or keep the first one.
+**"This post is marked as posted to ..., so it keeps its video."** You chose a different file. Press **Make a new post with it**, or keep the first one.
 
 **A posted mark went away by mistake.** Press **Mark as posted** again. The link that went with it is still in the field if you have not closed or reloaded the tab. Otherwise paste it again.
 

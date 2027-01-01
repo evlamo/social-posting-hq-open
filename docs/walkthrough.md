@@ -55,7 +55,7 @@ Press **Next: post**.
 
 ![The Post screen, with the steps for Instagram open.](images/post.png)
 
-The page doesn't post for you. Do these steps for each place:
+The page doesn't post for you. It records what you mark as posted, not what a site shows. Do these steps for each place still to post:
 
 1. If you need a copy, press **Save the video**. This asks the browser to download the same file, named after the post. Look for the new file before you continue.
 2. Press **Copy caption** if there is a caption.

@@ -23,7 +23,7 @@ function Different({ post, other, details, close }: { post: Post; other: Picked;
   const out = PLACES.filter((p) => post.spots[p].posted)
   return (
     <div className="again" role="alert">
-      <p><b>{other.file.name} is a different video.</b> {out.length ? `This post went out to ${list(out)}, so it keeps its video.` : 'Using it clears any approval.'}{details && ` The details here are for ${post.video.name}.`}</p>
+      <p><b>{other.file.name} is a different video.</b> {out.length ? `This post is marked as posted to ${list(out)}, so it keeps its video.` : 'Using it clears any approval.'}{details && ` The details here are for ${post.video.name}.`}</p>
       <div className="row">
         <button type="button" className="button" onClick={close}>Keep the first video</button>
         {out.length
@@ -97,7 +97,7 @@ function CheckStep({ post }: { post: Post }) {
           {late && <Different post={post} other={late} close={() => setLate(null)} />}
         </div>
         <div className="places">
-          {again && <p className="again">This video is also in <a href={`#/post/${again.id}/check`}>{nameOf(again)}</a>, {sent(again).length ? `posted to ${sent(again).map((q) => `${PLACE[q].short} ${day(again.spots[q].posted!.at)}`).join(' and ')}` : `made ${day(again.made)}`}.</p>}
+          {again && <p className="again">This video is also in <a href={`#/post/${again.id}/check`}>{nameOf(again)}</a>, {sent(again).length ? `marked as posted to ${sent(again).map((q) => `${PLACE[q].short} ${day(again.spots[q].posted!.at)}`).join(' and ')}` : `made ${day(again.made)}`}.</p>}
           {PLACES.map((place) => {
             const s = post.spots[place]
             const checks = checkVideo(place, post.video)
@@ -341,7 +341,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
           </form>
         )}
         {error}
-        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
+        <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can mark it again. A new mark gets the day you press it. ${sameText ? '' : 'The text saved with this mark goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
           of={post} onYes={async (seen) => {
             const says = await attempt(seen, place, (p) => {
               // The field opens as soon as the store shows the unmarked post.
@@ -469,7 +469,7 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       {step === 'post' && <PostStep post={post} />}
       <div className="end">
         <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
-          text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
+          text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you marked as posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
           of={post} onYes={async (seen) => { const { again, no } = await remove(seen); setWhy(no ?? ''); if (!again && !no) window.location.hash = '#/'; return again ?? null }} />
         <p role="alert" className="refused">{why}</p>
       </div>
