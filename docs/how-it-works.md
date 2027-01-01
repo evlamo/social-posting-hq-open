@@ -41,11 +41,11 @@ The steps are guarded in the rules and not only on the screen, and every change 
 
 Each tab remembers every post as it was saved when the tab last read it. What is different on its screen is what was changed in that tab. A save puts only those fields onto the post as it is saved now (`join` in `src/join.ts`). That goes for the title, the caption, the hashtags, text of its own for one place, the places, the video, the approvals and the posted marks. It works the same when a change waited because storage was full.
 
-If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The other text is kept with the post, in `aside`, and the page shows it with **Use this one** and **Delete this one**. For a video only the name of the other file is kept. A posted mark always stays, and a second link is shown.
+If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The other text is kept with the post, in `aside`, and the page shows it with **Use this one** and **Delete this one**. For a video only the name of the other file is kept. A posted mark always stays, and a second link is shown. If both tabs marked it and the marks are for another text, video or day, the one changed last counts and the other is shown as it was.
 
 After every join, `settle` runs, so an approval stays only if it matches the joined post exactly.
 
-A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. Text that only the other version has is kept beside it in the same way, whichever of the two is newer.
+A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. Text that only the other version has is kept beside it in the same way, whichever of the two is newer. So is a posted mark that differs. A mark that only one version has stays. A missing link is filled in from the other mark only if video, text and day are the same.
 
 A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, copy, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
 

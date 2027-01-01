@@ -18,6 +18,7 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 **Your data**
 
 - Older text in a backup is kept beside yours, and you can take it. Before, it was dropped without a word.
+- If a post was marked twice, in a backup and here or in two tabs, the mark changed last counts. The other one is shown beside the post, with its day, video, text and link.
 - The list and the Backup page say that the browser can clear your list, and show the day of the last backup. The page asks the browser to keep the list.
 - A second copy of the page on one domain can have its own list. The name of the page, the link to its code, the folder and the name of the saved list are in `src/site.ts`. The name of the list is the same as before.
 - On a phone, the message that nothing is saved stays in sight.

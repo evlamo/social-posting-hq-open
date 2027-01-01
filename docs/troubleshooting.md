@@ -100,6 +100,10 @@
 
 **"This backup is damaged or was changed by hand."** Nothing was loaded and your list is as it was. If some posts in it can still be read, a button offers to load only those. Otherwise try an older backup.
 
-**"Changed here after the backup was made, so nothing was replaced."** Your list has the newer version of those posts. The older text from the backup is beside it on the **Write** screen. Press **Use this one** to take it, or **Delete this one**.
+**"Changed here after the backup was made, so nothing was replaced."** Your list has the newer version of those posts. The older text from the backup is beside it on the **Write** screen. Press **Use this one** to take it, or **Delete this one**. An older posted mark is shown there too, and it changes nothing.
+
+**"Changed later in the backup than here, so its posted mark counts now."** The mark that was here is not lost. It is shown beside the post.
+
+**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The one changed last counts. The message shows the other one, with its day, video, text and link. Press **OK** when you do not need it any more.
 
 **"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. Marks are never dropped, so that nothing goes out twice. If one is wrong, open the post and press **Mark as not posted**.
