@@ -88,6 +88,8 @@ export function Field({ label, note, value, rows, onChange, max = LONGEST, place
   )
 }
 
+const touched = (e: MouseEvent<HTMLElement>) => (e.nativeEvent as PointerEvent).pointerType === 'touch'
+
 /**
  * A button that asks before it does something that cannot be taken back. `of` is what it is about, as it is now.
  * `onYes` gets it as it was when the question was put. If it was changed since, it returns why, and the question is put again.
@@ -99,19 +101,30 @@ export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { la
   const [asked, setAsked] = useState<{ why: string; seen: { of: T } | null }>({ why: '', seen: null })
   if (!asked.seen) setAsked({ ...asked, seen: { of } })
   const opened = useRef(0)
-  const ask = (why: string) => { setAsked({ why, seen: null }); opened.current = performance.now(); box.current?.showModal() }
+  const [waiting, setWaiting] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const ask = (why: string, touch: boolean) => {
+    setAsked({ why, seen: null })
+    opened.current = performance.now()
+    clearTimeout(timer.current)
+    setWaiting(touch)
+    if (touch) timer.current = window.setTimeout(() => setWaiting(false), 500)
+    box.current?.showModal()
+  }
   /** The second tap of a double tap can land on the yes button before anyone has read the question. */
-  const tooSoon = (e: MouseEvent<HTMLElement>) => e.detail > 1 || ((e.nativeEvent as PointerEvent).pointerType === 'touch' && e.timeStamp - opened.current < 500)
+
+  const tooSoon = (e: MouseEvent<HTMLElement>) => e.detail > 1 || (touched(e) && e.timeStamp - opened.current < 500)
   return (
     <>
-      <button type="button" className={quiet ? 'quiet' : 'button'} onClick={() => ask('')}>{label}</button>
+      <button type="button" className={quiet ? 'quiet' : 'button'} onClick={(e) => ask('', touched(e))}>{label}</button>
       <dialog ref={box} aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
         <p role="alert" className="refused">{asked.why}</p>
         <p>{text}</p>
         <div className="row">
           <button type="button" className="button" onClick={() => box.current?.close()}>{keep}</button>
-          <button type="button" className="button danger" onClick={async (e) => { if (tooSoon(e)) return; box.current?.close(); const why = await onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
+          <button type="button" className="button danger" disabled={waiting} onClick={async (e) => { if (tooSoon(e)) return; box.current?.close(); const why = await onYes(asked.seen!.of); if (why) ask(why, touched(e)) }}>{yes}</button>
         </div>
       </dialog>
     </>
