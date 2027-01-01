@@ -3,7 +3,10 @@ import type { Page } from '@playwright/test'
 import { approve, choose, clip, expect, KEY, place, saved, settled, standIns, step, test, words } from './help.ts'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
-const backup = (page: Page) => page.getByRole('link', { name: 'Backup', exact: true }).click()
+const backup = async (page: Page) => {
+  await page.getByRole('link', { name: 'Backup', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Backup' })).toBeVisible()
+}
 const mark = (page: Page) => button(page, 'Mark as posted').click()
 const instagram = (page: Page) => place(page, 'Instagram Reels')
 const double = 'Tea #mint\n\n#mint'
