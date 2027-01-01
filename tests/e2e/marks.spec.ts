@@ -64,7 +64,7 @@ async function load(page: Page, from: ReturnType<typeof file>) {
 /** The older mark is beside the post, with all that it says, until the person is done with it. */
 async function shownBeside(page: Page, text: string) {
   await expect(note(page)).toContainText('There is another mark for Instagram: posted Dec 2, 2026.')
-  await expect(note(page)).toContainText('Marked as posted on Dec 2, 2026: tall.webm')
+  await expect(note(page)).toContainText('Other record for Dec 2, 2026: tall.webm')
   await expect(note(page)).toContainText(text)
   await expect(note(page)).toContainText(OLD)
   await note(page).getByRole('button', { name: 'Delete this record' }).click()

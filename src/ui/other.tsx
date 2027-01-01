@@ -23,7 +23,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
       <>
         <p><b>There is another mark for {on}: posted {day(at)}.</b>{counts && ` The mark from the last edited version of the post counts: ${day(counts.at)}.`}</p>
         {alike && <p>These records look alike. Post name: {name || 'not kept'}. Video fingerprint starts with {print.slice(0, 8)}.</p>}
-        <p>Marked as posted on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
+        <p>Other record for {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
         <p><b>Delete this record</b> deletes only this other record from your list{counts && ` and keeps the mark for ${day(counts.at)}`}.{link && ' Copy its link first if you still need it.'}</p>
