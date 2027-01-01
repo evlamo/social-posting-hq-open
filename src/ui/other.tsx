@@ -16,11 +16,13 @@ function Said({ post, a }: { post: Post; a: Aside }) {
   if (what === 'video') return <p><b>Another video was chosen: {text}.</b> It was changed in two tabs, or by a backup. This post uses {post.video.name}.</p>
   const on = place ? PLACE[place].short : ''
   if (a.mark) {
-    const { at, file, title, text: words, link } = a.mark
+    const { at, file, title, text: words, link, print, name } = a.mark
     const counts = post.spots[place!].posted
+    const alike = post.aside?.some((b) => b !== a && b.place === place && b.mark && day(b.mark.at) === day(at) && b.mark.file === file && b.mark.link === link && b.mark.title === title && b.mark.text === words)
     return (
       <>
         <p><b>There is another mark for {on}: posted {day(at)}.</b>{counts && ` The mark from the last edited version of the post counts: ${day(counts.at)}.`}</p>
+        {alike && <p>These records look alike. Post name: {name || 'not kept'}. Video fingerprint starts with {print.slice(0, 8)}.</p>}
         <p>What went out on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
@@ -36,7 +38,8 @@ function Said({ post, a }: { post: Post; a: Aside }) {
 
 /** What two tabs, or this browser and a backup, had differently, with a way to use it or be done with it. */
 export function Others({ post, show }: { post: Post; show: (a: Aside) => boolean }) {
-  const all = (post.aside ?? []).filter(show)
+  // Older lists can repeat the same notice. Its button dismisses all identical copies.
+  const all = [...new Map((post.aside ?? []).filter(show).map((a) => [asideKey(a), a])).values()]
   const box = useRef<HTMLDivElement>(null)
   const had = useRef(all.length)
   useEffect(() => {
@@ -44,7 +47,12 @@ export function Others({ post, show }: { post: Post; show: (a: Aside) => boolean
     had.current = all.length
   }, [all.length])
   // The button that was pressed goes away, so the focus moves to the name of the post.
-  const act = (fn: (post: Post) => Post) => { update(post.id, fn); document.querySelector('h1')?.focus({ preventScroll: true }) }
+  const act = async (fn: (post: Post) => Post) => {
+    await update(post.id, fn)
+    const heading = document.querySelector('h1')
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView({ block: 'center' })
+  }
   return (
     <div ref={box} className="others">
       {all.map((a) => {

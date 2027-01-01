@@ -140,6 +140,7 @@ export function joinBackup(here: Post, from: Post): Post {
   for (const a of [...(other.aside ?? []), ...marks]) if ((newer || a.mark) && !has(aside, a) && !(a.mark && eq(a.mark, next.spots[a.place!].posted))) aside.push(a)
   for (const a of texts(other)) if (!shows(next, a) && !within(aside, a)) aside.push(a)
   // The video of an older backup is not in the file, so there would be nothing to go back to.
-  if (newer && here.video.print !== from.video.print) aside.push({ what: 'video', place: null, text: here.video.name })
+  const video: Aside = { what: 'video', place: null, text: here.video.name }
+  if (newer && here.video.print !== from.video.print && !has(aside, video)) aside.push(video)
   return withAside(next, aside)
 }

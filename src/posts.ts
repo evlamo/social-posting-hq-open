@@ -88,7 +88,9 @@ export function swapAside(post: Post, a: Aside, now: string): Post {
   if (what === 'video' || what === 'posted' || what === 'back' || (place && post.spots[place].posted)) return post
   const old = (place ? wordsFor(post, place) : post.words)[what]
   const next = write(dropAside(post, a, now), place, { [what]: text }, now)
-  return old.trim() ? { ...next, aside: [...(next.aside ?? []), { what, place, text: old }] } : next
+  const previous = { what, place, text: old }
+  if (!old.trim() || old === text || next.aside?.some((b) => asideKey(b) === asideKey(previous))) return next
+  return { ...next, aside: [...(next.aside ?? []), previous] }
 }
 
 /** Who else can change a post. Said the same way everywhere. */
