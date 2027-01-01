@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import { approve, choose, clip, expect, place, saved, step, test, words } from './help.ts'
+import { approve, choose, clip, expect, place, saved, settled, step, test, words } from './help.ts'
 
 /** Two real tabs on one saved list. The rule: a tab changes only what was changed in it, and nothing saved goes away without a word. */
 const deaf = (page: Page) => page.addInitScript(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true))
@@ -110,7 +110,7 @@ test('a separate text for one place is kept the same way', async ({ page }) => {
   await expect(page.locator('.other')).toContainText('TikTok, second tab.')
   await caption(other).fill('Shared, second tab.')
   await tags(page).fill('first tab')
-  await expect(page.getByText('Saving changes...')).toHaveCount(0)
+  await settled(page)
   expect((await saved(page))[0].words).toMatchObject({ caption: 'Shared, second tab.', tags: 'first tab' })
   // Without a separate text there is no field for it, so it is shown at the top.
   await page.getByRole('button', { name: 'Use the shared text' }).click()

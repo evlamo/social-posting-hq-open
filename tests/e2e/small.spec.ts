@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { approve, choose, clip, expect, KEY, saved, step, test, words } from './help.ts'
+import { approve, choose, clip, expect, KEY, saved, settled, step, test, words } from './help.ts'
 
 /** What the page says and keeps when something small goes differently than planned. */
 const TEXT = 'The text of this post was changed in another tab or by a backup.'
@@ -158,7 +158,7 @@ test('a missing title is one press away from the field for it', async ({ page })
 test('what two tabs changed says that deleting it leaves the post as it is', async ({ page }) => {
   await choose(page)
   await words(page)
-  await expect(page.getByText('Saving changes...')).toHaveCount(0)
+  await settled(page)
   const [one] = await saved(page)
   await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, JSON.stringify({ app: 'social-posting-hq', version: 1, posts: [{ ...one, aside: [{ what: 'caption', place: null, text: 'Other words.' }] }] })])
   await page.reload()

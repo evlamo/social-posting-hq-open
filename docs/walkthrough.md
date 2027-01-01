@@ -35,7 +35,7 @@ Want other words in one place? Press **Change for Instagram**, **Change for YouT
 
 Posting something like last time? While nothing is written yet, press **Start from the last post**. It copies the words and the places of your newest earlier post that has words. It never copies an approval, so you still read and approve them.
 
-The page saves as you type and warns you if it can't save. Wait for **Saving changes...** to clear before closing the tab.
+The page saves as you type and warns you if it can't save. If you see **Saving changes...**, wait for it to clear before closing the tab.
 
 Press **Next: approve**.
 

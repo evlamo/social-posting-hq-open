@@ -70,7 +70,7 @@
 
 **"This browser is not letting the page save."** Save a backup before leaving. Your changes stay in this tab only. Check for a private window, strict settings or a browser without Web Locks. Use a current browser on HTTPS or localhost.
 
-**"Saving changes..."** Another tab may be saving first. Wait for this message to go away before closing. Reload any older version of the page before using both tabs.
+**"Saving changes..."** Another tab may be saving first. Wait for this message to go away before closing. If it stays, close the other tabs of this page. Reload any older version of the page before using both tabs.
 
 **"This browser's storage is full."** Your last change is on screen but not saved. Save a backup, then delete old posts.
 

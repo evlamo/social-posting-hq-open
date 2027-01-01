@@ -1,6 +1,6 @@
 import { appendFileSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Download, Page } from '@playwright/test'
-import { approve, choose, clip, expect, saved, step, test, words } from './help.ts'
+import { approve, choose, clip, expect, saved, settled, step, test, words } from './help.ts'
 
 /** Two real tabs on one saved list. The rule: a file is only used for a post while it is the video saved with that post. */
 const MOVED = 'The video of this post was changed in another tab or by a backup.'
@@ -326,7 +326,7 @@ test('text typed in two tabs: the last words win, and an approval in the other t
   await approve(other, 'Instagram')
   await expect.poll(async () => (await spot(page)).approved).not.toBeNull()
   await page.getByLabel('Caption', { exact: true }).fill('Typed on the older screen.')
-  await expect(page.getByText('Saving changes...')).toHaveCount(0)
+  await settled(page)
   expect((await spot(page)).approved).toBeNull()
   await expect(region(other)).toContainText('Typed on the older screen.')
   await expect(region(other)).toContainText('The text changed, so the approval was cleared.')

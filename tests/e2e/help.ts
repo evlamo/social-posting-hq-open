@@ -32,6 +32,9 @@ export async function step(page: Page, name: string) {
 }
 export const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{"posts":[]}').posts, KEY)
 
+/** Waits until every save this tab has asked for is done. Its message comes only after half a second, so its absence proves nothing. */
+export const settled = (page: Page) => page.evaluate((k) => navigator.locks.request(k, () => {}), KEY)
+
 /** Picks a video on the first screen and waits for its checks. */
 export async function choose(page: Page, name = 'tall.webm') {
   await page.goto('')

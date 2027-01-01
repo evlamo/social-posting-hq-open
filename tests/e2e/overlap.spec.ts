@@ -1,7 +1,7 @@
 import { pack } from '../../src/backup.ts'
 import { write } from '../../src/posts.ts'
 import { approved, posted, ready, T1 } from '../unit/make.ts'
-import { expect, KEY, saved, test } from './help.ts'
+import { expect, KEY, saved, settled, test } from './help.ts'
 
 const draft = (caption: string) => write(ready(), null, { caption, tags: '' }, T1)
 const note = (text: string) => ({ what: 'posted', place: 'instagram', text: '', mark: posted('instagram', draft(text)).spots.instagram.posted })
@@ -95,4 +95,40 @@ test('closing while typing waits for a lock leaves the last letters for another 
   await page.reload()
   await expect.poll(async () => (await saved(page))[0].words.caption).toBe('Last letters')
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage))).toEqual([KEY])
+})
+
+test('the saving message keeps quiet during ordinary typing and leaves the footer free', async ({ page }) => {
+  await page.goto('')
+  await page.evaluate((v) => localStorage.setItem('social-posting-hq', v), pack([draft('One')]))
+  await page.goto('#/post/one/write')
+  await page.reload()
+  await page.evaluate(() => {
+    const seen = window as unknown as { shown: number }
+    seen.shown = 0
+    new MutationObserver((all) => { for (const m of all) for (const n of m.addedNodes) if (n.textContent === 'Saving changes...') seen.shown++ }).observe(document.body, { childList: true, subtree: true })
+  })
+  const field = page.getByLabel('Caption', { exact: true })
+  await field.focus()
+  await field.evaluate((f: HTMLTextAreaElement) => f.setSelectionRange(f.value.length, f.value.length))
+  await field.pressSequentially(' and some ordinary typing in one tab', { delay: 40 })
+  await settled(page)
+  expect((await saved(page))[0].words.caption).toBe('One and some ordinary typing in one tab')
+  expect(await page.evaluate(() => (window as unknown as { shown: number }).shown)).toBe(0)
+  // While a save really waits, the message shows, and the links at the bottom stay readable on a small phone.
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.evaluate((key) => new Promise<void>((held) => {
+    void navigator.locks.request(key, () => new Promise<void>((done) => {
+      window.addEventListener('release', () => done(), { once: true })
+      held()
+    }))
+  }), KEY)
+  await field.pressSequentially('.')
+  const message = page.getByText('Saving changes...')
+  await expect(message).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const link = (await page.getByRole('link', { name: 'Licenses' }).boundingBox())!
+  expect(link.y + link.height).toBeLessThanOrEqual((await message.boundingBox())!.y)
+  await page.evaluate(() => window.dispatchEvent(new Event('release')))
+  await expect(message).toHaveCount(0)
+  expect((await saved(page))[0].words.caption).toBe('One and some ordinary typing in one tab.')
 })

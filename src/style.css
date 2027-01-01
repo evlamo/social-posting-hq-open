@@ -60,7 +60,8 @@ header nav { display: flex; gap: 20px; color: var(--soft); }
 header nav a:hover, header nav a[aria-current] { color: var(--ink); }
 main { flex: 1; padding-block: 32px 48px; }
 main > p { max-width: 62ch; margin-top: 12px; }
-footer { display: flex; gap: 20px; padding-block: 20px; color: var(--soft); font-size: 14px; }
+/* The space below keeps the links clear of the saving message, which stays at the bottom of the window. */
+footer { display: flex; gap: 20px; padding-block: 20px 52px; color: var(--soft); font-size: 14px; }
 footer a { text-decoration: none; padding-block: 4px; }
 footer a:hover { text-decoration: underline; }
 

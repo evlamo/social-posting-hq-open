@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { NAME, REPO } from '../site.ts'
 import { Backup } from './backup.tsx'
 import { Home } from './home.tsx'
@@ -9,6 +9,16 @@ import { SampleNote, SampleStart, useOpening } from './sample.tsx'
 import { SAMPLE, saveFile, store, useSaved } from './state.ts'
 
 const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
+
+/** Most saves are done at once. The message comes only for one that takes longer, so it does not blink with every letter. */
+function Saving() {
+  const [long, setLong] = useState(false)
+  useEffect(() => {
+    const wait = setTimeout(() => setLong(true), 500)
+    return () => clearTimeout(wait)
+  }, [])
+  return long ? <span className="saving" role="status">Saving changes...</span> : null
+}
 
 function Trouble() {
   const { trouble, damaged, saving } = useSaved()
@@ -27,7 +37,7 @@ function Trouble() {
     return () => clearTimeout(wait)
   }, [stay])
   if (SAMPLE) return null
-  if (!trouble) return saving ? <span className="saving" role="status">Saving changes...</span> : null
+  if (!trouble) return saving ? <Saving /> : null
   return (
     <div ref={note} className={stay ? 'trouble stay' : 'trouble'} role="alert">
       {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your changes will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}

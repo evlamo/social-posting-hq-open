@@ -56,7 +56,7 @@ Open <http://localhost:4391/social-posting-hq-open/>. Tests and the other comman
 - It does not post, schedule, or know what happened on the site. "Posted" means you said so, on the day you pressed the button. You can put that day right.
 - It knows a video by its exact file. The same clip saved again from your video app is a new file to it, so look through the list as well.
 - Your video is not kept. After a reload it asks for the video again and checks that it is the same file.
-- Reload older tabs before editing. Saving needs Web Locks, normally available on HTTPS or localhost. Without them, changes stay in the tab and the page warns you. Save a backup before leaving. Wait for **Saving changes...** to clear before closing. Only Chromium was tested for simultaneous saves.
+- Reload older tabs before editing. Saving needs Web Locks, normally available on HTTPS or localhost. Without them, changes stay in the tab and the page warns you. Save a backup before leaving. If you see **Saving changes...**, wait for it to clear before closing. Only Chromium was tested for simultaneous saves.
 - Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data. Safari may do it [after 7 days without a visit](https://webkit.org/tracking-prevention/), which we did not test. The page asks the browser to keep it, and the browser may say no.
 - It can't always tell that the end of a file is missing. Play a downloaded video to the end first.
 - Approval is a clear step, not a lock. Anyone who can use the browser can press the button.
@@ -75,7 +75,7 @@ GitHub Pages, which serves the page, can see that your browser asked for it, as 
 
 **Does it work on a phone?** It is made to: copy the text, then post the video from the Instagram, YouTube or TikTok app. It was tested at phone size on a computer, not on a real phone.
 
-**Which browsers were tested?** On December 30, 2026, on a Mac, with automated tests: Chromium at computer and phone size. Firefox was tested at computer size with version 1.1.0, on the same day, and not again with 1.2.0. That run covered the whole way from a video to a link, the video checks and two open tabs. Safari was not tested: its test engine did not start on the Mac this was made on, and nobody has opened the page in Safari on a real iPhone or Mac yet. If you do, please tell us how it goes.
+**Which browsers were tested?** On January 1, 2027, on a Mac, with automated tests: Chromium at computer and phone size. Firefox was tested at computer size with version 1.1.0, on December 30, 2026, and not again with 1.2.0. That run covered the whole way from a video to a link, the video checks and two open tabs. Safari was not tested: its test engine did not start on the Mac this was made on, and nobody has opened the page in Safari on a real iPhone or Mac yet. If you do, please tell us how it goes.
 
 **It says something does not fit, but the site takes it.** Then the limit may have changed. Please [tell us](https://github.com/evlamo/social-posting-hq-open/issues) with a link to the platform's page.
 
