@@ -36,7 +36,7 @@ If you want posts to go out by themselves at a set time, use a scheduler instead
 
 ## Run your own copy
 
-You only need this to change the code or host it yourself. You need [Node.js](https://nodejs.org/) 22.18 or newer.
+You only need this to change the code or host it yourself. The built page needs no Node.js. To build or run the development server, use [Node.js](https://nodejs.org/) 22.18 or newer (`>=22.18`). Vitest requires `^22.12.0 || ^24.0.0 || >=26.0.0`. For the whole check use 22.18 or later in the 22 series, 24.x, or 26 and up.
 
 ```sh
 git clone https://github.com/evlamo/social-posting-hq-open.git

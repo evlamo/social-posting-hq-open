@@ -10,7 +10,7 @@ For a security problem, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Setting up
 
-You need [Node.js](https://nodejs.org/) 22.18 or newer. The browser tests also need [ffmpeg](https://ffmpeg.org/) with libx264, libvpx-vp9, libopus and libmp3lame, to make their own small test clips.
+For the full check use [Node.js](https://nodejs.org/) 22.18 or later in the 22 series, 24.x, or 26 and up. See the [build and test requirements](README.md#run-your-own-copy). The browser tests also need [ffmpeg](https://ffmpeg.org/) with libx264, libvpx-vp9, libopus and libmp3lame, to make their own small test clips.
 
 ```sh
 git clone https://github.com/evlamo/social-posting-hq-open.git
