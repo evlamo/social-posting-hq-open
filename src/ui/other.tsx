@@ -20,10 +20,11 @@ function Said({ post, a }: { post: Post; a: Aside }) {
     const counts = post.spots[place!].posted
     return (
       <>
-        <p><b>There is another mark for {on}: posted {day(at)}.</b> Two tabs, or this browser and a backup, had different marks.{counts && ` The mark that counts says ${day(counts.at)}.`}</p>
+        <p><b>There is another mark for {on}: posted {day(at)}.</b>{counts && ` The mark from the last edited version of the post counts: ${day(counts.at)}.`}</p>
         <p>What went out on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
+        <p>OK clears this note{counts && ` and keeps the mark for ${day(counts.at)}`}.</p>
       </>
     )
   }

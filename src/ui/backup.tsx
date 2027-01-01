@@ -10,14 +10,14 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** Says when this list was last saved as a file. The year is there only when it is another one. */
 export function LastBackup() {
   const at = store.backup()
-  return at ? `Last backup: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'No backup yet.'
+  return at ? `Last backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'No backup date recorded in this browser.'
 }
 
 type Marks = ReturnType<typeof broughtBack>
 const NONE: Record<'back' | 'swapped' | 'linked', Marks> = { back: [], swapped: [], linked: [] }
 const MARKS = [
   ['back', 'These are marked as posted here now, because the backup says so:'],
-  ['swapped', 'Changed later in the backup than here, so its posted mark counts now. The mark that was here is beside it:'],
+  ['swapped', 'The version of the post in the backup changed last, so its mark counts. The mark that was here is beside it:'],
   ['linked', 'The mark of these got its link from the backup:'],
 ] as const
 
@@ -40,7 +40,7 @@ export function Backup() {
       back = { back: broughtBack(here, from), ...markNews(here, from) }
       older = keptHere(here, from)
       const updated = m.updated - older.length
-      text = [m.added && `${many(m.added, 'post')} added`, updated && `${many(updated, 'post')} updated`, older.length && `${many(older.length, 'post')} newer here and kept`, m.same && `${many(m.same, 'post')} already here`].filter(Boolean).join(', ')
+      text = [m.added && `${many(m.added, 'post')} added`, updated && `${many(updated, 'post')} updated`, older.length && `${many(older.length, 'post')} kept from this browser`, m.same && `${many(m.same, 'post')} already here`].filter(Boolean).join(', ')
       return m.posts
     })
     // The notice above the page says why.
@@ -85,7 +85,7 @@ export function Backup() {
       ))}
       {newer.length > 0 && (
         <div className="again">
-          <p>Changed here after the backup was made, so nothing was replaced. The older text or mark is beside the newer one:</p>
+          <p>Kept the version from this browser. The other text or mark is beside the post:</p>
           <ul>{newer.map((id) => { const post = newest(id); return post && <li key={id}><a href={`#/post/${id}/write`}>{nameOf(post)}</a></li> })}</ul>
         </div>
       )}
