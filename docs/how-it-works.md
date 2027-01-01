@@ -35,17 +35,19 @@ Approving stores the title, the text, the file's fingerprint and the time. Every
 
 `markPosted` runs `settle` again, then refuses if there is no approval, if the place is already marked, if another post with the same file and text is marked there, or if the link is not from that site or is used elsewhere. The copy buttons read from the stored approval, not from the text fields, and look at the saved list again when they are pressed, so what is copied is what is approved at that moment.
 
-The steps are guarded in the rules and not only on the screen, and every change goes onto the newest saved list, so a second open tab can't mark the same post again.
+These checks use the marks that count, not the notes beside a post. A second tab checks the saved list again before marking. If it can't save, it can have a mark of its own.
 
 ## Two tabs, one list
 
 Each tab remembers every post as it was saved when the tab last read it. What is different on its screen is what was changed in that tab. A save puts only those fields onto the post as it is saved now (`join` in `src/join.ts`). That goes for the title, the caption, the hashtags, text of its own for one place, the places, the video, the approvals and the posted marks. It works the same when a change waited because storage was full.
 
-If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The other text is kept with the post, in `aside`, and the page shows it with **Use this one** and **Delete this one**. For a video only the name of the other file is kept. A posted mark always stays, and a second link is shown. If both tabs marked it and the marks are for another text, video or day, the one changed last counts and the other is shown as it was.
+If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The page keeps other text in `aside`. You can delete it or, for an editable field, use it instead. For a video only the name of the other file is kept. If one tab removes a mark while the other edits it, the mark stays. When two marks are kept, the mark from the last edited version of the post counts, even if it has the earlier day. The other appears beside the post.
+
+Check the link if a tab couldn't save and missed a second posting of the same video and text. A day correction and a link can merge without a note. If the second mark has a corrected day or was made at exactly noon, it can get the first posting's link.
 
 After every join, `settle` runs, so an approval stays only if it matches the joined post exactly.
 
-A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no record of what was changed where, so the version changed last is used as a whole. Text that only the other version has is kept beside it in the same way, whichever of the two is newer. So is a posted mark that differs. A mark that only one version has stays. A missing link is filled in from the other mark only if video, text and day are the same.
+A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no edit history. The last edited version of the post supplies the text and video. Ties go to this browser. Other text stays beside the post. A mark in just one version stays. If both have the same video, text and day, a missing link is filled in from the other mark. Different links, videos, texts or days leave two marks. The chosen version's mark counts, not necessarily the later posting.
 
 A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, copy, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
 
@@ -75,13 +77,13 @@ The page counts UTF-16 units, the way JavaScript does. TikTok's documents name t
 
 ## Saving
 
-The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so two copies on one domain need two names. The name is `STORE` in `src/site.ts`. It is typed there and does not come from the folder, so a page that moves to another folder still finds its list. The web version keeps the name it had from the start. Reading it back checks every field, so a damaged list or an edited backup can't put a strange value on the screen.
+The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so two copies on one domain need two names. The name is `STORE` in `src/site.ts`. It is typed there and does not come from the folder, so a page that moves to another folder still finds its list. The web version keeps the name it had from the start. The reader checks field types and limits, not whether the text is true.
 
 The fields and the reader share one pair of limits, `LONGEST` and `LONGEST_LINK` in `src/text.ts`. Before a change is saved it is read back the same way, and a change that would not come back is not made. So everything that was saved can be opened again.
 
 Each post is read on its own. One that can't be read does not hide the others: it stays in the saved text exactly as it was found, and is offered as a file. A list that can't be read at all is moved whole to a second key and offered the same way. The file loads again on the **Backup** page as far as it can be read, and the page asks before it does.
 
-Any other backup is refused as a whole if one post in it is not right, unless you agree to load only the readable posts. A link in it must belong to the site it is for.
+Any other backup is refused as a whole if one post in it is not right, unless you agree to load only the readable posts. A link on a mark must belong to its site. In a hand-edited file, an old-style link note can show another site's address as plain text, not a link you can open.
 
 Videos are not stored. They can be large, browsers limit and clear such storage, and a clear question after a reload is more honest than a copy that may be gone.
 

@@ -8,7 +8,7 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
 **The list says what went out**
 
-- A post that went out keeps its video. For another file, the page offers a new post.
+- You can't swap the video while a post is marked as posted. For another file, the page offers a new post.
 - Each mark keeps the file name and the name the post had. A mark from an older version that belongs to another video says that the file name was not kept.
 - The list shows the day a post was made and the day it went out. If you marked it on another day than you posted it, press **Change the day**.
 - The page says "Marked as posted", because it knows only what you pressed.
@@ -17,9 +17,9 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
 **Your data**
 
-- Older text in a backup is kept beside yours, and you can take it. Before, it was dropped without a word.
-- If a post was marked twice, in a backup and here or in two tabs, the mark changed last counts. The other one is shown beside the post, with its day, video, text and link.
-- The list and the Backup page say that the browser can clear your list, and show the day of the last backup. The page asks the browser to keep the list.
+- If your version of a post stays, you can still use other text from the backup. Before, it was dropped without a word.
+- When a backup or two tabs leave two marks for one place, the mark from the last edited version of the post counts. The other appears beside the post with its day, text and any file name or link saved with it.
+- The list and the Backup page warn that the browser can clear your list and show the last backup date recorded in this browser. The page asks the browser to keep the list.
 - A second copy of the page on one domain can have its own list. The name of the page, the link to its code, the folder and the name of the saved list are in `src/site.ts`. The name of the list is the same as before.
 - On a phone, the message that nothing is saved stays in sight.
 

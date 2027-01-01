@@ -78,9 +78,9 @@
 
 **"Your last change could not be saved, so it was not made."** The page would not have been able to read it back later. Your posts are as they were. If the message also offers a copy, save it, press **Delete the copy** and try again.
 
-**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. The newest text is in the field and the other one is shown in the message. Press **Use this one** to swap them. **Delete this one** drops only the one in the message, and the text in your post stays. The same can be said about a title, hashtags or a link.
+**"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. With two tabs, the last save sets the field. With a backup, the last edited version of the post does. **Use this one** swaps the texts when the field is editable. **Delete this one** drops the text in the message. The same goes for a title or hashtags. For another link, copy it before pressing **OK**.
 
-**"Another video was chosen."** Two tabs chose a different video, or a backup had another one. The message names both. To use the other one, press **Change the video** on the **Check** screen.
+**"Another video was chosen."** Two tabs chose a different video, or a backup had another one. The message names both. To use the other one, press **Change the video** on **Check**. If the post is marked as posted, start a new post instead.
 
 **"This post was deleted in one tab and changed in another, so it was kept."** The other tab had text in it that was not saved yet. Press **OK** to keep the post, or delete it again.
 
@@ -100,10 +100,12 @@
 
 **"This backup is damaged or was changed by hand."** Nothing was loaded and your list is as it was. If some posts in it can still be read, a button offers to load only those. Otherwise try an older backup.
 
-**"Changed here after the backup was made, so nothing was replaced."** Your list has the newer version of those posts. The older text from the backup is beside it on the **Write** screen. Press **Use this one** to take it, or **Delete this one**. An older posted mark is shown there too, and it changes nothing.
+**"Kept the version from this browser."** The post in the backup was last edited at the same time or earlier. Open **Write** to see the other text or mark.
 
-**"Changed later in the backup than here, so its posted mark counts now."** The mark that was here is not lost. It is shown beside the post.
+**"The version of the post in the backup changed last, so its mark counts."** The mark that was here is shown beside the post.
 
-**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The one changed last counts. The message shows the other one, with its day, video, text and link. Press **OK** when you do not need it any more.
+**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The mark from the last edited version of the post counts, even if it has the earlier day. Compare both days before pressing **OK**. It clears the note, not the mark that counts.
 
-**"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. Marks are never dropped, so that nothing goes out twice. If one is wrong, open the post and press **Mark as not posted**.
+One **OK** can clear two notes for the same place if both days were corrected to the same date and the links match or both are blank. Loading the backup again can bring a note back.
+
+**"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. If one is wrong, open the post and press **Mark as not posted**.

@@ -10,7 +10,7 @@ What is interesting about how it is built:
 
 - **There is no server.** The page reads the video itself, in the browser: shape, length, format, frame rate, and if there is sound you can hear. Its own security policy blocks every other address, and each browser test fails if the page asks for one.
 - **An approval is tied to the exact words and the exact file.** The file's fingerprint covers every byte. Change one letter and the approval is gone.
-- **Two open tabs don't overwrite each other.** Each tab saves only the fields you changed in it. If both changed the same one, both texts are kept and the page says so.
+- **Two tabs can share a list.** If both edit the same caption before either sees the other's change, the page shows both texts. [Check links if one tab couldn't save](docs/how-it-works.md#two-tabs-one-list).
 - **"Could not check" is never a pass**, and every platform limit shows where it was read and when.
 
 It is written in TypeScript with React, and uses [Mediabunny](https://mediabunny.dev/) to read video files. [How it works inside](docs/how-it-works.md) has the rest.

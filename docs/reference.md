@@ -70,12 +70,11 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 ## Approval rules
 
 - An approval covers the exact title, text and file. Any difference clears it.
-- If you already posted the same file with the same text to that place, the card says so and has no Approve button.
+- Before approval, the card warns if another post is marked for the same file and place. With the same text it blocks approval; with different text it shows the day. A mark kept beside a post gives no warning on the card.
 - The page needs your video to approve. After a reload, choose it again first.
 - Nothing can be marked as posted without an approval.
-- The same post can't be marked twice for one place. The same video with the same text can't be marked from a second post either.
-- The same video with other text is allowed, and the card says when it was posted before.
-- After a place is marked as posted, its text is fixed. The post keeps its video, and **Change the video** is gone. For another file the page offers a new post.
+- While a mark counts, you can't mark that post again for that place, or mark the same video and text there from another post. A mark kept beside a post blocks neither.
+- Marking a place fixes its posted text and hides **Change the video**. For another file the page offers a new post. A backup can still pair a post with a mark for a different video.
 - The video you chose is used only while it is the one saved with the post. If the post's video changes in another tab or through a backup, the page asks you to choose it again. Until then that tab can't play, approve, save or mark that post.
 - If the approved text changed after you copied it, **Mark as posted** says so once and marks nothing. The next press marks it with the text on the screen.
 - A mark keeps the day you pressed the button, the file name and the name of the post. If it went out on another day, press **Change the day**. A day that has not come yet is refused.
@@ -87,7 +86,7 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 
 A link you pasted stays in its field while this tab is open, also after a look at another place or step, until you mark the post or reload.
 
-A link has to be on that place's own site, and not its front page, its upload page, or a profile or channel. `https://` is added if you leave it out. One link can belong to one post only, and a link counts as the same one however it was shared: `youtu.be/...`, `/watch?v=...` and `/shorts/...` with the same video are one link. A short TikTok link hides the video it goes to, so it is only compared with other short links. The page doesn't open the link to see if it works.
+Paste a link to one post on that site's own pages, not a front page, upload page, profile or channel. `https://` is added if you leave it out. The page checks a link you add against the marks that count, not notes beside posts. It recognizes common ways to share the same link: `youtu.be/...`, `/watch?v=...` and `/shorts/...` with the same video are one link. A short TikTok link hides the video it goes to, so it is only compared with other short links. The page doesn't open the link to see if it works.
 
 | Button | Opens |
 |---|---|
@@ -104,7 +103,7 @@ A link has to be on that place's own site, and not its front page, its upload pa
 | The sample to look around with | This tab only, apart from your posts | Until you close the tab |
 | Backups | Your downloads folder | Until you delete them |
 
-A backup is a JSON file you can open in a text editor. It is not encrypted. One from a newer version of the page is refused with a message. The largest it will read is 50 MB.
+A backup is a JSON file you can open in a text editor. It is not encrypted. The page refuses files with a newer backup format. The largest it will read is 50 MB.
 
 ## Platform limits
 

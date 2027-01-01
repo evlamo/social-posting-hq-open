@@ -35,7 +35,7 @@ Want other words in one place? Press **Change for Instagram**, **Change for YouT
 
 Posting something like last time? While nothing is written yet, press **Start from the last post**. It copies the words and the places of your newest earlier post that has words. It never copies an approval, so you still read and approve them.
 
-Everything you type is saved in this browser as you go.
+The page saves as you type and warns you if it can't save.
 
 Press **Next: approve**.
 
@@ -92,16 +92,20 @@ The page keeps your text, approvals and links. It does **not** keep the video. W
 
 A file that was saved again from your video app is a different file, even if it looks the same.
 
-You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If you type in the same field in both, the newest text stays in the field and the other one is shown under it. Press **Use this one** to swap them, or **Delete this one** to drop the one in the message. The text in the field stays.
+You can keep the page open in two tabs. What you change in one shows in the other, and a tab saves only what you changed in it. If both tabs change the same field before they catch up, the last save sets the field and the page shows the other text beside it. Press **Use this one** to swap them, or **Delete this one** to drop the one in the message. The text in the field stays.
 
-When this browser's storage is full, a change stays in its own tab until there is room, and the page says so. If you delete a post while another tab has unsaved text in it, the post stays, and says why.
+If storage is full, unsaved changes stay in that tab. Check the link if you marked the same post again in another tab. The first link can end up on the second posting. If you delete a post while another tab has unsaved text in it, the post stays, and says why.
 
 If you change a post's video in one tab, the other one asks you to choose that video before it goes on.
 
 ## Keep a backup
 
-Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no. The day of your last backup is under the list and on the **Backup** page.
+Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no. Under the list and on **Backup**, the date is for the last backup saved from this browser. Loading a file doesn't set it.
 
 Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
 
-To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. Posts are added to what is there, and nothing is deleted. Where both have the same post, the one changed last is kept, and text that only the other one has is shown beside it. Press **Use this one** or **Delete this one**. If your list has the newer one and the backup had other text or another mark, the page names those posts after loading. And a post marked as posted in either one stays marked. If both have a mark and they differ, the mark of the one changed last counts, and the other is shown beside the post with its day. If the backup brings a mark that was not here, the page names the post, so you can take the mark back if it is wrong.
+To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. New posts join your list. For a post in both lists, the last edited version stays. Open **Write** to see other text from the two versions.
+
+A mark in either version keeps that place marked. If two marks appear, the one from the last edited version of the post counts, even if you posted the other one later. Check both days before pressing **OK** to clear the note. Loading the backup again can bring it back.
+
+If the backup adds a mark to a post already here, the page names the post so you can take the mark back if it is wrong.
