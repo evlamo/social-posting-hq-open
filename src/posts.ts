@@ -11,7 +11,8 @@ export type Spot = {
   on: boolean
   /** Text for this place only. Null means it uses the shared text. */
   own: Words | null
-  approved: Seal | null
+  /** New approvals never use the old rule that could append a hashtag twice. */
+  approved: (Seal & { single?: true }) | null
   /** Why the last approval went away, so the screen can say so. */
   cleared: 'text' | 'video' | null
   posted: Mark | null
@@ -32,18 +33,25 @@ export const newPost = (video: Facts, id: string, now: string): Post => ({
 })
 
 export const wordsFor = (post: Post, place: PlaceId) => post.spots[place].own ?? post.words
-export const exact = (post: Post, place: PlaceId) => compose(place, wordsFor(post, place))
 export const same = (a: Exact & { print: string }, b: Exact & { print: string }) => a.print === b.print && a.title === b.title && a.text === b.text
 
-/** Takes away every approval that no longer matches the text and the file, and the word that a mark stayed once it is gone. Every change to a post passes through here. */
-export function settle(post: Post): Post {
+/** Only an older approval can ask for a second copy of a hashtag. Never infer this from an edit. */
+export function oldTags(post: Post, place: PlaceId) {
+  const { approved } = post.spots[place]
+  return !!approved && !approved.single && approved.text !== compose(place, wordsFor(post, place)).text
+}
+export const exact = (post: Post, place: PlaceId) => compose(place, wordsFor(post, place), oldTags(post, place))
+
+/** When editing or joining, compare old approvals to the fields they came from as well. */
+export function settle(post: Post, ...sources: Post[]): Post {
   const spots = { ...post.spots }
   for (const place of PLACES) {
     const s = spots[place]
     if (!s.approved || s.posted) continue
     const print = post.video.print
-    // An approval from before version 1.2.0 can have a hashtag twice. The person said yes to that text, so it stands until the text is changed.
-    if ([false, true].some((twice) => same(s.approved!, { ...compose(place, wordsFor(post, place), twice), print }))) continue
+    const source = !s.approved.single && sources.find((p) => p.spots[place].approved === s.approved)
+    const edited = source && JSON.stringify(wordsFor(source, place)) !== JSON.stringify(wordsFor(post, place))
+    if (!(edited && oldTags(post, place)) && same(s.approved, { ...exact(post, place), print })) continue
     spots[place] = { ...s, approved: null, cleared: s.approved.print === print ? 'text' : 'video' }
   }
   const { aside, ...rest } = post
@@ -51,16 +59,16 @@ export function settle(post: Post): Post {
   return { ...rest, spots, ...(left?.length ? { aside: left } : {}) }
 }
 
-const touch = (post: Post, now: string): Post => settle({ ...post, changed: now })
+const touch = (post: Post, now: string, source = post): Post => settle({ ...post, changed: now }, source)
 const withSpot = (post: Post, place: PlaceId, change: Partial<Spot>): Post => ({ ...post, spots: { ...post.spots, [place]: { ...post.spots[place], ...change } } })
 
 /** Changes the shared text, or one place's own text. A place that is posted keeps the text it was posted with. */
 export function write(post: Post, place: PlaceId | null, change: Partial<Words>, now: string): Post {
-  if (!place) return touch({ ...post, words: { ...post.words, ...change } }, now)
+  if (!place) return touch({ ...post, words: { ...post.words, ...change } }, now, post)
   if (post.spots[place].posted) return post
-  return touch(withSpot(post, place, { own: { ...wordsFor(post, place), ...change } }), now)
+  return touch(withSpot(post, place, { own: { ...wordsFor(post, place), ...change } }), now, post)
 }
-export const shareText = (post: Post, place: PlaceId, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { own: null }), now))
+export const shareText = (post: Post, place: PlaceId, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { own: null }), now, post))
 export const turn = (post: Post, place: PlaceId, on: boolean, now: string): Post => (post.spots[place].posted ? post : touch(withSpot(post, place, { on }), now))
 export const isOut = (post: Post) => PLACES.some((p) => post.spots[p].posted)
 /** A post that went out keeps its video, or its mark would stand next to a video that was never posted. */
@@ -139,7 +147,7 @@ export function approve(post: Post, place: PlaceId, all: Post[], fileHere: boole
   if (first) return no(`${first.about}: ${first.says}`)
   const before = twin(post, place, all)?.spots[place].posted
   if (before) return no(`You already posted this exact video and text to ${name} on ${day(before.at)}.`)
-  return { ok: true, post: { ...withSpot(post, place, { approved: { ...exact(post, place), print: post.video.print, at: now }, cleared: null }), changed: now } }
+  return { ok: true, post: { ...withSpot(post, place, { approved: { ...exact(post, place), print: post.video.print, at: now, single: true }, cleared: null }), changed: now } }
 }
 
 export const unapprove = (post: Post, place: PlaceId, now: string): Post =>
@@ -196,7 +204,8 @@ export function markPosted(post: Post, place: PlaceId, rawLink: string, all: Pos
   if (before) return no(`You already posted this exact video and text to ${name} on ${day(before.at)}. It was not marked again.`)
   const read = newLink(settled, place, rawLink, all)
   if ('why' in read) return no(read.why)
-  return { ok: true, post: { ...withSpot(settled, place, { posted: { ...s.approved, at: now, link: read.link, file: settled.video.name, name: shortName(settled) } }), changed: now } }
+  const words = exact(settled, place)
+  return { ok: true, post: { ...withSpot(settled, place, { posted: { ...words, print: s.approved.print, at: now, link: read.link, file: settled.video.name, name: shortName(settled) } }), changed: now } }
 }
 
 /** For a post that had no link yet, such as one scheduled on the site itself. */

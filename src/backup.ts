@@ -51,7 +51,8 @@ const spot = (v: unknown, place: PlaceId): Spot => {
   const r = rec(v)
   const cleared = maybe(r.cleared, (c) => str(c, 10))
   if (cleared !== null && cleared !== 'text' && cleared !== 'video') throw new Bad()
-  return { on: yes(r.on), own: maybe(r.own, words), approved: maybe(r.approved, seal), cleared, posted: maybe(r.posted, (p) => mark(p, place)) }
+  const approved = maybe(r.approved, (a) => ({ ...seal(a), ...(rec(a).single === true ? { single: true as const } : {}) }))
+  return { on: yes(r.on), own: maybe(r.own, words), approved, cleared, posted: maybe(r.posted, (p) => mark(p, place)) }
 }
 const KINDS = ['title', 'caption', 'tags', 'video', 'posted', 'back'] as const
 const kept = (v: unknown): Aside => {

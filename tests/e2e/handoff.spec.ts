@@ -42,7 +42,7 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
       await page.reload()
       await button(page, 'Save a backup').waitFor()
       expect.soft(await main.innerText()).toContain('not confirmed')
-      if (allowed && await button(page, 'I have the file').count()) {
+      if (allowed) {
         const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save a backup').click()])
         expect(JSON.parse(readFileSync(await file.path(), 'utf8')).posts).toEqual(await saved(page))
         await button(page, 'I have the file').click()
@@ -86,11 +86,9 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
     await page.goto(second)
     await step(page, 'Post')
     expect.soft(await button(page, 'Copy caption').count()).toBe(0)
-    if (!await button(page, 'Copy caption').count()) {
-      await step(page, 'Approve')
-      await approve(page, 'Instagram')
-      await step(page, 'Post')
-    }
+    await step(page, 'Approve')
+    await approve(page, 'Instagram')
+    await step(page, 'Post')
     await button(page, 'Copy caption').click()
     expect.soft(await page.evaluate(() => navigator.clipboard.readText())).toBe('Tea #mint')
     await mark(page)

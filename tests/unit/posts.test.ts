@@ -8,7 +8,7 @@ const LINK = 'https://www.instagram.com/reel/abc/'
 describe('approval', () => {
   test('keeps the exact text, the file and the time', () => {
     const post = approved('youtube')
-    expect(post.spots.youtube.approved).toEqual({ ...exact(post, 'youtube'), print: A, at: T2 })
+    expect(post.spots.youtube.approved).toEqual({ ...exact(post, 'youtube'), print: A, at: T2, single: true })
   })
   test('a change to the shared text clears it everywhere it is used, and says why', () => {
     const post = write(approved('tiktok', approved('instagram')), null, { caption: 'New words.' }, T3)

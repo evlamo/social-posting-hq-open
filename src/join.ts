@@ -118,7 +118,7 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
   const old = texts(was)
   for (const a of texts(there)) if (gone(a) && (!shows(was, a) || (nowhere(a) && (!has(old, a) || within(texts(mine), a))))) replaces(a, says(was, a))
   for (const a of texts(mine)) if (gone(a) && (!shows(was, a) || (nowhere(a) && within(texts(there), a)))) keep(a)
-  return settle(withAside(next, aside))
+  return settle(withAside(next, aside), mine, there)
 }
 
 /** The same post from a backup. Nobody can say what was changed where, so the one changed last is used. A text that only the other one has is kept beside it. */

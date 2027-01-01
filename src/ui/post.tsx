@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { type Check, checkText, checkVideo, codecName, countText, type Facts, lengthName, rateName, weight } from '../checks.ts'
 import { PLACE, type PlaceId, PLACES } from '../limits.ts'
 import {
-  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, lastWords, markPosted, MOVED, nameOf, placesOn, type Post, postedBefore, setDay, shareText, startFrom, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
+  addLink, approve, type Aside, blockers, dateOf, day, exact, isOut, lastWords, markPosted, MOVED, nameOf, oldTags, placesOn, type Post, postedBefore, setDay, shareText, startFrom, swapVideo, turn, twin, unapprove, unpost, wentAs, wordsFor, write,
 } from '../posts.ts'
 import { LONGEST_LINK, tagsOf, type Words } from '../text.ts'
 import { Ask, Badge, Checks, Field, Heading, PickVideo, useOnPhone, Video } from './kit.tsx'
@@ -127,7 +127,9 @@ const TAGS_NOTE = 'With or without #, with spaces between.'
 function Fields({ post, words, title, name, change }: { post: Post; words: Words; title: boolean; name?: PlaceId; change: (w: Partial<Words>) => void }) {
   const on = name ? ` for ${PLACE[name].short}` : ''
   const { added, there } = tagsOf(words)
-  const many = (name ? [name] : sharingIn(post)).flatMap((place) => countText(place, exact(post, place)).filter((c) => c.about === 'Hashtags' && c.state !== 'ok').map((c) => ({ ...c, place })))
+  const users = name ? [name] : sharingIn(post)
+  const older = users.filter((p) => oldTags(post, p))
+  const many = users.flatMap((place) => countText(place, exact(post, place)).filter((c) => c.about === 'Hashtags' && c.state !== 'ok').map((c) => ({ ...c, place })))
   const other = (what: keyof Words) => <Others post={post} show={(a) => a.what === what && a.place === (name ?? null)} />
   return (
     <>
@@ -135,7 +137,8 @@ function Fields({ post, words, title, name, change }: { post: Post; words: Words
       <Field label={name ? `${PLACE[name].textName}${on}` : 'Caption'} rows={6} value={words.caption} onChange={(v) => change({ caption: v })}>{other('caption')}</Field>
       <Field label={`Hashtags${on}`} note={TAGS_NOTE} value={words.tags} onChange={(v) => change({ tags: v })}>
         {added.length > 0 && <p className="note">Added under the caption: {added.join(' ')}</p>}
-        {there.length > 0 && <p className="note">In the caption already, so not added again: {there.join(' ')}</p>}
+        {there.length > 0 && !older.length && <p className="note">In the caption already, so not added again: {there.join(' ')}</p>}
+        {older.length > 0 && <p className="note">The older approval for {list(older)} repeats {there.join(' ')} after the caption. New approvals use it only once.</p>}
         {many.map((c) => <p key={c.place} className={`toomany ${c.state}`}>{c.used} {c.state === 'bad' ? `of ${c.max} for ${PLACE[c.place].short}` : `for ${PLACE[c.place].short}, which may allow only ${c.max}`}</p>)}
         {other('tags')}
       </Field>
@@ -209,8 +212,8 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   const head = useRef<HTMLHeadingElement>(null)
   const s = post.spots[place]
   const { name, short } = PLACE[place]
-  const e = s.posted ?? s.approved ?? exact(post, place)
-  const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, exact(post, place), wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
+  const e = s.posted ?? exact(post, place)
+  const issues = s.posted ? [] : [...checkVideo(place, post.video), ...checkText(place, e, wordsFor(post, place))].filter((c) => c.state !== 'ok' && c.state !== 'open')
   const open = !s.posted && !s.approved
   const again = open ? twin(post, place, posts)?.spots[place].posted : undefined
   const before = open && !again ? postedBefore(post, place, posts)?.spots[place].posted : undefined
@@ -347,6 +350,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   }
   if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
   if (moved) return <Again post={post} />
+  const approved = exact(post, place)
   const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
   const save = async () => {
     if (busy) return
@@ -367,7 +371,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     if (!says) { keepLink(post, place, ''); done() }
   }
   // One text can wait on the clipboard while the site opens. Of two, the second copy would wipe the first, so then the site comes first.
-  const app = `Open the ${short} app. ${s.approved.title ? how : 'Add the video, then paste the caption.'}`
+  const app = `Open the ${short} app. ${approved.title ? how : 'Add the video, then paste the caption.'}`
   const video = (
     <li key="video">
       {why('save') && <p role="alert" className="refused">{why('save')}</p>}
@@ -376,16 +380,16 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         : <Again post={post} skip />}
     </li>
   )
-  const text = s.approved.text && <li key="text"><Copy label={`Copy ${textName.toLowerCase()}`} text={s.approved.text} why={why('text')} start={copy('text', s.approved.text)} /></li>
+  const text = approved.text && <li key="text"><Copy label={`Copy ${textName.toLowerCase()}`} text={approved.text} why={why('text')} start={copy('text', approved.text)} /></li>
   const visit = <a className={phone ? '' : 'button'} href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a>
   const site = <li key="site">{phone ? <><p>{app}</p><p className="note">No app? {visit}</p></> : <>{visit}<p className="note">{how}</p></>}</li>
   return (
     <form onSubmit={(e) => { e.preventDefault(); mark() }}>
       <ol className="hand">
-        {phone && !s.approved.title ? [text, video] : video}
-        {s.approved.title && [site, <li key="title"><Copy label="Copy title" text={s.approved.title} why={why('title')} start={copy('title', s.approved.title)} /></li>]}
-        {(s.approved.title || !phone) && text}
-        {!s.approved.title && site}
+        {phone && !approved.title ? [text, video] : video}
+        {approved.title && [site, <li key="title"><Copy label="Copy title" text={approved.title} why={why('title')} start={copy('title', approved.title)} /></li>]}
+        {(approved.title || !phone) && text}
+        {!approved.title && site}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
         <li><button type="submit" className="button main">Mark as posted</button><p role="alert" className="refused">{why('mark')}</p></li>
       </ol>
