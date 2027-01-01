@@ -13,6 +13,8 @@ const full = (use: Mark, other: Mark): Mark => {
 }
 /** Whether two marks tell of one posting. On another day, or with a link of its own, it went out twice. */
 export const once = (a: Mark, b: Mark) => same(a, b) && dateOf(a.at) === dateOf(b.at) && (!a.link || !b.link || a.link === b.link)
+/** `setDay` writes noon for an earlier day. A mark with any other time was made at that moment, so it can be a second posting. */
+const putRight = (at: string) => new Date(`${dateOf(at)}T12:00:00`).getTime() === new Date(at).getTime()
 /** A mark that does not count, kept beside the post as it was. */
 const beside = (place: PlaceId, mark: Mark): Aside => ({ what: 'posted', place, text: mark.link, mark })
 const withAside = (post: Post, all: Aside[]): Post => {
@@ -68,7 +70,9 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
     if (!eq(m.posted, b.posted) && !eq(t.posted, b.posted) && !eq(m.posted, t.posted)) {
       if (m.posted && t.posted) {
         // One put the day right and the other added the link. Both count.
-        if (b.posted && same(m.posted, t.posted) && [m.posted.at, t.posted.at].includes(b.posted.at)) posted = { ...full(m.posted, t.posted), at: pick(b.posted.at, m.posted.at, t.posted.at), link: pick(b.posted.link, m.posted.link, t.posted.link) }
+        const at = b.posted?.at
+        const [x, y] = [m.posted.at, t.posted.at]
+        if (b.posted && same(m.posted, t.posted) && (x === at || y === at) && (x === y || putRight(x === at ? y : x))) posted = { ...full(m.posted, t.posted), at: pick(b.posted.at, m.posted.at, t.posted.at), link: pick(b.posted.link, m.posted.link, t.posted.link) }
         else {
           const [use, other] = mine.changed < there.changed ? [t.posted, m.posted] : [m.posted, t.posted]
           posted = once(use, other) ? full(use, other) : use

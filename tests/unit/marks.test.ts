@@ -148,6 +148,17 @@ describe('two tabs that both marked it', () => {
     expect(markOf(both, 'instagram').at).toBe(DEC6)
     expect(marksBeside(both).map((a) => a.mark?.at)).toEqual([DEC2])
   })
+  test('marked again in one tab while the other adds the link of the first time: that link is not put on the second', () => {
+    for (const place of PLACES) {
+      const before = went(place, { at: DEC2 })
+      const again = must(markPosted(unpost(before, place, DEC6), place, '', [], DEC6))
+      const withLink = must(addLink(before, place, link(place, '71'), [], DEC2))
+      for (const both of [join(before, again, withLink), join(before, withLink, again)]) {
+        expect(markOf(both, place)).toEqual(markOf(again, place))
+        expect(marksBeside(both)).toEqual([beside(place, markOf(withLink, place))])
+      }
+    }
+  })
   test('the video of the post is the one of the mark that counts', () => {
     const before = ready()
     const other = (print: string, at: string) => must(markPosted(approved('instagram', swapVideo(before, facts({ print, name: `${print[0]}.mp4` }), T2)), 'instagram', '', [], at))
