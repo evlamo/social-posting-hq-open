@@ -90,7 +90,7 @@ test('other words went out last, and an older backup does not take their place',
   expect(await mark(page)).toEqual(last)
 })
 
-test('the last edit can keep the earlier posting, and OK clears the note, not that mark', async ({ page }) => {
+test('the last edit can keep the earlier posting, and OK deletes the other record, not that mark', async ({ page }) => {
   const old = await first(page)
   const earlier = await mark(page)
   await again(page, { caption: 'New words' })
@@ -108,7 +108,7 @@ test('the last edit can keep the earlier posting, and OK clears the note, not th
   await box(page, KEPT).getByRole('link', { name: 'Fresh buns' }).click()
   await expect(note(page)).toContainText('There is another mark for Instagram: posted Dec 6, 2026.')
   await expect(note(page)).toContainText('The mark from the last edited version of the post counts: Dec 2, 2026.')
-  await expect(note(page)).toContainText('OK clears this note and keeps the mark for Dec 2, 2026.')
+  await expect(note(page)).toContainText('OK deletes this other record from your list and keeps the mark for Dec 2, 2026.')
   expect(await mark(page)).toEqual(earlier)
   await note(page).getByRole('button', { name: 'OK' }).click()
   await expect(note(page)).toHaveCount(0)
@@ -139,10 +139,10 @@ test('after the counted mark is removed, OK does not promise to keep it', async 
   await load(page, old)
   await box(page, KEPT).getByRole('link', { name: 'Buns' }).click()
   await step(page, 'Post')
-  await expect(note(page)).toContainText('OK clears this note and keeps the mark for Dec 6, 2026.')
+  await expect(note(page)).toContainText('OK deletes this other record from your list and keeps the mark for Dec 6, 2026. Copy its link first if you still need it.')
   await page.getByRole('button', { name: 'Mark as not posted' }).click()
   await page.getByRole('button', { name: 'Remove the mark' }).click()
-  await expect(note(page).getByText('OK clears this note.', { exact: true })).toBeVisible()
+  await expect(note(page).getByText('OK deletes this other record from your list. Copy its link first if you still need it.')).toBeVisible()
   await expect(note(page)).not.toContainText('Dec 6')
   await note(page).getByRole('button', { name: 'OK' }).click()
   await expect(note(page)).toHaveCount(0)

@@ -24,7 +24,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
         <p>What went out on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
-        <p>OK clears this note{counts && ` and keeps the mark for ${day(counts.at)}`}.</p>
+        <p>OK deletes this other record from your list{counts && ` and keeps the mark for ${day(counts.at)}`}.{link && ' Copy its link first if you still need it.'}</p>
       </>
     )
   }

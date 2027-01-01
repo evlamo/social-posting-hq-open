@@ -149,14 +149,15 @@ summary:hover { color: var(--ink); }
 .sample { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; max-width: none; margin: 0 0 32px; font-size: 15px; }
 .other { padding: 16px; border-radius: 10px; background: var(--warn-bg); }
 .other p + p { margin-top: 8px; }
+.other .text + p { margin-top: 16px; }
 .other .text {
   max-height: 6.5lh; overflow: auto;
   /* The covers scroll with the text, hiding the soft edges at either end. */
   background:
     linear-gradient(var(--warn-bg) 50%, transparent) top / 100% 24px no-repeat local,
     linear-gradient(transparent, var(--warn-bg) 50%) bottom / 100% 24px no-repeat local,
-    linear-gradient(var(--edge), transparent) top / 100% 10px no-repeat,
-    linear-gradient(transparent, var(--edge)) bottom / 100% 10px no-repeat;
+    linear-gradient(rgb(0 0 0 / 0.22), transparent) top / 100% 12px no-repeat,
+    linear-gradient(transparent, rgb(0 0 0 / 0.22)) bottom / 100% 12px no-repeat;
 }
 .other .row { margin-top: 12px; gap: 12px 20px; }
 .other + .other { margin-top: 12px; }
