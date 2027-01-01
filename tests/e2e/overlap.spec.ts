@@ -1,10 +1,10 @@
 import { pack } from '../../src/backup.ts'
-import { write } from '../../src/posts.ts'
+import { type Aside, write } from '../../src/posts.ts'
 import { approved, posted, ready, T1 } from '../unit/make.ts'
 import { expect, KEY, saved, settled, test } from './help.ts'
 
 const draft = (caption: string) => write(ready(), null, { caption, tags: '' }, T1)
-const note = (text: string) => ({ what: 'posted', place: 'instagram', text: '', mark: posted('instagram', draft(text)).spots.instagram.posted })
+const note = (text: string): Aside => ({ what: 'posted', place: 'instagram', text: '', mark: posted('instagram', draft(text)).spots.instagram.posted! })
 
 for (const first of ['Mark as posted', 'Delete this record']) test(`overlapping saves, ${first} starts first`, async ({ page, context }) => {
   const other = await context.newPage()

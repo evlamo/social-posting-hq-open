@@ -39,11 +39,13 @@ const mark = (v: unknown, place: PlaceId): Mark => {
   // A link is shown as something to press, so it has to pass the same check as a pasted one.
   const link = readLink(place, str(rec(v).link, LONGEST_LINK))
   if ('why' in link) throw new Bad()
-  const { file, name, at } = rec(v)
+  const { file, name, at, day } = rec(v)
   const saved = seal(v)
-  if (typeof at === 'string' && at.length === 10) {
-    if (!calendarDay(at)) throw new Bad()
-    saved.at = at
+  // The first day picker wrote the day directly in at. Keep one form in memory.
+  if (day !== undefined || (typeof at === 'string' && at.length === 10)) {
+    const picked = str(day === undefined ? at : day, 10)
+    if (!calendarDay(picked)) throw new Bad()
+    saved.at = picked
   }
   return { ...saved, link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
 }
@@ -76,8 +78,22 @@ const post = (v: unknown): Post => {
   })
 }
 
-/** `posts` can also hold posts that could not be read, exactly as they were found. */
-export const pack = (posts: unknown[], now?: string) => JSON.stringify({ app: APP, version: VERSION, ...(now ? { saved: now } : {}), posts }, null, now ? 2 : undefined)
+/** Older tabs read only at, as a moment on this device. Give them noon on the chosen day. */
+const dated = (m: Mark) => ({ ...m, day: m.at, at: new Date(`${m.at}T12:00:00`).toISOString() })
+function forOldTabs(item: Post) {
+  const spots = { ...item.spots }
+  for (const p of PLACES) {
+    const { posted } = spots[p]
+    if (posted && calendarDay(posted.at)) spots[p] = { ...spots[p], posted: dated(posted) }
+  }
+  const aside = item.aside?.map(a => a.mark && calendarDay(a.mark.at) ? { ...a, mark: dated(a.mark) } : a)
+  return { ...item, spots, aside }
+}
+
+/** Put unread posts back exactly as they were found. */
+export function pack(posts: Post[], now?: string, unread: unknown[] = []) {
+  return JSON.stringify({ app: APP, version: VERSION, ...(now ? { saved: now } : {}), posts: [...posts.map(forOldTabs), ...unread] }, null, now ? 2 : undefined)
+}
 
 export function unpack(text: string): { posts: Post[] } | { why: string } {
   let all: unknown

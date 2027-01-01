@@ -111,7 +111,7 @@ export class Store {
   readonly change = (fn: (posts: Post[]) => Post[], deleting?: 'one' | 'all'): boolean => {
     try { this.load(true) } catch { this.block() }
     const next = fn(this.view.posts)
-    const raw = pack([...next, ...this.unread])
+    const raw = pack(next, undefined, this.unread)
     // Nothing is saved that could not be read back. What goes on screen is what was read back.
     const { posts, unread, lost } = sift(raw)
     if (lost.length || posts.length !== next.length || unread.length !== this.unread.length) {

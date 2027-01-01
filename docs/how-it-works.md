@@ -85,7 +85,7 @@ The page counts UTF-16 units, the way JavaScript does. TikTok's documents name t
 
 The browser receives a download request, not a check that the file exists. A backup request leaves an ID, not a date. **I have the file** records the date only if the request still matches. A newer request in another tab or **Delete everything** cancels the old confirmation button's effect.
 
-**Change the day** writes `YYYY-MM-DD`. Older timestamps use the calendar of the device reading them, because the original time zone isn't in the record.
+**Change the day** saves the chosen day as `day` (`YYYY-MM-DD`). Older tabs read only `at`, so the page also saves noon on that day on this device. The reader uses `day` first. It also reads a plain day in `at`. A timestamp alone uses the calendar of the device reading it, because the original time zone isn't in the record.
 
 The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so two copies on one domain need two names. The name is `STORE` in `src/site.ts`. It is typed there and does not come from the folder, so a page that moves to another folder still finds its list. The web version keeps the name it had from the start. The reader checks field types and limits, not whether the text is true.
 

@@ -47,6 +47,33 @@ test('a chosen day is not a timestamp, even when confirming today', () => {
   }
 })
 
+test('a picked day survives a save by a reader that only knows at', () => {
+  const day = '2026-12-01'
+  const post = must(setDay(posted('instagram'), 'instagram', day, T3))
+  for (const text of [pack([post]), pack([post], T3)]) {
+    const data = JSON.parse(text)
+    const mark = data.posts[0].spots.instagram.posted
+    expect.soft(mark.day).toBe(day)
+    expect.soft(mark.at).toBe(new Date(`${day}T12:00:00`).toISOString())
+    mark.at = T3
+    expect.soft(unpack(JSON.stringify(data))).toEqual({ posts: [post] })
+    mark.day = '2026-02-30'
+    expect.soft(unpack(JSON.stringify(data))).toHaveProperty('why')
+    delete mark.day
+    mark.at = day
+    expect(unpack(JSON.stringify(data))).toEqual({ posts: [post] })
+  }
+})
+
+test('the same dates are kept on records beside a post', () => {
+  const other = must(setDay(posted('instagram'), 'instagram', '2026-12-01', T3))
+  const post = posted('instagram')
+  post.aside = [{ what: 'posted', place: 'instagram', text: '', mark: other.spots.instagram.posted! }]
+  const raw = pack([post])
+  expect(JSON.parse(raw).posts[0].aside[0].mark.day).toBe('2026-12-01')
+  expect(unpack(raw)).toEqual({ posts: [post] })
+})
+
 const read = (file: string) => readFileSync(file, 'utf8')
 test('the README distinguishes the project minimum from the test runner range', () => {
   const doc = read('README.md')
