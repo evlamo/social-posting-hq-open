@@ -176,6 +176,7 @@ main > .others:not(:empty) { margin-bottom: 24px; }
 .last .note { margin-top: 6px; }
 .field label { display: block; font-weight: 550; }
 .field input, .field textarea { width: 100%; margin-top: 8px; padding: 10px 12px; min-height: 44px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; }
+.words .field input:not(:focus) { text-overflow: ellipsis; }
 .field textarea { display: block; resize: vertical; field-sizing: content; min-height: 160px; }
 .field ::placeholder { color: var(--soft); opacity: 1; }
 .field input ~ .note, .toomany { margin-top: 8px; font-size: 14px; }
@@ -188,6 +189,7 @@ main > .others:not(:empty) { margin-bottom: 24px; }
 .counts .warn dd, .counts .warn dd span { color: var(--warn); }
 
 .next { margin-top: 32px; }
+.next .note { margin-bottom: 8px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 main > .again + .cards { margin-top: 24px; }
 .card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }

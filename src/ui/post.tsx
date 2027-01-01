@@ -53,8 +53,11 @@ function Again({ post, main, details, skip }: { post: Post; main?: boolean; deta
   )
 }
 
-function Next({ post, to, main }: { post: Post; to: Step; main: boolean }) {
-  return <div className="next"><a className={`button ${main ? 'main' : ''}`} href={`#/post/${post.id}/${to}`}>Next: {STEPS.find((s) => s.id === to)!.name.toLowerCase()}</a></div>
+function Next({ post, to, main, note }: { post: Post; to: Step; main: boolean; note?: string }) {
+  return <div className="next">
+    {note && <p id="progress" className="note">{note}</p>}
+    <a className={`button ${main ? 'main' : ''}`} href={`#/post/${post.id}/${to}`} aria-describedby={note ? 'progress' : undefined}>Next: {STEPS.find((s) => s.id === to)!.name.toLowerCase()}</a>
+  </div>
 }
 
 function FactList({ f }: { f: Facts }) {
@@ -205,7 +208,7 @@ function WriteStep({ post }: { post: Post }) {
   )
 }
 
-function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean }) {
+function Card({ post, place, next }: { post: Post; place: PlaceId; next?: PlaceId }) {
   const { file } = useFile(post)
   const { posts } = useSaved()
   const [why, setWhy] = useState('')
@@ -234,6 +237,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         {s.posted ? <Badge kind="good">Posted</Badge> : s.approved ? <Badge kind="info">Approved</Badge> : null}
       </div>
       {(s.approved || s.posted) && <button type="button" className="skip quiet" onClick={() => document.querySelector<HTMLAnchorElement>('.next a')?.focus()}>Skip to Post</button>}
+      {(s.approved || s.posted) && file && next && <button type="button" className="skip quiet" onClick={() => document.getElementById(`approve-${next}`)?.focus()}>Skip to {PLACE[next].short}</button>}
       {file && (!s.posted || s.posted.print === post.video.print) && <Video url={file.url} name={`${post.video.name} for ${short}`} onPlay={store.refresh} />}
       {e.title && <p className="title">{e.title}</p>}
       {e.text ? <p className="text">{e.text}</p> : <p className="note">No text</p>}
@@ -244,7 +248,7 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
         <p className="cleared" role="status">{s.cleared && !s.approved && !s.posted ? CLEARED[s.cleared] : ''}</p>
         {open && !again && (stuck
           ? <p className="note">Fix this first{words && <> in <a href={`#/post/${post.id}/write`}>Write</a></>}, or turn {short} off in <a href={`#/post/${post.id}/check`}>Check</a>.</p>
-          : file && <button type="button" className={`button ${main ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
+          : file && <button type="button" id={`approve-${place}`} className={`button ${place === next ? 'main' : ''}`} onClick={say}>Approve for {short}</button>)}
         {s.approved && !s.posted && <button type="button" className="quiet" onClick={() => { update(post.id, (p) => unapprove(p, place, now())); head.current?.focus() }}>Take back approval<span className="hidden"> for {short}</span></button>}
         <p role="alert" className="refused">{why}</p>
       </div>
@@ -254,14 +258,18 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
 
 function ApproveStep({ post }: { post: Post }) {
   const { file, moved } = useFile(post)
+  const { posts } = useSaved()
   const on = placesOn(post)
   const waiting = on.filter((p) => !post.spots[p].approved && !post.spots[p].posted)
-  const next = waiting.find((p) => !blockers(post, p).length)
+  const next = waiting.find((p) => !blockers(post, p).length && !twin(post, p, posts))
+  const note = !waiting.length ? undefined : on.some(p => post.spots[p].posted)
+    ? `You can approve ${list(waiting)} later.`
+    : `${on.length - waiting.length} of ${on.length} approved. You can approve the ${waiting.length === 1 ? 'other place' : 'others'} later.`
   return (
     <>
       {!file && (next || moved) && <Again post={post} main />}
-      {on.length ? <div className="cards">{on.map((p) => <Card key={p} post={post} place={p} main={p === next} />)}</div> : <p>No place is chosen. <a href={`#/post/${post.id}/check`}>Choose where to post</a></p>}
-      {waiting.length < on.length && <Next post={post} to="post" main={!next} />}
+      {on.length ? <div className="cards">{on.map((p) => <Card key={p} post={post} place={p} next={next} />)}</div> : <p>No place is chosen. <a href={`#/post/${post.id}/check`}>Choose where to post</a></p>}
+      {waiting.length < on.length && <Next post={post} to="post" main={!next} note={note} />}
     </>
   )
 }
