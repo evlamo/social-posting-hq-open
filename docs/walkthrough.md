@@ -71,7 +71,7 @@ On a phone the steps for Instagram and TikTok start with **Copy caption** if the
 
 If the approved text was changed after you copied it, the page says so once before it marks anything, so you can check what is on the site.
 
-The mark starts with today's date. To choose the day yourself, press **Change the day**, pick the day, then press **Save the day**. Your choice stays the same even if you load the backup in another time zone.
+The mark starts with today's date. To choose the day yourself, press **Change the day**, pick the day, then press **Save the day**. This version saves the calendar day, even if you load the backup in another time zone. [Reload older tabs before editing](troubleshooting.md) so they don't turn it back into a time.
 
 If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field while this tab is open, in case you mark it again. Nothing on the site is deleted.
 

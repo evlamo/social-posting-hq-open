@@ -46,6 +46,8 @@
 
 Saving in a tab left open on an older version can clear approvals if the new version skipped a repeated hashtag. Reload older tabs before editing, then check the words and approve again if needed.
 
+**A day I picked moved after a trip.** An older tab can save just a time instead of the calendar day, even when you edit a different post. That time can fall on another day in a different time zone. Reload the old tab, then use **Change the day** and **Save the day** to set the date again.
+
 **"The text of this post was changed in another tab or by a backup. Read it again first."** That happened just before you pressed. Nothing was approved. The card shows the new text now. When you were copying, it starts with "Not copied."
 
 **"That is too long to keep here."** A field holds up to 100,000 characters. What you pasted was not taken, and the field is as it was.
