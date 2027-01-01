@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { approve, choose, clip, expect, KEY, place, saved, settled, standIns, step, test, words } from './help.ts'
 
@@ -68,6 +69,34 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
     const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save the copy').click()])
     expect(readFileSync(await file.path(), 'utf8')).toBe('broken')
     expect(await page.locator('main').innerText()).toContain(`Look for ${file.suggestedFilename()}`)
+  })
+
+  test.describe('damaged list', () => {
+    test.use({ acceptDownloads: false })
+    test('both choices are readable after a refused copy', async ({ page }) => {
+      await page.goto('')
+      await page.evaluate((key) => localStorage.setItem(key, 'broken'), KEY)
+      await page.reload()
+      const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Save the copy').click()])
+      expect(await file.failure()).toBeTruthy()
+      await button(page, 'Delete the copy').click()
+      const dialog = page.getByRole('dialog')
+      const remove = dialog.getByRole('button', { name: 'Delete the copy' })
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme })
+        await expect(remove).toBeVisible()
+        // A transparent button with text the same color as the dialog can pass an automated scan.
+        const fill = await remove.evaluate((el) => getComputedStyle(el).backgroundColor)
+        expect.soft(fill).not.toBe('rgba(0, 0, 0, 0)')
+        await expect.soft(remove).not.toHaveCSS('color', fill, { timeout: 500 })
+        const scan = await new AxeBuilder({ page }).include('dialog[open]').withRules(['color-contrast']).analyze()
+        expect.soft(scan.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([])
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-delete-copy-${colorScheme}.png`, fullPage: true })
+      }
+      await button(page, 'Keep the copy').click()
+      expect(await page.evaluate((key) => localStorage.getItem(`${key}-unreadable`), KEY)).toBe('broken')
+      expect(await page.locator('main').innerText()).toContain(`Look for ${file.suggestedFilename()}`)
+    })
   })
 
   test('a mark records a decision, not a site visit', async ({ page }) => {

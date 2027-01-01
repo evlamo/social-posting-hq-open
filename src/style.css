@@ -94,7 +94,7 @@ main > .row ~ p:not(:empty), main > .row ~ .again { margin-top: 16px; }
 html:has(.trouble.stay) { scroll-padding-top: 160px; }
 .saving { position: fixed; z-index: 1; right: 8px; bottom: 8px; padding: 4px 10px; background: var(--ink); color: var(--paper); border-radius: 8px; pointer-events: none; }
 .trouble .row { margin-top: 12px; }
-.trouble .button { background: none; border-color: currentColor; }
+.trouble .button:not(.danger) { background: none; border-color: currentColor; }
 .trouble .quiet { color: inherit; }
 
 .start { max-width: 560px; padding-top: 8vh; }
