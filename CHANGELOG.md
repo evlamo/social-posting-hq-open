@@ -17,7 +17,7 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
 **Your data**
 
-- If your version of a post stays, you can still use other text from the backup. Before, it was dropped without a word.
+- If your version of a post stays, you can still use the text of the version in the backup. Before, it was dropped without a word. Text that was still waiting in a message in that backup is not shown.
 - When a backup or two tabs leave two marks for one place, the mark from the last edited version of the post counts. The other appears beside the post with its day, text and any file name or link saved with it.
 - The list and the Backup page warn that the browser can clear your list and show the last backup date recorded in this browser. The page asks the browser to keep the list.
 - A second copy of the page on one domain can have its own list. The name of the page, the link to its code, the folder and the name of the saved list are in `src/site.ts`. The name of the list is the same as before.

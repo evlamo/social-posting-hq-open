@@ -100,12 +100,10 @@
 
 **"This backup is damaged or was changed by hand."** Nothing was loaded and your list is as it was. If some posts in it can still be read, a button offers to load only those. Otherwise try an older backup.
 
-**"Kept the version from this browser."** The post in the backup was last edited at the same time or earlier. Open **Write** to see the other text or mark.
+**"Kept the version from this browser."** The post in the backup was last edited at the same time or earlier. Open **Write** to see the other text or mark. Text that was still waiting in a message when the backup was saved is not shown. It stays in the backup file.
 
 **"The version of the post in the backup changed last, so its mark counts."** The mark that was here is shown beside the post.
 
-**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The mark from the last edited version of the post counts, even if it has the earlier day. Compare both days before pressing **OK**. It deletes the other record from your list, with its day, text and link, and keeps the mark that counts.
-
-One **OK** can delete two such records for the same place if both days were corrected to the same date and the links match or both are blank. Loading a backup that has the record brings it back.
+**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The mark from the last edited version of the post counts, even if it has the earlier day. Compare both days before pressing **Delete this record**. It deletes the record in that message from your list, with its day, text and link, and keeps the mark that counts. If there are more such messages, the others stay. Loading a backup that has the record brings it back.
 
 **"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. If one is wrong, open the post and press **Mark as not posted**.

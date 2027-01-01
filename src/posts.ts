@@ -74,11 +74,12 @@ export const lastWords = (post: Post, all: Post[]) =>
 export const startFrom = (post: Post, last: Post, now: string): Post =>
   touch({ ...post, words: last.words, spots: Object.fromEntries(PLACES.map((p) => [p, { ...post.spots[p], on: last.spots[p].on, own: last.spots[p].own }])) as Post['spots'] }, now)
 
-const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text && a.mark?.at === b.mark?.at
+/** One name for each thing beside a post. Two marks can have the same day and link, so all that a mark says is in it. */
+export const asideKey = ({ what, place, text, mark }: Aside) => JSON.stringify([what, place, text, mark ? JSON.stringify(mark, Object.keys(mark).toSorted()) : null])
 /** Done with something that was kept beside the post. */
 export function dropAside(post: Post, a: Aside, now: string): Post {
   const { aside = [], ...rest } = post
-  const left = aside.filter((b) => !isAside(a, b))
+  const left = aside.filter((b) => asideKey(a) !== asideKey(b))
   return { ...rest, changed: now, ...(left.length ? { aside: left } : {}) }
 }
 /** Puts the kept text in its field. What was in the field is kept instead, so this can be turned back. */

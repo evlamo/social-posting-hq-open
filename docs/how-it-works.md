@@ -47,7 +47,7 @@ Check the link if a tab couldn't save and missed a second posting of the same vi
 
 After every join, `settle` runs, so an approval stays only if it matches the joined post exactly.
 
-A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no edit history. The last edited version of the post supplies the text and video. Ties go to this browser. Other text stays beside the post. A mark in just one version stays. If both have the same video, text and day, a missing link is filled in from the other mark. Different links, videos, texts or days leave two marks. The chosen version's mark counts, not necessarily the later posting.
+A post that was deleted in one tab stays if another tab has a change in it that was not saved yet, and the page says that it was kept. A backup has no edit history. The last edited version of the post supplies the text and video. Ties go to this browser. The other version's text stays beside the post. If this browser's version is used, text that was already beside the post in the backup is not taken over. A mark in just one version stays. If both have the same video, text and day, a missing link is filled in from the other mark. Different links, videos, texts or days leave two marks. The chosen version's mark counts, not necessarily the later posting.
 
 A tab holds the chosen file together with its fingerprint. The file is used for a post only while that fingerprint equals the one saved with the post. This is asked again at the moment of each action, from the newest saved list: play, approve, copy, save the video and mark as posted. A post whose video was changed in another tab or by a backup therefore asks for its file again.
 

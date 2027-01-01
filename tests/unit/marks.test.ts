@@ -98,6 +98,16 @@ describe('a mark beside the post', () => {
     const first = marksBeside(all).find((a) => a.mark?.at === DEC2)!
     expect(marksBeside(dropAside(all, first, LATER)).map((a) => a.mark?.at)).toEqual([DEC6])
   })
+  test.each(['', link('instagram', '71')])('two with the same day and link "%s" are told apart by what went out', (to) => {
+    const at = '2026-12-01T12:00:00.000Z'
+    const marks = [went('instagram', { at, link: to }), went('instagram', { at, link: to, words: 'Second' }), went('instagram', { at, link: to, print: B })].map((p) => beside('instagram', markOf(p, 'instagram')))
+    const all: Post = { ...now, aside: marks }
+    for (const gone of marks) {
+      // The button can hold the mark with its fields in another order than the saved list has them.
+      const turned = { ...gone, mark: Object.fromEntries(Object.entries(gone.mark!).toReversed()) as Mark }
+      expect(marksBeside(dropAside(all, turned, LATER))).toEqual(marks.filter((a) => a !== gone))
+    }
+  })
   test('one that waits beside the older version comes along', () => {
     const third = went('instagram', { at: LATER, words: 'Third' })
     expect(marksBeside(load(third, both)).map((a) => a.mark?.at).toSorted()).toEqual([DEC2, DEC6])

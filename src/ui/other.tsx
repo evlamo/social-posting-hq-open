@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PLACE } from '../limits.ts'
-import { type Aside, day, dropAside, type Post, swapAside } from '../posts.ts'
+import { type Aside, asideKey, day, dropAside, type Post, swapAside } from '../posts.ts'
 import { bringUp } from './kit.tsx'
 import { now, update } from './state.ts'
 
@@ -24,7 +24,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
         <p>What went out on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
-        <p>OK deletes this other record from your list{counts && ` and keeps the mark for ${day(counts.at)}`}.{link && ' Copy its link first if you still need it.'}</p>
+        <p><b>Delete this record</b> deletes only this other record from your list{counts && ` and keeps the mark for ${day(counts.at)}`}.{link && ' Copy its link first if you still need it.'}</p>
       </>
     )
   }
@@ -48,15 +48,15 @@ export function Others({ post, show }: { post: Post; show: (a: Aside) => boolean
   return (
     <div ref={box} className="others">
       {all.map((a) => {
-        const { what, place, text } = a
+        const { what, place } = a
         const words = what === 'title' || what === 'caption' || what === 'tags'
         const about = words ? <span className="hidden">, {FIELD[what]}{place && ` for ${PLACE[place].short}`}</span> : null
         return (
-          <div key={[what, place, text, a.mark?.at].join()} className="other" role="status">
+          <div key={asideKey(a)} className="other" role="status">
             <Said post={post} a={a} />
             <div className="row">
               {words && !(place && post.spots[place].posted) && <button type="button" className="button" onClick={() => act((p) => swapAside(p, a, now()))}>Use this one{about}</button>}
-              <button type="button" className={words ? 'quiet' : 'button'} onClick={() => act((p) => dropAside(p, a, now()))}>{words ? <>Delete this one{about}</> : 'OK'}</button>
+              <button type="button" className={words ? 'quiet' : 'button'} onClick={() => act((p) => dropAside(p, a, now()))}>{words ? <>Delete this one{about}</> : a.mark ? 'Delete this record' : 'OK'}</button>
             </div>
           </div>
         )
