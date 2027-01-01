@@ -9,19 +9,21 @@ Changes since the public 1.0.0 release. Lists and backups from 1.0.0 and 1.1.0 s
 - **Look around with a sample** opens a made-up post apart from your list. **Start from the last post** reuses words and places, not the video or approvals.
 - A wide video now gets a warning for TikTok. The checks explain conflicting limits and show fractions of a second just over a time limit.
 - **Write** shows which hashtags it adds. It skips tags already in the caption. An older approval that repeated a tag keeps the exact words until edited. The counts, approval, copy and repeat check use the same words.
-- After approving, press Tab for **Skip to Post**. You can still tab through the video controls.
+- A long title ends in dots when it won't fit in the field. Click in the field to edit the full title.
+- **Approve** shows how many places you approved when you stop partway. Press Tab for **Skip to Post**, or Tab again to skip to the next approval. The video controls still follow.
 
 **Post and keep a record**
 
-- If two posts were approved before either was marked, **Post** warns above the steps when the same video and words are already marked there. A second mark is refused.
+- If two posts were approved before either was marked, **Post** warns above the steps when the same video and words are already marked there. You can follow the steps or open the earlier post, but you can't mark it twice.
 - On a small touch screen, Instagram and TikTok start with the caption when there is one. For YouTube, open the site before copying the title and any description. Empty captions get no paste step.
-- A pasted link stays while you check another step. A refused link brings the reason into view. The page checks common forms of the same link and refuses profile links.
+- A pasted link stays while you check another step. A refused link brings the reason into view beside the field and gives it to screen readers. The page checks common forms of the same link and refuses profile links.
 - If you changed the approved text after pressing Copy, **Mark as posted** warns once before recording it. The page names the places still needing approval and points you to the new video if another tab changed it.
 - A marked post keeps its video. New marks include the file and post names. The list shows the days you made and marked each post. Use **Change the day** to choose a calendar day that stays put across time zones.
 
 **Saving and backups**
 
-- Downloads now ask you to look for the file. **Save a backup** alone does not confirm a download. Find the file and press **I have the file** to record the date.
+- Downloads now ask you to look for the file. Backup names include the time. Find the file and press **I have the file** to record the date. The list and **Backup** count posts changed since the file was made.
+- When you tap to delete a post, the delete button in the question stays off for half a second so a double tap can't say yes.
 - Tabs take turns saving. Reload older tabs before editing. Without Web Locks, changes stay in the tab and the page warns you. A slow save can show **Saving changes...**. On a normal close, queued typing can be recovered if there is room. A crash can still lose work. Simultaneous saves were tested in Chromium only.
 - Loading a backup can keep the other version's words beside a post. If there are two different marks for one place, the version edited last supplies the mark that counts. The other stays beside it until you choose **Delete this record**.
 - A second copy of the page can have its own list. Set the list name in `src/site.ts`.

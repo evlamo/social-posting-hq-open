@@ -45,7 +45,9 @@ Press **Next: approve**.
 
 Each card is one post: the video and the exact text that will be copied, line breaks and hashtags included. Read it, then press **Approve for Instagram**, and so on.
 
-The approval covers the exact words that will be copied and that exact file. If either changes, approve again. Changing it back doesn't restore the approval. With a keyboard, press Tab after approving to reach **Skip to Post**, then Enter to focus **Next: post**. Tab again instead to reach the player.
+The approval covers the exact words that will be copied and that exact file. If either changes, approve again. Changing it back doesn't restore the approval. You can approve the other places later.
+
+With a keyboard, press Tab after approving to reach **Skip to Post**, then Enter to focus **Next: post**. If another place is ready to approve, press Tab twice after approving, then Enter to jump to its button. Keep tabbing past the shortcuts to reach the player.
 
 Changed your mind? Press **Take back approval**.
 
@@ -102,7 +104,7 @@ If you change a post's video in one tab, the other one asks you to choose that v
 
 Open **Backup** and press **Save a backup**. This asks the browser for one JSON file with your text, approvals and links, not the videos. Look in your downloads for the name on screen. Check that it is the new file, not an older one with a similar name, before clearing browser data or deleting posts.
 
-Only then press **I have the file**. The list and **Backup** show the date of the request you confirmed. Without that press, the last backup is unconfirmed, even if an older version recorded a date. Loading a file doesn't set the date.
+Only then press **I have the file**. The list and **Backup** show the date of the request you confirmed. They count posts added or edited since the time in that file, even before you pressed the button. Without that press, the last backup is unconfirmed, even if an older version recorded a date. Loading a file doesn't set the date.
 
 Your list lives in this one browser. Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no.
 
