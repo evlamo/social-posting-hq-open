@@ -63,8 +63,10 @@ export class Tab {
   /** A later request in another tab, or deleting the list, cancels this confirmation. */
   readonly confirm = (at: string) => this.run(() => {
     const ask = this.request
-    if (!ask || ask.at !== at || !this.store.refresh() || !this.store.get().posts.length || this.store.receipt() !== ask.id) return false
-    return this.store.receipt(`confirmed:${at}`) === `confirmed:${at}`
+    if (!ask || ask.at !== at || !this.store.refresh() || !this.store.get().posts.length) return 'failed'
+    const current = this.store.receipt()
+    if (current !== ask.id) return current ? 'newer' : 'failed'
+    return this.store.receipt(`confirmed:${at}`) === `confirmed:${at}` ? 'confirmed' : 'failed'
   })
 
   private draw = () => {

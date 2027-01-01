@@ -94,7 +94,7 @@ test('a post can be backed up, deleted and brought back', async ({ page }) => {
   await approve(page, 'Instagram')
   await page.getByRole('link', { name: 'Backup' }).click()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a backup' }).click()])
-  expect(file.suggestedFilename()).toMatch(/^social-posting-hq-backup-\d{4}-\d\d-\d\d\.json$/)
+  expect(file.suggestedFilename()).toMatch(/^hq-backup-\d{4}-\d\d-\d\d-\d{6}-\d{3}\.json$/)
   const path = await file.path()
   const before = await saved(page)
   await page.getByRole('button', { name: 'Delete everything' }).click()

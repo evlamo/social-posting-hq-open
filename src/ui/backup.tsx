@@ -1,17 +1,26 @@
 import { useState } from 'react'
 import { broughtBack, keptHere, markNews, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
 import { PLACE } from '../limits.ts'
-import { day, nameOf, type Post } from '../posts.ts'
+import { dateOf, day, nameOf, type Post } from '../posts.ts'
 import { Ask, Heading, PickFile } from './kit.tsx'
-import { askToKeep, newest, now, removeAll, requested, saveFile, store, useSaved } from './state.ts'
+import { askToKeep, newest, now, removeAll, saveFile, store, useSaved } from './state.ts'
 
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+const shortDay = (at: string) => day(at, new Date(at).getFullYear() !== new Date().getFullYear())
+
+function filename(at: string) {
+  const time = new Date(at).toTimeString().slice(0, 8).replaceAll(':', '')
+  return `hq-backup-${dateOf(at)}-${time}-${at.slice(20, 23)}.json`
+}
 
 /** Only the person who checked the file can confirm it. */
 export function LastBackup() {
+  const { posts } = useSaved()
   const at = store.backup()
   if (store.unconfirmed()) return 'The last backup was not confirmed.'
-  return at ? `Last confirmed backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'This browser has no record of a backup.'
+  if (!at) return 'No backup confirmed in this browser yet.'
+  const changed = posts.filter(p => p.changed > at).length
+  return `Last confirmed backup from this browser: ${shortDay(at)}.${changed ? ` ${many(changed, 'post')} changed since.` : ''}`
 }
 
 type Marks = ReturnType<typeof broughtBack>
@@ -30,8 +39,9 @@ export function Backup() {
   const [part, setPart] = useState<{ posts: Post[]; left: number } | null>(null)
   const [marks, setMarks] = useState(NONE)
   const [newer, setNewer] = useState<string[]>([])
-  const [pending, setPending] = useState('')
-  const say = (good: string, bad = '') => { setPending(''); setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
+  const [pending, setPending] = useState<{ at: string; tracked: boolean } | null>(null)
+  if (pending && !posts.length) setPending(null)
+  const say = (good: string, bad = '') => { setPending(null); setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
 
   const take = async (from: Post[], left = 0) => {
     let text = ''
@@ -66,30 +76,34 @@ export function Backup() {
     <>
       <Heading title="Backup">Backup</Heading>
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
-      <p>{posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari may do it after 7 days without a visit.</p>
+      <p>{!pending && posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari may do it after 7 days without a visit.</p>
       <div className="row">
         {posts.length > 0 && <button type="button" className="button main" onClick={async () => {
           say('')
-          let count = 0
           let at = ''
-          const name = `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`
           const tracked = await store.download((all) => {
             at = now()
-            count = all.length
-            saveFile(new Blob([pack(all, at)], { type: 'application/json' }), name)
+            saveFile(new Blob([pack(all, at)], { type: 'application/json' }), filename(at))
             return at
           })
-          if (!count) { say('', 'There are no posts left to back up.'); return }
+          if (!at) { say('', 'There are no posts left to back up.'); return }
           askToKeep()
-          say(`${many(count, 'post')}. ${requested(name)} Check that it is the new file before clearing this browser.`, tracked ? '' : 'The last backup was not confirmed. This browser could not record the request.')
-          setPending(at)
+          setPending({ at, tracked })
         }}>Save a backup</button>}
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
       </div>
-      <p role="status">{said}</p>
-      {pending && !!posts.length && <button type="button" className="button" onClick={async () => {
-        const kept = await store.confirm(pending)
-        say('You confirmed that you have the file.', kept ? '' : 'The backup date was not saved.')
+      <p role="status">{pending ? <>
+        One step left. Look for this file in your downloads:
+        <b className="backup-file">{filename(pending.at)}</b>
+        {pending.tracked
+          ? <>Then press <b>I have the file</b> to record {shortDay(pending.at)} as your last backup date.</>
+          : 'This browser cannot record the date. Keep the file before clearing this browser.'}
+      </> : said}</p>
+      {pending && <button type="button" className="button" onClick={async () => {
+        const result = await store.confirm(pending.at)
+        if (pending.tracked && result === 'newer') say('', 'A newer backup was requested in another tab, so the date for this file was not saved.')
+        else if (result === 'confirmed') say('You confirmed that you have the file.')
+        else say('', 'This browser could not record the backup date. Keep the file.')
       }}>I have the file</button>}
       {MARKS.map(([kind, what]) => marks[kind].length > 0 && (
         <div key={kind} className="again">
