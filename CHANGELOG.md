@@ -10,11 +10,11 @@ Changes since the public 1.0.0 release. Lists and backups from 1.0.0 and 1.1.0 s
 - A wide video now gets a warning for TikTok. The checks explain conflicting limits and show fractions of a second just over a time limit.
 - **Write** shows which hashtags it adds. It skips tags already in the caption. An older approval that repeated a tag keeps the exact words until edited. The counts, approval, copy and repeat check use the same words.
 - A long title ends in dots when it won't fit in the field. Click in the field to edit the full title.
-- **Approve** shows how many places you approved when you stop partway. Press Tab for **Skip to Post**, or Tab again to skip to the next approval. The video controls still follow.
+- **Approve** counts places already approved or posted when you stop partway. For a repeat, it names the place that needs different text. Press Tab for **Skip to Post**, or Tab again to skip to the next approval. The video controls still follow.
 
 **Post and keep a record**
 
-- If two posts were approved before either was marked, **Post** warns above the steps when the same video and words are already marked there. You can follow the steps or open the earlier post, but you can't mark it twice.
+- If two posts were approved before either was marked, **Post** warns above the steps when the same video and words are already marked there. You can follow the steps or jump to the marked place on the earlier post, but you can't mark it twice.
 - On a small touch screen, Instagram and TikTok start with the caption when there is one. For YouTube, open the site before copying the title and any description. Empty captions get no paste step.
 - A pasted link stays while you check another step. A refused link brings the reason into view beside the field and gives it to screen readers. The page checks common forms of the same link and refuses profile links.
 - If you changed the approved text after pressing Copy, **Mark as posted** warns once before recording it. The page names the places still needing approval and points you to the new video if another tab changed it.

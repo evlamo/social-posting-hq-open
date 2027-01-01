@@ -261,10 +261,14 @@ function ApproveStep({ post }: { post: Post }) {
   const { posts } = useSaved()
   const on = placesOn(post)
   const waiting = on.filter((p) => !post.spots[p].approved && !post.spots[p].posted)
-  const next = waiting.find((p) => !blockers(post, p).length && !twin(post, p, posts))
-  const note = !waiting.length ? undefined : on.some(p => post.spots[p].posted)
-    ? `You can approve ${list(waiting)} later.`
-    : `${on.length - waiting.length} of ${on.length} approved. You can approve the ${waiting.length === 1 ? 'other place' : 'others'} later.`
+  const repeats = waiting.filter(p => twin(post, p, posts))
+  const next = waiting.find(p => !blockers(post, p).length && !repeats.includes(p))
+  const posted = on.some(p => post.spots[p].posted)
+  const count = `${on.length - waiting.length} of ${on.length} approved${posted ? ' or posted' : ''}.`
+  const later = posted ? list(waiting) : waiting.length === 1 ? 'the other place' : 'the others'
+  const note = !waiting.length ? undefined : repeats.length
+    ? `${count} To approve for ${list(repeats)}, change the text first.`
+    : `${count} You can approve ${later} later.`
   return (
     <>
       {!file && (next || moved) && <Again post={post} main />}
@@ -376,7 +380,10 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   }
   if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
   const earlier = twin(post, place, posts)
-  const warning = earlier && <p className="again" role="status">{repeat(place, earlier.spots[place].posted!)} Check before posting again.</p>
+  const warning = earlier && <p className="again repeat" role="status">
+    <b>{repeat(place, earlier.spots[place].posted!)}</b> You can't mark it again.{' '}
+    <a href={`#/post/${earlier.id}/post/${place}`}>View the earlier post</a>
+  </p>
   if (moved) return <>{warning}<Again post={post} /></>
   const approved = exact(post, place)
   const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
@@ -421,7 +428,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         <li>{field}</li>
         <li>
           <button type="submit" className="button main" disabled={!!earlier} aria-describedby={earlier ? reason : undefined}>Mark as posted</button>
-          {earlier && <p className="note" id={reason}>Already marked for {short}. <a href={`#/post/${earlier.id}/post`}>View the earlier post</a></p>}
+          {earlier && <p className="note" id={reason}>Already marked for {short}.</p>}
           {error}
         </li>
       </ol>
@@ -429,12 +436,18 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   )
 }
 
-function PostStep({ post }: { post: Post }) {
+function PostStep({ post, mark }: { post: Post; mark?: PlaceId }) {
   const on = placesOn(post)
   const ready = on.find((p) => post.spots[p].approved && !post.spots[p].posted)
-  const [picked, setPicked] = useState<PlaceId | null>(null)
-  const open = picked ?? ready ?? on[0]
+  const [picked, setPicked] = useState<PlaceId | null>(mark ?? null)
+  const open = picked && on.includes(picked) ? picked : ready ?? on[0]
   const heads = useRef<Partial<Record<PlaceId, HTMLButtonElement | null>>>({})
+  useEffect(() => {
+    if (!mark) return
+    const heading = heads.current[mark]
+    heading?.focus({ preventScroll: true })
+    heading?.scrollIntoView({ block: 'center' })
+  }, [mark])
   const show = (place: PlaceId) => { setPicked(place); heads.current[place]?.focus() }
   /** After one is posted, the next approved one opens. */
   const finish = (place: PlaceId) => show(on.find((p) => p !== place && post.spots[p].approved && !post.spots[p].posted) ?? place)
@@ -471,7 +484,7 @@ function PostStep({ post }: { post: Post }) {
   )
 }
 
-export function PostPage({ post, step }: { post: Post; step: Step }) {
+export function PostPage({ post, step, mark }: { post: Post; step: Step; mark?: PlaceId }) {
   const name = nameOf(post)
   const here = STEPS.find((s) => s.id === step)!
   const [why, setWhy] = useState('')
@@ -486,7 +499,7 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       {step === 'check' && <CheckStep post={post} />}
       {step === 'write' && <WriteStep post={post} />}
       {step === 'approve' && <ApproveStep post={post} />}
-      {step === 'post' && <PostStep post={post} />}
+      {step === 'post' && <PostStep post={post} mark={mark} />}
       <div className="end">
         <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
           text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you marked as posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}

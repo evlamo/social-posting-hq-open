@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { PLACES } from '../limits.ts'
 import { NAME, REPO } from '../site.ts'
 import { Backup } from './backup.tsx'
 import { Home } from './home.tsx'
@@ -62,9 +63,12 @@ function Screen({ path }: { path: string }) {
   const { posts } = useSaved()
   if (path === '/limits') return <Limits />
   if (path === '/backup') return SAMPLE ? <><Heading title="Backup">Backup</Heading><p>There is nothing to back up here. With your own posts, you can request a file with your text, approvals and links, then load it again.</p></> : <Backup />
-  const [, id, step] = /^\/post\/([\w-]+)\/(\w+)$/.exec(path) ?? []
+  const [, id, step, mark] = /^\/post\/([\w-]+)\/(\w+)(?:\/(\w+))?$/.exec(path) ?? []
   const post = posts.find((p) => p.id === id)
-  if (post && STEPS.some((s) => s.id === step)) return <PostPage key={`${id}/${step}`} post={post} step={step as Step} />
+  const place = PLACES.find(p => p === mark)
+  if (post && STEPS.some((s) => s.id === step) && (!mark || (step === 'post' && place))) {
+    return <PostPage key={path} post={post} step={step as Step} mark={place} />
+  }
   if (path !== '/') return <><Heading title="Not found">That post is not here</Heading><p>It may have been deleted, or made in another browser.</p><p><a href="#/">See all posts</a></p></>
   return SAMPLE && !posts.length ? <SampleStart /> : <Home />
 }

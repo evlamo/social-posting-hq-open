@@ -165,7 +165,8 @@ for (const width of [1366, 390]) test.describe(`last steps at ${width}`, () => {
     const link = page.getByRole('link', { name: 'View the earlier post' })
     await expect(link).toBeVisible({ timeout: 1200 })
     await link.click()
-    expect(page.url()).toBe(first)
+    await expect(page).toHaveURL(`${first}/instagram`)
+    await expect(button(page, 'Instagram Reels')).toBeFocused()
     await expect(button(page, 'Change the day')).toBeVisible()
   })
 

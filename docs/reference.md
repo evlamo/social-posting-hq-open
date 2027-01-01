@@ -72,7 +72,7 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 - An approval covers the exact title, text and file that will be handed over. An edit that leaves them unchanged can keep it. **Write** points out older approvals that repeat a tag after the caption. The counts and **Copy** include that repeat until the text is edited or the approval is taken back.
 - Before approval, the card warns if another post is marked for the same file and place. With the same text it blocks approval; with different text it shows the day. A mark kept beside a post gives no warning on the card.
 - The page needs your video to approve. After a reload, choose it again first.
-- If another matching post is marked after approval, **Post** shows its day before any steps. The steps stay available, but **Mark as posted** is off. **View the earlier post** opens the post with the mark.
+- If another matching post is marked after approval, **Post** shows its day before any steps. The steps stay available, but **Mark as posted** is off. **View the earlier post** opens the marked place and moves keyboard focus to its name.
 - Nothing can be marked as posted without an approval.
 - While a mark counts, you can't mark that post again for that place, or mark the same video and text there from another post. A mark kept beside a post blocks neither.
 - Marking a place fixes its posted text and hides **Change the video**. For another file the page offers a new post. A backup can still pair a post with a mark for a different video.
