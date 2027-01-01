@@ -1,6 +1,6 @@
 /** Puts two versions of one post together, field by field. What cannot be in the post twice is kept beside it, and the page says so. */
 import { PLACES, type PlaceId } from './limits.ts'
-import { type Aside, dateOf, type Mark, newPost, type Post, same, settle, type Spot, wordsFor } from './posts.ts'
+import { type Aside, calendarDay, dateOf, type Mark, newPost, type Post, same, settle, type Spot, wordsFor } from './posts.ts'
 import type { Words } from './text.ts'
 
 const FIELDS = ['title', 'caption', 'tags'] as const
@@ -13,8 +13,8 @@ const full = (use: Mark, other: Mark): Mark => {
 }
 /** Whether two marks tell of one posting. On another day, or with a link of its own, it went out twice. */
 export const once = (a: Mark, b: Mark) => same(a, b) && dateOf(a.at) === dateOf(b.at) && (!a.link || !b.link || a.link === b.link)
-/** `setDay` writes noon for an earlier day. A mark with any other time was made at that moment, so it can be a second posting. */
-const putRight = (at: string) => new Date(`${dateOf(at)}T12:00:00`).getTime() === new Date(at).getTime()
+/** Earlier versions used local noon for a correction. Keep recognizing those when joining edits. */
+const putRight = (at: string) => calendarDay(at) || new Date(`${dateOf(at)}T12:00:00`).getTime() === new Date(at).getTime()
 /** A mark that does not count, kept beside the post as it was. */
 const beside = (place: PlaceId, mark: Mark): Aside => ({ what: 'posted', place, text: mark.link, mark })
 const withAside = (post: Post, all: Aside[]): Post => {

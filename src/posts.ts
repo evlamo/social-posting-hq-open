@@ -122,9 +122,12 @@ export function twin(post: Post, place: PlaceId, all: Post[]) {
 export const postedBefore = (post: Post, place: PlaceId, all: Post[]) =>
   all.find((p) => p.id !== post.id && p.spots[place].posted?.print === post.video.print)
 
-export const day = (iso: string, year = true) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}) })
-/** The day on this device's calendar, the way a date field writes it. */
-export const dateOf = (iso: string) => new Date(iso).toLocaleDateString('en-CA')
+/** A chosen day has no time zone. Older marks and the moment of a click use this device's calendar. */
+export const calendarDay = (s: string) => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s)
+export const dateOf = (iso: string) => calendarDay(iso) ? iso : new Date(iso).toLocaleDateString('en-CA')
+export const day = (iso: string, year = true) => new Date(iso).toLocaleDateString('en-US', {
+  month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), ...(calendarDay(iso) ? { timeZone: 'UTC' } : {}),
+})
 
 export function approve(post: Post, place: PlaceId, all: Post[], fileHere: boolean, now: string): Outcome {
   const s = post.spots[place]
@@ -210,11 +213,10 @@ export function addLink(post: Post, place: PlaceId, rawLink: string, all: Post[]
 export function setDay(post: Post, place: PlaceId, to: string, now: string): Outcome {
   const { posted } = post.spots[place]
   if (!posted) return no(`Mark the ${PLACE[place].short} post as posted first.`)
-  const noon = new Date(`${to}T12:00:00`)
-  if (Number.isNaN(noon.getTime()) || dateOf(noon.toISOString()) !== to || noon.getFullYear() < 2000) return no('Choose a day first.')
+  if (!calendarDay(to) || to < '2000-01-01') return no('Choose a day first.')
   if (to > dateOf(now)) return no('That day has not come yet.')
-  if (to === dateOf(posted.at)) return { ok: true, post }
-  return { ok: true, post: { ...withSpot(post, place, { posted: { ...posted, at: to === dateOf(now) ? now : noon.toISOString() } }), changed: now } }
+  if (to === posted.at) return { ok: true, post }
+  return { ok: true, post: { ...withSpot(post, place, { posted: { ...posted, at: to } }), changed: now } }
 }
 
 /** Takes back a mark made by mistake. The approval stays only if the text and file are still the same. */
@@ -258,7 +260,7 @@ export function wentAs(post: Post, place: PlaceId): string {
 /** One line about a post for the list: its file, when it was made here, and what went out where on which day. */
 export function about(post: Post, now: string): string {
   const out = PLACES.flatMap((p) => { const { posted } = post.spots[p]; return posted ? [{ p, at: posted.at }] : [] })
-  const year = [post.made, ...out.map((o) => o.at)].some((at) => new Date(at).getFullYear() !== new Date(now).getFullYear())
+  const year = [post.made, ...out.map((o) => o.at)].some((at) => dateOf(at).slice(0, 4) !== dateOf(now).slice(0, 4))
   return [
     nameOf(post) === post.video.name ? '' : post.video.name,
     `made ${day(post.made, year)}`,

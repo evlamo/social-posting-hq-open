@@ -1,7 +1,7 @@
 import type { Facts } from './checks.ts'
 import { joinBackup, once } from './join.ts'
 import { type PlaceId, PLACES } from './limits.ts'
-import { type Aside, type Mark, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
+import { type Aside, calendarDay, type Mark, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
 import { NAME } from './site.ts'
 import { LONGEST, LONGEST_LINK, type Words } from './text.ts'
 
@@ -39,8 +39,13 @@ const mark = (v: unknown, place: PlaceId): Mark => {
   // A link is shown as something to press, so it has to pass the same check as a pasted one.
   const link = readLink(place, str(rec(v).link, LONGEST_LINK))
   if ('why' in link) throw new Bad()
-  const { file, name } = rec(v)
-  return { ...seal(v), link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
+  const { file, name, at } = rec(v)
+  const saved = seal(v)
+  if (typeof at === 'string' && at.length === 10) {
+    if (!calendarDay(at)) throw new Bad()
+    saved.at = at
+  }
+  return { ...saved, link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
 }
 const spot = (v: unknown, place: PlaceId): Spot => {
   const r = rec(v)
