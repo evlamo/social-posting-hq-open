@@ -68,6 +68,7 @@ test('after a reload it asks for the video again, and knows a different one', as
   await words(page)
   await step(page, 'Approve')
   await approve(page, 'Instagram')
+  await expect(page.getByRole('region', { name: 'Instagram Reels' })).toContainText('Approved')
   await page.reload()
   await expect(page.getByText('This page does not keep your video.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Approve for YouTube' })).toHaveCount(0)

@@ -41,6 +41,9 @@ for (const first of ['Mark as posted', 'Delete this record']) test(`overlapping 
     await other.getByRole('button', { name: second }).click()
     const locks = await other.evaluate(() => navigator.locks.query())
     queued = !!locks.pending?.some((l) => l.name === KEY)
+    await expect(other.getByText('Saving changes...')).toBeVisible()
+    await expect(other.getByRole('button', { name: second })).toBeVisible()
+    await expect(other.getByText(/^Marked as posted /)).toHaveCount(0)
   } finally { resume() }
   await click
   await other.evaluate((key) => navigator.locks.request(key, () => {}), KEY)

@@ -52,6 +52,7 @@ test('the list and the backup page say where the list lives and when it was last
   await page.getByRole('link', { name: 'Backup', exact: true }).click()
   await page.getByRole('button', { name: 'Delete everything' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click()
+  await expect(page.getByText('Everything was deleted.')).toBeVisible()
   await choose(page)
   await list(page)
   await expect(page.locator('main')).toContainText('No backup date recorded in this browser.')

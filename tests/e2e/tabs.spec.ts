@@ -97,6 +97,7 @@ test('an approval never lands on a video or a text that this screen did not show
   // The screen now shows the new text, so a second press is a real yes to it.
   await expect(region(page)).toContainText('Words nobody approved.')
   await approve(page, 'Instagram')
+  await expect(region(page).getByText('Approved', { exact: true })).toBeVisible()
   expect((await spot(page)).approved.text).toContain('Words nobody approved.')
 
   await useOther(other)
@@ -323,6 +324,7 @@ test('text typed in two tabs: the last words win, and an approval in the other t
   await approve(other, 'Instagram')
   await expect.poll(async () => (await spot(page)).approved).not.toBeNull()
   await page.getByLabel('Caption', { exact: true }).fill('Typed on the older screen.')
+  await expect(page.getByText('Saving changes...')).toHaveCount(0)
   expect((await spot(page)).approved).toBeNull()
   await expect(region(other)).toContainText('Typed on the older screen.')
   await expect(region(other)).toContainText('The text changed, so the approval was cleared.')
@@ -347,6 +349,7 @@ test('a new video chosen here does not replace the one that another tab just mar
   await deaf(page)
   await ready(page)
   await approve(page, 'Instagram')
+  await expect(region(page).getByText('Approved', { exact: true })).toBeVisible()
   const first = (await spot(page)).approved.print
   await step(page, 'Check')
   const other = await second(page)

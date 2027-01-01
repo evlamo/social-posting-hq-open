@@ -40,6 +40,7 @@ test('a saved list that cannot be read is offered as a file, not thrown away', a
   expect(file.suggestedFilename()).toBe('social-posting-hq-unreadable.txt')
   await page.getByRole('button', { name: 'Delete the copy' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete the copy' }).click()
+  await expect(page.getByText('could not be read')).toHaveCount(0)
   await page.reload()
   await expect(page.getByText('could not be read')).toHaveCount(0)
 })
