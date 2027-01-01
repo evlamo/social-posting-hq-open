@@ -29,7 +29,7 @@ Press **Next: write**.
 
 ![The Write screen, with the text on the left and the counts for each place on the right.](images/write.png)
 
-Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit. Under the hashtags you see what they become: `mill lane` is two hashtags, `#mill` and `#lane`. One that is in your caption already is not added again.
+Type the title, caption and hashtags once. Only YouTube uses the title. The counts change as you type and show each place's own limit. Under the hashtags you see what they become: `mill lane` is two hashtags, `#mill` and `#lane`. A new approval never adds a tag from the field if the caption already has it. An older approval may include it twice. **Write** names the places that keep the older wording and counts both copies. Editing those words ends the exception.
 
 Want other words in one place? Press **Change for Instagram**, **Change for YouTube** or **Change for TikTok**. That place now has its own text, starting from a copy of yours. **Use the shared text** throws the separate text away.
 
@@ -45,7 +45,7 @@ Press **Next: approve**.
 
 Each card is one post: the video and the exact text that will be copied, line breaks and hashtags included. Read it, then press **Approve for Instagram**, and so on.
 
-The approval is for that exact text and that exact file. If either changes later, the approval goes away and the page says so. Changing it back doesn't bring the approval back. Press **Approve** again.
+The approval covers the exact words that will be copied and that exact file. If either changes, approve again. Changing it back doesn't restore the approval. With a keyboard, press Tab after approving to reach **Skip to Post**, then Enter to focus **Next: post**. Tab again instead to reach the player.
 
 Changed your mind? Press **Take back approval**.
 
@@ -57,19 +57,19 @@ Press **Next: post**.
 
 The page doesn't post for you. Do these steps for each place:
 
-1. Press **Save the video**. You get the same file you chose, named after your post. Skip this if you still have the video.
-2. Press **Copy caption**.
-3. Press **Open Instagram** or **Open TikTok**. It opens in a new tab. Sign in there as you always do, add the video, paste the text and post it.
+1. If you need a copy, press **Save the video**. This asks the browser to download the same file, named after the post. Look for the new file before you continue.
+2. Press **Copy caption** if there is a caption.
+3. Press **Open Instagram** or **Open TikTok**. Instagram opens its home page. Choose **Create**, then **Post**. Add the video, paste any caption and post it.
 4. Once it is posted, copy its link and paste it under **Link to the post**. You can leave this empty and add it later.
 5. Press **Mark as posted**. The next approved place opens.
 
-YouTube has two texts, so there you open the site first. Then press **Copy title**, paste it, come back, and do the same with **Copy description**.
+YouTube needs a title. Open the site first, press **Copy title** and paste it. If you wrote a description, come back and do the same with **Copy description**.
 
-On a phone the steps for Instagram and TikTok start with **Copy caption**, and then name the app to open. If you don't have the app, there is a link to the site.
+On a phone the steps for Instagram and TikTok start with **Copy caption** if there is text. Use the app or the link to the site.
 
 If the approved text was changed after you copied it, the page says so once before it marks anything, so you can check what is on the site.
 
-The mark gets today's date. If you posted it on another day, press **Change the day** and choose the real one.
+The mark starts with today's date. To choose the day yourself, press **Change the day**, pick the day, then press **Save the day**. Your choice stays the same even if you load the backup in another time zone.
 
 If you marked one by mistake, open it and press **Mark as not posted**. The mark goes away, and the link with it. The link stays in the field while this tab is open, in case you mark it again. Nothing on the site is deleted.
 
@@ -100,9 +100,11 @@ If you change a post's video in one tab, the other one asks you to choose that v
 
 ## Keep a backup
 
-Your list lives in this one browser. It is gone if you clear your browsing data, and Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no. Under the list and on **Backup**, the date is for the last backup saved from this browser. Loading a file doesn't set it.
+Open **Backup** and press **Save a backup**. This asks the browser for one JSON file with your text, approvals and links, not the videos. Look in your downloads for the name on screen. Check that it is the new file, not an older one with a similar name, before clearing browser data or deleting posts.
 
-Open **Backup** and press **Save a backup**. You get one small file with your text, approvals and links. Your videos are not in it.
+Only then press **I have the file**. The list and **Backup** show the date of the request you confirmed. Without that press, the last backup is unconfirmed, even if an older version recorded a date. Loading a file doesn't set the date.
+
+Your list lives in this one browser. Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no.
 
 To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. New posts join your list. For a post in both lists, the last edited version stays. Open **Write** to see other text from the two versions.
 

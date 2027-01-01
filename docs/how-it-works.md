@@ -16,7 +16,7 @@ video file
 | File | What is in it |
 |---|---|
 | `src/site.ts` | The name, the address of the code, the folder, and the name the list is saved under |
-| `src/limits.ts` | Every platform limit, its source and the date. Also names, upload pages and link rules |
+| `src/limits.ts` | Every platform limit, its source and the date. Also names, site links and link rules |
 | `src/text.ts` | Putting the text together, reading hashtags, counting |
 | `src/checks.ts` | The checks and the live counts |
 | `src/posts.ts` | All rules about approval and posting, as plain functions |
@@ -31,9 +31,9 @@ video file
 
 ## Approval
 
-Approving stores the title, the text, the file's fingerprint and the time. Every change to a post passes through `settle`, which builds the exact text again and compares all three. If anything differs, the approval is dropped and the reason is kept for the screen.
+Approval records the title, text, file fingerprint and time. New approvals also record `single: true` so they never switch to the older rule for repeating hashtags. `exact` in `src/posts.ts` supplies the words for counts, approval, copying and repeat checks. For an older approval, `settle` accepts the old spelling only if it matches the approval and the fields haven't been edited.
 
-`markPosted` runs `settle` again, then refuses if there is no approval, if the place is already marked, if another post with the same file and text is marked there, or if the link is not from that site or is used elsewhere. The copy buttons read from the stored approval, not from the text fields, and look at the saved list again when they are pressed, so what is copied is what is approved at that moment.
+`markPosted` runs `settle` again, then refuses if there is no approval, if the place is already marked, if another post with the same file and text is marked there, or if the link is not from that site or is used elsewhere. The copy buttons use the same text and check the saved list again when pressed.
 
 These checks use the marks that count, not the notes beside a post. A second tab checks the saved list again before marking. If it can't save, it can have a mark of its own.
 
@@ -82,6 +82,10 @@ Playlist formats are left out on purpose, because a playlist can point to other 
 The page counts UTF-16 units, the way JavaScript does. TikTok's documents name the same way. Instagram and YouTube don't say how they count, and this way is never lower than counting whole characters. An emoji therefore counts as 2 or more.
 
 ## Saving
+
+The browser receives a download request, not a check that the file exists. A backup request leaves an ID, not a date. **I have the file** records the date only if the request still matches. A newer request in another tab or **Delete everything** cancels the old confirmation button's effect.
+
+**Change the day** writes `YYYY-MM-DD`. Older timestamps use the calendar of the device reading them, because the original time zone isn't in the record.
 
 The list is one JSON text in `localStorage`, in the same form as a backup. A browser has one such storage for a whole domain, so two copies on one domain need two names. The name is `STORE` in `src/site.ts`. It is typed there and does not come from the folder, so a page that moves to another folder still finds its list. The web version keeps the name it had from the start. The reader checks field types and limits, not whether the text is true.
 

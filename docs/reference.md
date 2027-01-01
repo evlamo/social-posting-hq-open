@@ -69,9 +69,10 @@ Spaces and empty lines at the start and end are removed. Line breaks inside the 
 
 ## Approval rules
 
-- An approval covers the exact title, text and file. Any difference clears it.
+- An approval covers the exact title, text and file that will be handed over. An edit that leaves them unchanged can keep it. **Write** points out older approvals that repeat a tag after the caption. The counts and **Copy** include that repeat until the text is edited or the approval is taken back.
 - Before approval, the card warns if another post is marked for the same file and place. With the same text it blocks approval; with different text it shows the day. A mark kept beside a post gives no warning on the card.
 - The page needs your video to approve. After a reload, choose it again first.
+- If another matching post is marked after approval, **Post** shows its day before any steps. The steps stay available, but **Mark as posted** refuses the repeat.
 - Nothing can be marked as posted without an approval.
 - While a mark counts, you can't mark that post again for that place, or mark the same video and text there from another post. A mark kept beside a post blocks neither.
 - Marking a place fixes its posted text and hides **Change the video**. For another file the page offers a new post. A backup can still pair a post with a mark for a different video.
@@ -102,7 +103,7 @@ Paste a link to one post on that site's own pages, not a front page, upload page
 | Typing still waiting to save when you leave | A separate copy in this browser, if there is room | Until the page saves it or the browser clears it |
 | The video | This tab only | Until you close or reload the tab |
 | The sample to look around with | This tab only, apart from your posts | Until you close the tab |
-| Backups | Your downloads folder | Until you delete them |
+| Backup files | Wherever the browser saves the download, if allowed | Check for the new file before deleting any posts |
 
 A backup is a JSON file you can open in a text editor. It is not encrypted. The page refuses files with a newer backup format. The largest it will read is 50 MB.
 

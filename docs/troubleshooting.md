@@ -48,7 +48,7 @@
 
 **"That is too long to keep here."** A field holds up to 100,000 characters. What you pasted was not taken, and the field is as it was.
 
-**"You already posted this exact video and text ..."** Another post in your list has the same file and the same words, and is marked as posted there. That card has no Approve button. Change the text in **Write** if you mean to post it again.
+**"This exact video and text are already marked as posted ..."** Another post in your list matches. The card blocks approval. If you approved both before marking either, **Post** warns above the steps and refuses a second mark. Check the first post before going on.
 
 ## Posting
 
@@ -68,17 +68,19 @@
 
 ## Saving
 
-**"This browser is not letting the page save."** Save a backup before leaving. Your changes stay in this tab only. Check for a private window, strict settings or a browser without Web Locks. Use a current browser on HTTPS or localhost.
+**"This browser is not letting the page save."** Request a backup and check for the new file before leaving. Your changes stay in this tab only. Check for a private window, strict settings or a browser without Web Locks. Use a current browser on HTTPS or localhost.
 
 **"Saving changes..."** Another tab may be saving first. Wait for this message to go away before closing. If it stays, close the other tabs of this page. Reload any older version of the page before using both tabs.
 
-**"This browser's storage is full."** Your last change is on screen but not saved. Save a backup, then delete old posts.
+**"This browser’s storage is full, so your last change is not saved."** Request a backup and check for the new file before deleting old posts.
 
-**"Your saved list could not be read."** The saved data was damaged. The page puts it aside and doesn't write over it. Press **Save the copy** to keep it. Then open **Backup**, press **Load a backup** and choose that copy. The page loads what it can still read from it. Load your last backup for the rest.
+**"The last backup was not confirmed."** Look for the new file in your downloads. If you closed the page or the date came from an older version, request a new backup. Press **I have the file** only after you find it. If the date cannot be saved, keep the file anyway.
 
-**"Part of your saved list could not be read."** Your other posts are all there. Press **Save the copy** to keep the part that isn't. **Delete the copy** removes that part for good, and the message with it.
+**"Your saved list could not be read."** The saved data was damaged. The page puts it aside and doesn't write over it. Press **Save the copy** and look for the file named on screen. Then open **Backup**, press **Load a backup** and choose that copy. The page loads what it can still read from it. Load your last backup for the rest.
 
-**"Your last change could not be saved, so it was not made."** The page would not have been able to read it back later. Your posts are as they were. If the message also offers a copy, save it, press **Delete the copy** and try again.
+**"Part of your saved list could not be read."** Your other posts are all there. Press **Save the copy** and check for the file before pressing **Delete the copy**. That removes the unreadable part from this browser, and the message with it.
+
+**"Your last change could not be saved, so it was not made."** The page would not have been able to read it back later. Your posts are as they were. If the message also offers a copy, request it and check for the file before pressing **Delete the copy**. Then try again.
 
 **"There is another caption."** You typed in the same field in two tabs, or loaded a backup with other text. With two tabs, the last save sets the field. With a backup, the last edited version of the post does. **Use this one** swaps the texts when the field is editable. **Delete this one** drops the text in the message. The same goes for a title or hashtags. For another link, copy it before pressing **OK**.
 
