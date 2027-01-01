@@ -64,7 +64,7 @@ async function load(page: Page, from: ReturnType<typeof file>) {
 /** The older mark is beside the post, with all that it says, until the person is done with it. */
 async function shownBeside(page: Page, text: string) {
   await expect(note(page)).toContainText('There is another mark for Instagram: posted Dec 2, 2026.')
-  await expect(note(page)).toContainText('What went out on Dec 2, 2026: tall.webm')
+  await expect(note(page)).toContainText('Marked as posted on Dec 2, 2026: tall.webm')
   await expect(note(page)).toContainText(text)
   await expect(note(page)).toContainText(OLD)
   await note(page).getByRole('button', { name: 'Delete this record' }).click()
@@ -126,7 +126,7 @@ test('another video went out last, and an older backup does not take its place',
   await expect(box(page, KEPT).getByRole('link', { name: 'Buns' })).toBeVisible()
   expect(await mark(page)).toEqual(last)
   await list(page)
-  await expect(row(page)).toContainText('other.webm, made Dec 2, posted to Instagram Dec 6')
+  await expect(row(page)).toContainText('other.webm, made Dec 2, marked as posted to Instagram Dec 6')
   await expect(row(page)).not.toContainText('tall.webm')
   await expect(row(page)).toContainText('Needs a look')
   await row(page).getByRole('link').first().click()

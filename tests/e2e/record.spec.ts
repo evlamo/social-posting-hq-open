@@ -28,7 +28,7 @@ test('the list says when a post was made and when it went out', async ({ page })
   await step(page, 'Post')
   await page.getByRole('button', { name: 'Mark as posted' }).click()
   await list(page)
-  await expect(row(page)).toContainText('made Dec 3, posted to Instagram Dec 20')
+  await expect(row(page)).toContainText('made Dec 3, marked as posted to Instagram Dec 20')
 })
 
 test('the day of a mark can be put right, and the list follows', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a post that went out keeps its video, and another file gets a post of its 
   await page.reload()
   await step(page, 'Check')
   await page.getByLabel('Choose the video again').setInputFiles(clip('other.webm'))
-  await expect(page.getByText('This post went out to Instagram, so it keeps its video.')).toBeVisible()
+  await expect(page.getByText('This post is marked as posted to Instagram, so it keeps its video.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Use this video' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Make a new post with it' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Check: other.webm' })).toBeVisible()

@@ -29,8 +29,8 @@ describe('a mark', () => {
 
 describe('the line in the list', () => {
   test('says when it was made and when it went out', () => {
-    expect(about(buns(), LATER)).toBe('buns.mp4, made Dec 1, posted to Instagram Dec 20')
-    expect(about(buns(), '2027-01-05T15:00:00.000Z')).toBe('buns.mp4, made Dec 1, 2026, posted to Instagram Dec 20, 2026')
+    expect(about(buns(), LATER)).toBe('buns.mp4, made Dec 1, marked as posted to Instagram Dec 20')
+    expect(about(buns(), '2027-01-05T15:00:00.000Z')).toBe('buns.mp4, made Dec 1, 2026, marked as posted to Instagram Dec 20, 2026')
     expect(about(ready(), T3)).toBe('clip.mp4, made Dec 1')
   })
   test('does not repeat the file name when the post is called by it', () => {
@@ -38,32 +38,32 @@ describe('the line in the list', () => {
   })
   test('names every place with its own day', () => {
     const post = must(markPosted(approved('tiktok', buns()), 'tiktok', '', [], '2026-12-21T15:00:00.000Z'))
-    expect(about(post, LATER)).toBe('buns.mp4, made Dec 1, posted to Instagram Dec 20, TikTok Dec 21')
+    expect(about(post, LATER)).toBe('buns.mp4, made Dec 1, marked as posted to Instagram Dec 20, TikTok Dec 21')
   })
   test('keeps the title it went out with, whatever is typed later', () => {
-    expect(about(write(buns(), null, { title: 'Door sale' }, T3), LATER)).toBe('buns.mp4, made Dec 1, posted to Instagram Dec 20 as “Buns”')
+    expect(about(write(buns(), null, { title: 'Door sale' }, T3), LATER)).toBe('buns.mp4, made Dec 1, marked as posted to Instagram Dec 20 as “Buns”')
   })
   test('names the file that went out when the post has another one by now', () => {
     const post = { ...buns(), video: facts({ name: 'door.mp4', print: B }) }
-    expect(about(post, LATER)).toBe('door.mp4, made Dec 1, posted to Instagram Dec 20 with buns.mp4')
+    expect(about(post, LATER)).toBe('door.mp4, made Dec 1, marked as posted to Instagram Dec 20 with buns.mp4')
   })
   test('an old record that never had the file name says so and does not guess', () => {
     const post = write({ ...old(buns()), video: facts({ name: 'door.mp4', print: B }) }, null, { title: 'Door sale', caption: 'Come in.' }, T3)
-    expect(about(post, LATER)).toBe('door.mp4, made Dec 1, posted to Instagram Dec 20 as “Warm.” with another video (its file name was not kept)')
+    expect(about(post, LATER)).toBe('door.mp4, made Dec 1, marked as posted to Instagram Dec 20 as “Warm.” with another video (its file name was not kept)')
   })
   test('an old record with the same video and text needs no more words', () => {
-    expect(about(old(buns()), LATER)).toBe('buns.mp4, made Dec 1, posted to Instagram Dec 20')
+    expect(about(old(buns()), LATER)).toBe('buns.mp4, made Dec 1, marked as posted to Instagram Dec 20')
   })
   test('a post without any text says so once it has some', () => {
     const post = must(markPosted(approved('instagram', write(ready(), null, { title: '', caption: '', tags: '' }, T1)), 'instagram', '', [], LATER))
-    expect(about(write(post, null, { title: 'Later' }, T3), LATER)).toBe('clip.mp4, made Dec 1, posted to Instagram Dec 20 without text')
+    expect(about(write(post, null, { title: 'Later' }, T3), LATER)).toBe('clip.mp4, made Dec 1, marked as posted to Instagram Dec 20 without text')
   })
 })
 
 describe('the day', () => {
   test('can be put right, and stays the day that was chosen', () => {
     const post = must(setDay(buns(), 'instagram', '2026-12-18', LATER))
-    expect(about(post, LATER)).toContain('posted to Instagram Dec 18')
+    expect(about(post, LATER)).toContain('marked as posted to Instagram Dec 18')
     expect(post.spots.instagram.posted).toMatchObject({ file: 'buns.mp4', name: 'Buns', text: 'Warm.' })
   })
   test.each(['', '2026-13-40', 'soon', '2026-12-21'])('refuses %j', (day) => expect(setDay(buns(), 'instagram', day, LATER).ok).toBe(false))

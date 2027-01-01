@@ -116,7 +116,7 @@ test('a removed mark leaves its link in the field, so it can be marked again', a
   await expect(page.getByRole('link', { name: 'See it on Instagram' })).toHaveAttribute('href', LINK)
 })
 test('the question says when the text it was posted with goes away too', async ({ page }) => {
-  const GONE = 'The text you posted goes away too'
+  const GONE = 'The text saved with this mark goes away too'
   await marked(page)
   await page.getByRole('button', { name: 'Mark as not posted' }).click()
   await expect(page.getByRole('dialog')).not.toContainText(GONE)
