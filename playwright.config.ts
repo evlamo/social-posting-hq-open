@@ -1,7 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
-/** One worker, so memory use stays small. The page is the built one, served as plain files under /social-posting-hq-open/ on 4392. */
-const url = 'http://localhost:4392/social-posting-hq-open/'
+/** One worker, so memory use stays small. Point each checkout at its own port. */
+const port = Number(process.env.TEST_PORT ?? 4392)
+const url = `http://localhost:${port}/social-posting-hq-open/`
 const computer = { width: 1280, height: 800 }
 const phone = { viewport: { width: 375, height: 812 }, hasTouch: true, deviceScaleFactor: 2 }
 /** Google Chrome has to be installed, and Firefox and WebKit (the engine of Safari) are a second download, so they run on their own: npm run e2e:more */
@@ -26,5 +27,5 @@ export default defineConfig({
         { name: 'computer', use: { viewport: computer } },
         { name: 'phone', testMatch: ['flow.spec.ts', 'look.spec.ts', 'sample.spec.ts'], use: { isMobile: true, ...phone } },
       ],
-  webServer: { command: 'node scripts/serve.ts 4392', url, reuseExistingServer: false },
+  webServer: { command: `node scripts/serve.ts ${port}`, url, reuseExistingServer: false },
 })

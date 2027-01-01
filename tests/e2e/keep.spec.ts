@@ -131,7 +131,7 @@ test('the built page refuses to load anything from outside', async ({ page }) =>
 test('a request that the page does make is stopped before it leaves', async ({ browser, baseURL }) => {
   const asked: string[] = []
   const server = createServer((req, res) => { asked.push(req.url!); res.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': 'text/html' }).end('<title>No rules</title>') })
-  await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done) })
+  await new Promise<void>((done) => { server.listen(Number(process.env.OTHER_PORT ?? 0), '127.0.0.1', done) })
   const other = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   // Its own window, because the tests above fail on the very errors that are wanted here.
   const context = await browser.newContext()
