@@ -87,6 +87,7 @@ for (const width of [1366, 390]) test.describe(`last steps at ${width}`, () => {
     expect.soft(await body(page)).toContain('2 posts changed since.')
     await picture(page, 'changed')
     await page.getByRole('link', { name: 'Social Posting HQ' }).click()
+    await expect(page.locator('.posts')).toBeVisible()
     expect.soft(await body(page)).toContain('2 posts changed since.')
     await picture(page, 'list')
     await backup(page)
@@ -201,7 +202,7 @@ for (const width of [1366, 390]) test.describe(`last steps at ${width}`, () => {
       await expect(button(page, `Approve for ${name}`)).toBeFocused({ timeout: 1000 })
       await page.keyboard.press('Enter')
       await settled(page)
-      await page.locator('.card').filter({ hasText: name }).getByText('Approved', { exact: true }).waitFor()
+      await page.getByRole('region', { name: new RegExp(`^${name}`) }).getByText('Approved', { exact: true }).waitFor()
       if (name === 'YouTube') expect(await body(page)).toContain('2 of 3 approved. You can approve the other place later.')
     }
     expect(await body(page)).not.toContain('later.')
