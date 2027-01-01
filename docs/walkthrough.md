@@ -104,7 +104,9 @@ If you change a post's video in one tab, the other one asks you to choose that v
 
 Open **Backup** and press **Save a backup**. This asks the browser for one JSON file with your text, approvals and links, not the videos. Look in your downloads for the name on screen. Check that it is the new file, not an older one with a similar name, before clearing browser data or deleting posts.
 
-Only then press **I have the file**. The list and **Backup** show the date of the request you confirmed. They count posts added or edited since the time in that file, even before you pressed the button. Without that press, the last backup is unconfirmed, even if an older version recorded a date. Loading a file doesn't set the date.
+Only then press **I have the file**. If the browser saves the confirmation, the list and **Backup** show the date from that file. A newer request in another tab can stop an earlier confirmation. If the browser can't record the date, keep the file anyway. Loading a file doesn't set the date.
+
+**New or different posts on this list** counts each post missing from the confirmed file or different from its copy there. This includes posts loaded from another file and changes to approvals and posted marks. Deleted posts and posts that match again don't count. An older confirmation may have a date but no count.
 
 Your list lives in this one browser. Safari may clear it after 7 days without a visit. That is what WebKit, the engine of Safari, [says on its own page](https://webkit.org/tracking-prevention/), read on December 30, 2026. We did not test it. The page asks the browser to keep your list, but the browser may say no.
 

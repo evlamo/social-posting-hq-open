@@ -81,7 +81,8 @@ footer a:hover { text-decoration: underline; }
 main > .row { margin-top: 24px; }
 main > .row ~ p:not(:empty), main > .row ~ .again { margin-top: 16px; }
 main > p[role="status"] + .button { margin-top: 16px; }
-.backup-file { display: block; white-space: nowrap; overflow-x: auto; font-size: 14px; margin-block: 6px; }
+.backup-file { display: block; overflow-wrap: anywhere; font-size: 14px; margin-block: 6px; }
+.posts + .note a { white-space: nowrap; }
 
 .badge { flex: none; padding: 2px 10px; border-radius: 99px; font-size: 14px; font-weight: 550; white-space: nowrap; background: var(--well); color: var(--soft); }
 .badge.good { background: var(--good-bg); color: var(--good); }

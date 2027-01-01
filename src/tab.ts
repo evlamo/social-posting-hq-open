@@ -3,6 +3,16 @@ import { back, join } from './join.ts'
 import type { Post } from './posts.ts'
 import { KEY, Store, type View } from './storage.ts'
 
+// Compare the posts as read by this page, not the time of the last edit.
+// An edit undone in full leaves the same post. The ID distinguishes two copies.
+export function fingerprints(posts: Post[]) {
+  return Promise.all(posts.map(async (post) => {
+    const text = JSON.stringify({ ...post, changed: undefined })
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+    return [...new Uint8Array(digest, 0, 16)].map(n => n.toString(16).padStart(2, '0')).join('')
+  }))
+}
+
 const DRAFT = `${KEY}-typing-`
 type Edit = { before: Post; mine: Post }
 type Turn = <T>(work: () => T) => Promise<T>
@@ -40,24 +50,29 @@ export class Tab {
   readonly unsaved = () => !!this.pending || this.store.unsaved()
   readonly refresh = () => this.store.refresh()
   readonly stored = (id: string) => this.store.stored(id)
-  private request?: { id: string; at: string }
-  readonly unconfirmed = () => !!this.store.receipt() && !this.backup()
+  private request?: { id: string; at: string; prints: string }
   readonly backup = () => {
     const value = this.store.receipt()
-    const at = value?.startsWith('confirmed:') && value.slice('confirmed:'.length)
-    return at && !Number.isNaN(Date.parse(at)) ? at : null
+    if (!value) return null
+    const [, at, prints] = /^confirmed:([^|]+)(?:\|([a-f0-9,]+))?$/.exec(value) ?? []
+    if (!at || Number.isNaN(Date.parse(at))) return 'pending'
+    return { at, prints }
   }
   readonly drop = (shown: string) => this.run(() => this.store.drop(shown))
   readonly change = (fn: (posts: Post[]) => Post[], deleting?: 'one' | 'all') => this.run(() => this.store.change(fn, deleting))
 
-  readonly download = (save: (posts: Post[]) => string) => this.run(() => {
+  readonly download = (save: (posts: Post[]) => string) => this.run(async () => {
+    this.request = undefined
     const fresh = this.store.refresh()
     const { posts } = this.store.get()
     if (!posts.length) return false
     const at = save(posts)
     const id = `pending:${crypto.randomUUID()}`
-    this.request = { id, at }
-    return fresh && this.store.receipt(id) === id
+    if (!fresh || this.store.receipt(id) !== id) return false
+    const prints = await fingerprints(posts).catch(() => null)
+    if (!prints) return false
+    this.request = { id, at, prints: prints.join(',') }
+    return true
   })
 
   /** A later request in another tab, or deleting the list, cancels this confirmation. */
@@ -66,7 +81,8 @@ export class Tab {
     if (!ask || ask.at !== at || !this.store.refresh() || !this.store.get().posts.length) return 'failed'
     const current = this.store.receipt()
     if (current !== ask.id) return current ? 'newer' : 'failed'
-    return this.store.receipt(`confirmed:${at}`) === `confirmed:${at}` ? 'confirmed' : 'failed'
+    const record = `confirmed:${at}|${ask.prints}`
+    return this.store.receipt(record) === record ? 'confirmed' : 'failed'
   })
 
   private draw = () => {

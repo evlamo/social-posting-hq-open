@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { fingerprints } from '../tab.ts'
 import { broughtBack, keptHere, markNews, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
 import { PLACE } from '../limits.ts'
 import { dateOf, day, nameOf, type Post } from '../posts.ts'
@@ -16,11 +17,28 @@ function filename(at: string) {
 /** Only the person who checked the file can confirm it. */
 export function LastBackup() {
   const { posts } = useSaved()
-  const at = store.backup()
-  if (store.unconfirmed()) return 'The last backup was not confirmed.'
-  if (!at) return 'No backup confirmed in this browser yet.'
-  const changed = posts.filter(p => p.changed > at).length
-  return `Last confirmed backup from this browser: ${shortDay(at)}.${changed ? ` ${many(changed, 'post')} changed since.` : ''}`
+  const record = store.backup()
+  if (record === 'pending') return 'The last backup was not confirmed.'
+  if (!record) return 'No backup confirmed in this browser yet.'
+  return <>Last confirmed backup from this browser: {shortDay(record.at)}. {record.prints
+    ? <Count posts={posts} prints={record.prints} />
+    : 'No count available for this older backup.'}</>
+}
+
+function Count({ posts, prints }: { posts: Post[]; prints: string }) {
+  const [result, setResult] = useState<{ posts: Post[]; prints: string; text: string }>()
+  useEffect(() => {
+    let current = true
+    const saved = new Set(prints.split(','))
+    const show = (text: string) => { if (current) setResult({ posts, prints, text }) }
+    fingerprints(posts).then(hashes => {
+      const count = hashes.filter(p => !saved.has(p)).length
+      show(`New or different posts on this list: ${count}.`)
+    }, () => show('Count unavailable.'))
+    return () => { current = false }
+  }, [posts, prints])
+  // Never show a previous count while comparing a new list or file.
+  return result?.posts === posts && result.prints === prints ? result.text : null
 }
 
 type Marks = ReturnType<typeof broughtBack>
@@ -76,6 +94,7 @@ export function Backup() {
     <>
       <Heading title="Backup">Backup</Heading>
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
+      {!posts.length && <p><b>There are no posts to save yet.</b></p>}
       <p>{!pending && posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari may do it after 7 days without a visit.</p>
       <div className="row">
         {posts.length > 0 && <button type="button" className="button main" onClick={async () => {
