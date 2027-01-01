@@ -23,7 +23,7 @@ export type Spot = {
  */
 export type Aside = { what: keyof Words | 'video' | 'posted' | 'back'; place: PlaceId | null; text: string; mark?: Mark }
 export type Post = { id: string; made: string; changed: string; video: Facts; words: Words; spots: Record<PlaceId, Spot>; aside?: Aside[] }
-export type Outcome = { ok: true; post: Post } | { ok: false; why: string }
+export type Outcome = { ok: true; post: Post } | { ok: false; why: string; field?: 'link' }
 
 const no = (why: string): Outcome => ({ ok: false, why })
 const spot = (): Spot => ({ on: true, own: null, approved: null, cleared: null, posted: null })
@@ -207,7 +207,7 @@ export function markPosted(post: Post, place: PlaceId, rawLink: string, all: Pos
   const before = twin(settled, place, all)?.spots[place].posted
   if (before) return no(`${repeat(place, before)} It was not marked again.`)
   const read = newLink(settled, place, rawLink, all)
-  if ('why' in read) return no(read.why)
+  if ('why' in read) return { ok: false, field: 'link', why: read.why }
   const words = exact(settled, place)
   return { ok: true, post: { ...withSpot(settled, place, { posted: { ...words, print: s.approved.print, at: now, link: read.link, file: settled.video.name, name: shortName(settled) } }), changed: now } }
 }
@@ -217,8 +217,7 @@ export function addLink(post: Post, place: PlaceId, rawLink: string, all: Post[]
   const { posted } = post.spots[place]
   if (!posted) return no(`Mark the ${PLACE[place].short} post as posted first.`)
   const read = newLink(post, place, rawLink, all)
-  if ('why' in read) return no(read.why)
-  if (!read.link) return no('Paste the link first.')
+  if ('why' in read || !read.link) return { ok: false, field: 'link', why: 'why' in read ? read.why : 'Paste the link first.' }
   return { ok: true, post: { ...withSpot(post, place, { posted: { ...posted, link: read.link } }), changed: now } }
 }
 

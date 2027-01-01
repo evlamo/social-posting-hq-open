@@ -42,7 +42,8 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
         expect.soft(text).not.toContain('saved to your downloads')
         if (allowed && name === 'Save the video') expect(readFileSync(await file.path())).toEqual(readFileSync(clip('tall.webm')))
       }
-      expect.soft(await main.innerText()).toContain('not confirmed')
+      expect.soft(await main.innerText()).not.toContain('not confirmed')
+      expect.soft(await main.innerText()).toContain('One step left')
       await page.reload()
       await button(page, 'Save a backup').waitFor()
       expect.soft(await main.innerText()).toContain('not confirmed')
@@ -158,11 +159,16 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
     expect((await saved(page)).map((p: { spots: { instagram: { posted: { text: string } } } }) => p.spots.instagram.posted.text)).toEqual(['Tea #mint', double])
   })
 
-  test('a second already approved post warns before the first step', async ({ page }) => {
+  test('a second already approved post warns before the first step', async ({ page, context }) => {
     await prepare(page)
     const first = page.url()
     await prepare(page)
     const second = page.url()
+    // A tab which missed the warning must still refuse the second mark on press.
+    const stale = await context.newPage()
+    await stale.addInitScript(() => window.addEventListener('storage', e => e.stopImmediatePropagation(), true))
+    await stale.goto(second)
+    await step(stale, 'Post')
     await page.goto(first)
     await step(page, 'Post')
     await mark(page)
@@ -171,8 +177,10 @@ for (const width of [1366, 390]) test.describe(`handoff at ${width}`, () => {
     await step(page, 'Post')
     const before = instagram(page).locator('.body')
     expect.soft(await before.innerText()).toMatch(/already marked as posted to Instagram on \w+ \d+, \d{4}[\s\S]+(Copy caption|Save the video)/)
-    await mark(page)
-    await expect(before.getByRole('alert').filter({ hasText: 'not marked again' })).toBeVisible()
+    await expect(button(page, 'Mark as posted')).toBeDisabled()
+    await mark(stale)
+    await expect(stale.getByRole('alert').filter({ hasText: 'not marked again' })).toBeVisible()
+    await stale.close()
     expect((await saved(page))[0].spots.instagram.posted).toBeNull()
   })
 

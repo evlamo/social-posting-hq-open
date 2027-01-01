@@ -68,20 +68,21 @@ export function bringUp(e: Element | null | undefined) {
 }
 
 /** Text that is too long is refused as a whole and said so. A browser's own limit would cut it off without a word. */
-export function Field({ label, note, value, rows, onChange, max = LONGEST, placeholder, children }: { children?: ReactNode; label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string }) {
+export function Field({ label, note, value, rows, onChange, max = LONGEST, placeholder, error, children }: { children?: ReactNode; label: string; note?: string; value: string; rows?: number; onChange: (v: string) => void; max?: number; placeholder?: string; error?: { why: string } }) {
   const id = useId()
   /** How many times in a row a text was too long. */
   const [long, setLong] = useState(0)
   const refused = useRef<HTMLParagraphElement>(null)
-  useEffect(() => { if (long) bringUp(refused.current) }, [long])
-  const shared = { id, value, placeholder, 'aria-describedby': note ? `${id}-note` : undefined }
+  useEffect(() => { if (long || error) bringUp(refused.current) }, [long, error])
+  const invalid = !!error || long > 0
+  const shared = { id, value, placeholder, 'aria-invalid': invalid || undefined, 'aria-describedby': invalid ? `${id}-error` : note ? `${id}-note` : undefined }
   const change = (v: string) => { setLong(v.length > max ? long + 1 : 0); if (v.length <= max) onChange(v) }
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {note && <p id={`${id}-note`} className="note">{note}</p>}
       {rows ? <textarea {...shared} rows={rows} onChange={(e) => change(e.target.value)} /> : <input type="text" {...shared} onChange={(e) => change(e.target.value)} />}
-      {long > 0 && <p ref={refused} role="alert" className="refused">That is too long to keep here. The most is {max.toLocaleString('en-US')} characters. Your text was not changed.</p>}
+      {invalid && <p id={`${id}-error`} ref={refused} role="alert" className="refused">{long ? `That is too long to keep here. The most is ${max.toLocaleString('en-US')} characters. Your text was not changed.` : error?.why}</p>}
       {children}
     </div>
   )

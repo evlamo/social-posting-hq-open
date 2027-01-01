@@ -314,18 +314,30 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   const phone = useOnPhone()
   const { file, moved } = useFile(post)
   const [link, setText] = useState(() => linkFor(post, place))
-  const setLink = (to: string) => { setText(to); keepLink(post, place, to) }
+  const setLink = (to: string) => { setText(to); keepLink(post, place, to); if (no?.at === 'link') setNo(null) }
   /** Why the last button did nothing, and which one it was. The next button that is pressed takes its place. */
-  const [no, setNo] = useState<{ at: 'title' | 'text' | 'save' | 'mark'; why: string } | null>(null)
+  const [no, setNo] = useState<{ at: 'title' | 'text' | 'save' | 'mark' | 'link'; why: string } | null>(null)
   const why = (at: NonNullable<typeof no>['at']) => (no?.at === at ? no.why : '')
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState('')
   const { posts } = useSaved()
   const refusal = useRef<HTMLParagraphElement>(null)
+  const reason = useId()
   useEffect(() => { if (no?.at === 'mark') bringUp(refusal.current) }, [no])
   const error = <p ref={refusal} role="alert" className="refused">{why('mark')}</p>
   const s = post.spots[place]
   const { short, textName, opens, how, example } = PLACE[place]
+  const field = <Field label={s.posted ? 'Link to the post' : 'Link to the post (optional)'} value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} error={no?.at === 'link' ? no : undefined} />
+  const submit = async () => {
+    let badLink = false
+    const says = (!s.posted && copiedOld(post, place)) || await attempt(post, place, (p, all) => {
+      const out = (s.posted ? addLink : markPosted)(p, place, link, all, now())
+      badLink = !out.ok && out.field === 'link'
+      return out
+    })
+    setNo(says ? { at: badLink ? 'link' : 'mark', why: says } : null)
+    if (!says && !s.posted) { keepLink(post, place, ''); done() }
+  }
   if (s.posted) {
     const { posted } = s
     const today = exact(post, place)
@@ -335,8 +347,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         <p>Marked as posted {day(posted.at)}{wentAs(post, place)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
         <Day post={post} place={place} at={posted.at} />
         {!posted.link && (
-          <form className="link" onSubmit={async (e) => { e.preventDefault(); const says = await attempt(post, place, (p, all) => addLink(p, place, link, all, now())); setNo(says ? { at: 'mark', why: says } : null) }}>
-            <Field label="Link to the post" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} />
+          <form className="link" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+            {field}
             <button type="submit" className="button">Add the link</button>
           </form>
         )}
@@ -355,8 +367,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     )
   }
   if (!s.approved) return <p>Not approved yet. <a href={`#/post/${post.id}/approve`}>Go to approve</a></p>
-  const again = twin(post, place, posts)?.spots[place].posted
-  const warning = again && <p className="cleared" role="status">{repeat(place, again)} Check before posting again. You can still use the steps, but you cannot mark it twice.</p>
+  const earlier = twin(post, place, posts)
+  const warning = earlier && <p className="again" role="status">{repeat(place, earlier.spots[place].posted!)} Check before posting again.</p>
   if (moved) return <>{warning}<Again post={post} /></>
   const approved = exact(post, place)
   const ending = /\.[a-z0-9]{2,4}$/i.exec(post.video.name)?.[0] ?? '.mp4'
@@ -375,11 +387,7 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     if (!says) copied(post, place, at, text)
     return !says
   }
-  const mark = async () => {
-    const says = copiedOld(post, place) ?? await attempt(post, place, (p, all) => markPosted(p, place, link, all, now()))
-    setNo(says ? { at: 'mark', why: says } : null)
-    if (!says) { keepLink(post, place, ''); done() }
-  }
+
   // One text can wait on the clipboard while the site opens. Of two, the second copy would wipe the first, so then the site comes first.
   const instructions = how(!!approved.text, phone)
   const app = `Open the ${short} app. ${instructions}`
@@ -395,15 +403,19 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
   const visit = <a className={phone ? '' : 'button'} href={opens} target="_blank" rel="noopener noreferrer">Open {short}<span className="hidden"> in a new tab</span></a>
   const site = <li key="site">{phone ? <><p>{app}</p><p className="note">No app? {visit}</p></> : <>{visit}<p className="note">{instructions}</p></>}</li>
   return (
-    <form onSubmit={(e) => { e.preventDefault(); mark() }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (!earlier) void submit() }}>
       {warning}
       <ol className="hand">
         {phone && !approved.title ? [text, video] : video}
         {approved.title && [site, <li key="title"><Copy label="Copy title" text={approved.title} why={why('title')} start={copy('title', approved.title)} /></li>]}
         {(approved.title || !phone) && text}
         {!approved.title && site}
-        <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
-        <li><button type="submit" className="button main">Mark as posted</button>{error}</li>
+        <li>{field}</li>
+        <li>
+          <button type="submit" className="button main" disabled={!!earlier} aria-describedby={earlier ? reason : undefined}>Mark as posted</button>
+          {earlier && <p className="note" id={reason}>Already marked for {short}. <a href={`#/post/${earlier.id}/post`}>View the earlier post</a></p>}
+          {error}
+        </li>
       </ol>
     </form>
   )
