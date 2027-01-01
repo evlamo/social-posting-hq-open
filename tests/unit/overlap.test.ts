@@ -77,6 +77,41 @@ test('a broken list replaced before repair is not moved, and dropping unreadable
   expect(list()).toEqual([posted('instagram')])
 })
 
+test('typing already waiting when a post is deleted comes back with a warning, stale typing does not', async () => {
+  const { a, other, next, list } = waiting()
+  const clear = other.change(() => [], 'all')
+  const edit = a.edit('one', (p) => write(p, null, { caption: 'Last letters' }, T3), true)
+  next(); await clear
+  a.refresh()
+  expect(a.get().posts[0]?.aside?.[0]?.what).toBe('back')
+  next(); await edit
+  expect(list()[0]).toMatchObject({ words: { caption: 'Last letters' }, aside: [{ what: 'back' }] })
+  const again = other.change(() => [], 'one')
+  next(); await again
+  await a.edit('one', (p) => write(p, null, { caption: 'Too late' }, T3), true)
+  expect(a.get().posts).toEqual([])
+  expect(list()).toEqual([])
+})
+
+test('a refused lock never falls back to an unlocked write', async () => {
+  const b = box()
+  const tab = new Tab(() => b as unknown as Storage, async () => { throw new Error('no lock') })
+  expect(await tab.change(() => [posted('instagram')])).toBe(false)
+  expect(tab.get().trouble).toBe('blocked')
+  expect(tab.unsaved()).toBe(true)
+  expect(b.data.get(KEY)).toBe(pack([ready()]))
+})
+
+test('a backup of a stale screen does not set the backup date', async () => {
+  const { a, b, next } = waiting()
+  const download = a.download(() => T3)
+  const read = b.getItem
+  b.getItem = () => { throw new Error('cannot read') }
+  next(); expect(await download).toBe(false)
+  b.getItem = read
+  expect(a.backup()).toBeNull()
+})
+
 function box() {
   const data = new Map([[KEY, pack([ready()])]])
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v), removeItem: (k: string) => data.delete(k) }

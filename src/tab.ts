@@ -8,7 +8,8 @@ type Edit = { before: Post; mine: Post }
 type Turn = <T>(work: () => T) => Promise<T>
 
 /** Only the changed fields go on top. A stale screen cannot bring back a deleted post. */
-function apply({ before, mine }: Edit, posts: Post[]) {
+function apply({ before, mine }: Edit, posts: Post[], pending = false) {
+  if (pending && !posts.some((p) => p.id === before.id)) return [back(mine), ...posts]
   return posts.map((p) => p.id === before.id ? join(before, mine, p) : p)
 }
 
@@ -16,7 +17,7 @@ function apply({ before, mine }: Edit, posts: Post[]) {
 export class Tab {
   private readonly store: Store
   private readonly box?: Storage
-  private readonly turn?: Turn
+  private turn?: Turn
   private pending = 0
   private drafts: Edit[] = []
   private typing?: Edit
@@ -44,16 +45,16 @@ export class Tab {
   readonly change = (fn: (posts: Post[]) => Post[], deleting?: 'one' | 'all') => this.run(() => this.store.change(fn, deleting))
 
   readonly download = (save: (posts: Post[]) => string) => this.run(() => {
-    this.store.refresh()
+    const fresh = this.store.refresh()
     const { posts } = this.store.get()
     if (!posts.length) return false
     const at = save(posts)
-    return this.store.backup(at) === at
+    return fresh && this.store.backup(at) === at
   })
 
   private draw = () => {
     const view = this.store.get()
-    const posts = this.drafts.reduce((all, edit) => apply(edit, all), view.posts)
+    const posts = this.drafts.reduce((all, edit) => apply(edit, all, true), view.posts)
     this.view = { ...view, posts, saving: this.pending > 0 }
     for (const fn of this.heard) fn()
   }
@@ -68,6 +69,7 @@ export class Tab {
       return await this.turn(() => { started = true; return work() })
     } catch (error) {
       if (started) throw error
+      this.turn = undefined
       this.store.block()
       return work()
     } finally {
@@ -78,6 +80,8 @@ export class Tab {
 
   /** Take the change from the screen now, not when the lock arrives. */
   readonly edit = (id: string, fn: (post: Post) => Post, typing = false) => {
+    // Do not start a draft on a stale screen after deletion. A deletion while we wait is different.
+    if (typing && !this.drafts.length && !this.store.unsaved() && !this.store.stored(id)) this.refresh()
     const before = this.view.posts.find((p) => p.id === id)
     if (!before) return
     const edit = { before, mine: fn(before) }
@@ -92,7 +96,7 @@ export class Tab {
       if (this.typing === edit) this.typing = undefined
       if (!this.drafts.includes(edit)) return false
       this.drafts.shift()
-      return this.store.change((posts) => apply(edit, posts))
+      return this.store.change((posts) => apply(edit, posts, true))
     }, edit)
   }
 
@@ -103,15 +107,18 @@ export class Tab {
       const text = this.drafts.map(({ before, mine }) => [pack([before]), pack([mine])])
       this.box!.setItem(DRAFT + crypto.randomUUID(), JSON.stringify(text))
       this.drafts = []
+      this.typing = undefined
     } catch { /* The browser was already asked to warn before leaving. */ }
   }
 
   readonly recover = () => {
     if (!this.turn) return
-    for (const key of Object.keys(this.box!)) if (key.startsWith(DRAFT)) void this.run(() => {
-      const raw = this.box!.getItem(key)
-      if (!raw) return
+    let keys: string[]
+    try { keys = Object.keys(this.box!) } catch { this.store.block(); return }
+    for (const key of keys) if (key.startsWith(DRAFT)) void this.run(() => {
       try {
+        const raw = this.box!.getItem(key)
+        if (!raw) return
         const edits: Edit[] = []
         for (const [a, b] of JSON.parse(raw)) {
           const first = unpack(a), last = unpack(b)
@@ -120,7 +127,7 @@ export class Tab {
           if (!before || !mine || before.id !== mine.id) throw new Error()
           edits.push({ before, mine })
         }
-        const ok = this.store.change((posts) => edits.reduce((all, edit) => all.some((p) => p.id === edit.mine.id) ? apply(edit, all) : [back(edit.mine), ...all], posts))
+        const ok = this.store.change((posts) => edits.reduce((all, edit) => apply(edit, all, true), posts))
         if (ok) this.box!.removeItem(key)
       } catch { this.store.block() }
     })

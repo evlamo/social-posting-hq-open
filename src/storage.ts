@@ -96,9 +96,10 @@ export class Store {
 
   /** Reads the list again: when another tab saved something, and right before a video is used. */
   readonly refresh = () => {
-    if (!this.box) return
-    try { this.load() } catch { return }
+    if (!this.box) return false
+    try { this.load() } catch { return false }
     this.show(this.view)
+    return true
   }
 
   /** A post as it is saved right now, without putting it on the screen. A change made here is compared with what this tab last showed, so it may not learn of the newer one first. */
