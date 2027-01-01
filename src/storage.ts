@@ -10,7 +10,7 @@ import { STORE } from './site.ts'
  */
 export type Trouble = 'blocked' | 'full' | 'refused' | 'damaged' | 'part' | null
 /** `damaged` is what could not be read, as the text of a file the person can save and load again. */
-export type View = { posts: Post[]; trouble: Trouble; damaged: string | null }
+export type View = { posts: Post[]; trouble: Trouble; damaged: string | null; saving?: boolean }
 
 export const KEY = STORE
 export const ASIDE = `${KEY}-unreadable`
@@ -32,12 +32,10 @@ export class Store {
   private box: Box | null = null
   private readonly heard = new Set<() => void>()
 
-  constructor(open: () => Box) {
+  constructor(open: () => Box, shared = false) {
     try {
       this.box = open()
-      const probe = `${KEY}-probe`
-      try { this.box.setItem(probe, '1'); this.box.removeItem(probe) } catch (e) { if (!isFull(e)) throw e }
-      this.load()
+      this.load(!shared)
     } catch {
       this.box = null
       this.view = { posts: [], trouble: 'blocked', damaged: null }
@@ -45,11 +43,15 @@ export class Store {
   }
 
   /** Reads the saved list. Work of this tab that is not saved yet is put on top of it. */
-  private load() {
+  private load(writing = false) {
     if (!this.box) return
     const raw = this.box.getItem(KEY)
-    const read: Sifted = raw ? sift(raw) : { posts: [], unread: [], lost: [] }
-    if (raw && read.lost.length) {
+    const read: Sifted = raw !== null ? sift(raw) : { posts: [], unread: [], lost: [] }
+    if (raw !== null && read.lost.length) {
+      if (!writing) {
+        this.view = { ...this.view, trouble: 'damaged', damaged: bundle(this.box.getItem(ASIDE), [], raw) }
+        return
+      }
       if (!this.setAside(raw)) {
         this.box = null
         this.view = { posts: this.view.posts, trouble: 'blocked', damaged: raw }
@@ -64,8 +66,7 @@ export class Store {
     this.view = this.look(posts)
   }
 
-  private look(posts: Post[]): View {
-    const damaged = bundle(this.box?.getItem(ASIDE) ?? null, this.unread)
+  private look(posts: Post[], damaged = bundle(this.box?.getItem(ASIDE) ?? null, this.unread)): View {
     return { posts, trouble: this.behind ?? (this.unread.length ? 'part' : damaged === null ? null : 'damaged'), damaged }
   }
 
@@ -82,7 +83,15 @@ export class Store {
   readonly get = () => this.view
   readonly listen = (fn: () => void) => { this.heard.add(fn); return () => { this.heard.delete(fn) } }
   /** True while something on screen would be gone after a reload. */
-  readonly unsaved = () => this.view.posts.length > 0 && (!this.box || this.behind !== null)
+  readonly unsaved = () => this.behind !== null || (!this.box && this.view.posts.length > 0)
+  block() {
+    this.box = null
+    this.show({ ...this.view, trouble: 'blocked' })
+  }
+  /** Only the lock holder can move a broken list. */
+  repair() {
+    try { this.load(true); this.show(this.view) } catch { this.block() }
+  }
   private show(view: View) { this.view = view; for (const fn of this.heard) fn() }
 
   /** Reads the list again: when another tab saved something, and right before a video is used. */
@@ -98,8 +107,8 @@ export class Store {
   }
 
   /** Changes the list, or a post by a rule that looks at the newest copy. Starts from the newest saved list, so two open tabs do not undo each other. */
-  readonly change = (fn: (posts: Post[]) => Post[]): boolean => {
-    try { this.load() } catch { /* The copy on screen is still good. */ }
+  readonly change = (fn: (posts: Post[]) => Post[], deleting?: 'one' | 'all'): boolean => {
+    try { this.load(true) } catch { this.block() }
     const next = fn(this.view.posts)
     const raw = pack([...next, ...this.unread])
     // Nothing is saved that could not be read back. What goes on screen is what was read back.
@@ -108,19 +117,20 @@ export class Store {
       this.show({ ...this.view, trouble: 'refused' })
       return false
     }
-    if (!this.box) { this.show({ ...this.view, posts, trouble: 'blocked' }); return false }
+    if (!this.box) { this.show({ ...this.view, posts: deleting ? this.view.posts : posts, trouble: 'blocked' }); return false }
     try {
       this.box.setItem(KEY, raw)
-      this.behind = null
-      this.saved = posts
-      this.base = byId(posts)
-      this.show(this.look(posts))
-      return true
     } catch (e) {
       this.behind = isFull(e) ? 'full' : 'blocked'
-      this.show({ ...this.view, posts, trouble: this.behind })
+      this.show({ ...this.view, posts: deleting ? this.view.posts : posts, trouble: this.behind })
       return false
     }
+    if (deleting === 'all' && !posts.length) this.backup(null)
+    this.behind = null
+    this.saved = posts
+    this.base = byId(posts)
+    this.show(this.look(posts, this.view.damaged))
+    return true
   }
 
   /**
@@ -152,19 +162,15 @@ export class Store {
   /** Deletes what could not be read, once the person has saved it or does not want it. Only what they were shown: if there is more by now, nothing goes and the answer is false. */
   readonly drop = (shown = this.view.damaged): boolean => {
     if (!this.box) return false
-    let same = true
     try {
-      this.load()
-      same = this.view.damaged === shown
-      if (same) {
-        if (this.unread.length) this.box.setItem(KEY, pack(this.saved))
-        this.box.removeItem(ASIDE)
-        this.unread = []
-        this.view = this.look(this.view.posts)
-      }
-    } catch { /* It stays, and so does the notice. */ }
-    this.show(this.view)
-    return same
+      this.load(true)
+      if (!this.box || this.view.damaged !== shown) { this.show(this.view); return false }
+      if (this.unread.length) this.box.setItem(KEY, pack(this.saved))
+      this.box.removeItem(ASIDE)
+      this.unread = []
+      this.show(this.look(this.view.posts))
+      return true
+    } catch { return false }
   }
 }
 

@@ -2,12 +2,21 @@ import { useSyncExternalStore } from 'react'
 import type { Facts } from '../checks.ts'
 import { type PlaceId, PLACES } from '../limits.ts'
 import { changedSince, MOVED, newPost, OTHER, type Outcome, type Post } from '../posts.ts'
-import { Store } from '../storage.ts'
+import { KEY } from '../storage.ts'
+import { Tab } from '../tab.ts'
 
 /** The sample to look around with, at ?sample. Its list lives in this tab's own storage, so it cannot reach the person's posts. */
 export const SAMPLE = new URLSearchParams(window.location.search).has('sample')
-export const store = new Store(() => (SAMPLE ? window.sessionStorage : window.localStorage))
-window.addEventListener('storage', store.refresh)
+const locks = (() => { try { return navigator.locks } catch { return undefined } })()
+export const store = SAMPLE
+  ? new Tab(() => window.sessionStorage, async (work) => work())
+  : new Tab(() => window.localStorage, locks && ((work) => locks.request(KEY, work)))
+window.addEventListener('storage', (event) => {
+  if (event.key?.startsWith(`${KEY}-typing-`)) { if (event.newValue) store.recover() }
+  else store.refresh()
+})
+window.addEventListener('pagehide', store.leave)
+window.addEventListener('pageshow', store.recover)
 // A page that comes back from the browser's memory, or a tab that was asleep, may not have been told what changed meanwhile.
 window.addEventListener('pageshow', store.refresh)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) store.refresh() })
@@ -54,10 +63,10 @@ export function askToKeep() {
 }
 
 /** Makes a post for a video that was just read, and opens it. */
-export function begin(file: File, facts: Facts) {
+export async function begin(file: File, facts: Facts) {
   const id = crypto.randomUUID()
   hold(id, file, facts.print)
-  store.change((all) => [newPost(facts, id, now()), ...all])
+  await store.change((all) => [newPost(facts, id, now()), ...all])
   askToKeep()
   window.location.hash = `#/post/${id}/check`
 }
@@ -66,9 +75,9 @@ export function begin(file: File, facts: Facts) {
  * Runs a rule that can refuse, for one place of a post. `seen` is the post as it was drawn when the person pressed.
  * If the newest copy has another video or text, nothing happens. Returns the reason, or null when it went through.
  */
-export function attempt(seen: Post, place: PlaceId, rule: (post: Post, all: Post[], fileHere: boolean) => Outcome): string | null {
+export async function attempt(seen: Post, place: PlaceId, rule: (post: Post, all: Post[], fileHere: boolean) => Outcome): Promise<string | null> {
   let why: string | null = GONE
-  const kept = store.change((posts) => posts.map((p) => {
+  const kept = await store.change((posts) => posts.map((p) => {
     if (p.id !== seen.id) return p
     why = !seen.spots[place].posted && moved(p) ? MOVED : changedSince(seen, p, place)
     if (why) return p
@@ -140,15 +149,15 @@ export type Deleted = { again?: string; no?: string }
 const YET = `${OTHER}. Nothing is deleted yet.`
 
 /** Runs a delete that can find out it was asked about something older. */
-function del(fn: (posts: Post[], again: (why: string) => void) => Post[]): Deleted {
+async function del(fn: (posts: Post[], again: (why: string) => void) => Post[], all = false): Promise<Deleted> {
   let again = ''
-  const kept = store.change((posts) => fn(posts, (why) => { again = `${why} ${YET}` }))
-  return again ? { again } : !kept && store.get().trouble === 'refused' ? { no: 'Nothing was deleted.' } : {}
+  const kept = await store.change((posts) => fn(posts, (why) => { again = `${why} ${YET}` }), all ? 'all' : 'one')
+  return again ? { again } : !kept ? { no: 'Nothing was deleted.' } : {}
 }
 
 /** Deletes a post, unless it was changed since the person was asked. */
-export function remove(seen: Post): Deleted {
-  const out = del((posts, again) => posts.filter((p) => {
+export async function remove(seen: Post): Promise<Deleted> {
+  const out = await del((posts, again) => posts.filter((p) => {
     if (p.id !== seen.id) return true
     if (JSON.stringify(p) === JSON.stringify(seen)) return false
     again(PLACES.some((q) => p.spots[q].posted && !seen.spots[q].posted) ? 'This post was marked as posted' : 'This post was changed')
@@ -159,13 +168,13 @@ export function remove(seen: Post): Deleted {
 }
 
 /** Deletes every post, unless the list was changed since the person was asked. */
-export function removeAll(seen: Post[]): Deleted {
-  const out = del((posts, again) => {
+export async function removeAll(seen: Post[]): Promise<Deleted> {
+  const out = await del((posts, again) => {
     if (JSON.stringify(posts) === JSON.stringify(seen)) return []
     again('Your list was changed')
     return posts
-  })
-  if (!out.again && !out.no) { for (const id of held.keys()) hold(id, null); store.backup(null) }
+  }, true)
+  if (!out.again && !out.no) for (const id of held.keys()) hold(id, null)
   return out
 }
 

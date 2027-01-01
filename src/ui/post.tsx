@@ -106,7 +106,7 @@ function CheckStep({ post }: { post: Post }) {
             return (
               <section key={place} className={s.on ? '' : 'off'}>
                 <div className="line">
-                  <h2><label><input type="checkbox" checked={s.on} disabled={!!s.posted} onChange={(e) => update(post.id, (p) => turn(p, place, e.target.checked, now()))} />{PLACE[place].name}</label></h2>
+                  <h2><label><input type="checkbox" checked={s.on} disabled={!!s.posted} onChange={(e) => update(post.id, (p) => turn(p, place, e.target.checked, now()), true)} />{PLACE[place].name}</label></h2>
                   {s.on && <Verdict checks={checks} />}
                 </div>
                 {s.on && <Checks checks={look} />}
@@ -168,7 +168,7 @@ function WriteStep({ post }: { post: Post }) {
             </div>
           )}
           {sharing.length > 0
-            ? <Fields post={post} words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()))} />
+            ? <Fields post={post} words={post.words} title={sharing.includes('youtube')} change={(w) => update(post.id, (p) => write(p, null, w, now()), true)} />
             : <p>{on.length ? 'Every place has its own text.' : 'No place is chosen.'} {!on.length && <a href={`#/post/${post.id}/check`}>Choose where to post</a>}</p>}
         </div>
         <div className="places">
@@ -186,7 +186,7 @@ function WriteStep({ post }: { post: Post }) {
                     ? <button type="button" className="quiet" onClick={() => update(post.id, (p) => shareText(p, place, now()))}>Use the shared text<span className="hidden"> for {short}</span></button>
                     : <button type="button" className="quiet" onClick={() => update(post.id, (p) => write(p, place, {}, now()))}>Change for {short}</button>}
                 </div>
-                {s.own && <div className="own"><Fields post={post} words={w} title={place === 'youtube'} name={place} change={(c) => update(post.id, (p) => write(p, place, c, now()))} /></div>}
+                {s.own && <div className="own"><Fields post={post} words={w} title={place === 'youtube'} name={place} change={(c) => update(post.id, (p) => write(p, place, c, now()), true)} /></div>}
                 <dl className="counts">
                   {countText(place, e).map((c) => <div key={c.about} className={c.state}><dt>{c.about}{c.about === textName && e.text.includes('#') ? ' with hashtags' : ''}</dt><dd>{c.used.toLocaleString('en-US')} <span>of {c.max.toLocaleString('en-US')}</span></dd></div>)}
                 </dl>
@@ -218,8 +218,8 @@ function Card({ post, place, main }: { post: Post; place: PlaceId; main: boolean
   /** Only the text is in the way, so it can be fixed in Write. */
   const words = !checkVideo(place, post.video).some((c) => c.state === 'bad')
   // The button that was pressed goes away, so the focus moves to the name of the place.
-  const say = () => {
-    const no = attempt(post, place, (p, all, fileHere) => approve(p, place, all, fileHere, now()))
+  const say = async () => {
+    const no = await attempt(post, place, (p, all, fileHere) => approve(p, place, all, fileHere, now()))
     // A changed video is said once, above the places, with the button to choose it again.
     setWhy(no === MOVED ? '' : no ?? '')
     if (!no) head.current?.focus()
@@ -298,7 +298,7 @@ function Day({ post, place, at }: { post: Post; place: PlaceId; at: string }) {
   const close = () => { setValue(null); setWhy('') }
   if (!open) return <button ref={opener} type="button" className="quiet" onClick={() => setValue(dateOf(at))}>Change the day</button>
   return (
-    <form className="link" noValidate onSubmit={(e) => { e.preventDefault(); const no = attempt(post, place, (p) => setDay(p, place, value, now())); if (no) setWhy(no); else close() }}>
+    <form className="link" noValidate onSubmit={async (e) => { e.preventDefault(); const no = await attempt(post, place, (p) => setDay(p, place, value, now())); if (no) setWhy(no); else close() }}>
       <div className="field"><label htmlFor={id}>The day it went out</label><input ref={field} id={id} type="date" max={dateOf(now())} value={value} onChange={(e) => setValue(e.target.value)} /></div>
       <p role="alert" className="refused">{why}</p>
       <div className="row"><button type="submit" className="button">Save the day</button><button type="button" className="quiet" onClick={close}>Keep {day(at)}</button></div>
@@ -326,14 +326,14 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         <p>Marked as posted {day(posted.at)}{wentAs(post, place)}. {posted.link && <a href={posted.link} target="_blank" rel="noreferrer">See it on {short}</a>}</p>
         <Day post={post} place={place} at={posted.at} />
         {!posted.link && (
-          <form className="link" onSubmit={(e) => { e.preventDefault(); const says = attempt(post, place, (p, all) => addLink(p, place, link, all, now())); setNo(says ? { at: 'mark', why: says } : null) }}>
+          <form className="link" onSubmit={async (e) => { e.preventDefault(); const says = await attempt(post, place, (p, all) => addLink(p, place, link, all, now())); setNo(says ? { at: 'mark', why: says } : null) }}>
             <Field label="Link to the post" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} />
             <button type="submit" className="button">Add the link</button>
           </form>
         )}
         <p role="alert" className="refused">{why('mark')}</p>
         <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
-          of={post} onYes={(seen) => { const says = attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) { keepLink(post, place, posted.link); undone() } return says }} />
+          of={post} onYes={async (seen) => { const says = await attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) { keepLink(post, place, posted.link); undone() } return says }} />
       </>
     )
   }
@@ -353,8 +353,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
     if (!says) copied(post, place, at, text)
     return !says
   }
-  const mark = () => {
-    const says = copiedOld(post, place) ?? attempt(post, place, (p, all) => markPosted(p, place, link, all, now()))
+  const mark = async () => {
+    const says = copiedOld(post, place) ?? await attempt(post, place, (p, all) => markPosted(p, place, link, all, now()))
     setNo(says ? { at: 'mark', why: says } : null)
     if (!says) { keepLink(post, place, ''); done() }
   }
@@ -436,7 +436,7 @@ export function PostPage({ post, step }: { post: Post; step: Step }) {
       <div className="end">
         <Ask quiet label="Delete this post" title="Delete this post?" yes="Delete the post" keep="Keep the post"
           text={PLACES.some((p) => post.spots[p].posted) ? 'The text and the record of what you posted go away, so this page can no longer warn you about posting it twice. Your video file is not touched.' : 'The text and approvals go away. Your video file is not touched.'}
-          of={post} onYes={(seen) => { const { again, no } = remove(seen); setWhy(no ?? ''); if (!again && !no) window.location.hash = '#/'; return again ?? null }} />
+          of={post} onYes={async (seen) => { const { again, no } = await remove(seen); setWhy(no ?? ''); if (!again && !no) window.location.hash = '#/'; return again ?? null }} />
         <p role="alert" className="refused">{why}</p>
       </div>
     </>

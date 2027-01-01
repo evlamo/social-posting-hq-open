@@ -54,3 +54,42 @@ for (const first of ['Mark as posted', 'Delete this record']) test(`overlapping 
   }
   expect(queued).toBe(true)
 })
+
+test('without Web Locks an existing list opens but edits stay in this tab', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }))
+  await page.goto('')
+  await page.evaluate((v) => localStorage.setItem('social-posting-hq', v), pack([draft('One')]))
+  await page.goto('#/post/one/write')
+  await page.reload()
+  const caption = page.getByLabel('Caption', { exact: true })
+  await expect(caption).toHaveValue('One')
+  await caption.fill('Two')
+  await expect(caption).toHaveValue('Two')
+  await expect(page.getByText('This browser is not letting the page save.')).toBeVisible()
+  expect((await saved(page))[0].words.caption).toBe('One')
+})
+
+test('closing while typing waits for a lock leaves the last letters for another tab', async ({ page, context }) => {
+  await page.goto('')
+  await page.evaluate((v) => localStorage.setItem('social-posting-hq', v), pack([draft('One')]))
+  await page.reload()
+  const writer = await context.newPage()
+  await writer.goto('#/post/one/write')
+  await page.evaluate((key) => new Promise<void>((held) => {
+    void navigator.locks.request(key, () => new Promise<void>((done) => {
+      window.addEventListener('release', () => done(), { once: true })
+      held()
+    }))
+  }), KEY)
+  const field = writer.getByLabel('Caption', { exact: true })
+  await field.fill('Last')
+  await field.pressSequentially(' letters')
+  await expect(field).toHaveValue('Last letters')
+  await expect(writer.getByText('Saving changes...')).toBeVisible()
+  expect((await saved(page))[0].words.caption).toBe('One')
+  await writer.close()
+  await page.evaluate(() => window.dispatchEvent(new Event('release')))
+  await page.reload()
+  await expect.poll(async () => (await saved(page))[0].words.caption).toBe('Last letters')
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage))).toEqual([KEY])
+})

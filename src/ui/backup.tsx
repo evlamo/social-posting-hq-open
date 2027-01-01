@@ -31,11 +31,11 @@ export function Backup() {
   const [newer, setNewer] = useState<string[]>([])
   const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
 
-  const take = (from: Post[], left = 0) => {
+  const take = async (from: Post[], left = 0) => {
     let text = ''
     let back = NONE
     let older: string[] = []
-    const kept = store.change((here) => {
+    const kept = await store.change((here) => {
       const m = merge(here, from)
       back = { back: broughtBack(here, from), ...markNews(here, from) }
       older = keptHere(here, from)
@@ -66,13 +66,18 @@ export function Backup() {
       <p>Your posts are kept in this browser only. A backup is one file with all your text, approvals and links. It does not hold your videos.</p>
       <p>{posts.length > 0 && trouble !== 'blocked' && <b><LastBackup /> </b>}Browsers can clear what a page saved. Safari may do it after 7 days without a visit.</p>
       <div className="row">
-        {posts.length > 0 && <button type="button" className="button main" onClick={() => {
-          store.refresh()
-          const all = store.get().posts
-          saveFile(new Blob([pack(all, now())], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
-          store.backup(now())
+        {posts.length > 0 && <button type="button" className="button main" onClick={async () => {
+          say('')
+          let count = 0
+          const dated = await store.download((all) => {
+            const at = now()
+            count = all.length
+            saveFile(new Blob([pack(all, at)], { type: 'application/json' }), `social-posting-hq-backup-${new Date().toLocaleDateString('en-CA')}.json`)
+            return at
+          })
+          if (!count) { say('', 'There are no posts left to back up.'); return }
           askToKeep()
-          say(`${many(all.length, 'post')} saved to your downloads.`)
+          say(`${many(count, 'post')} saved to your downloads.`, dated ? '' : 'The backup date was not saved.')
         }}>Save a backup</button>}
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
       </div>
@@ -94,7 +99,7 @@ export function Backup() {
       {posts.length > 0 && <div className="end"><Ask
         quiet label="Delete everything" title="Delete everything?" yes="Delete everything" keep="Keep my posts"
         text={`This removes ${many(posts.length, 'post')} from this browser, with the record of what you posted. Your video files are not touched.`}
-        of={posts} onYes={(seen) => { const { again, no } = removeAll(seen); if (!again) say(no ? '' : 'Everything was deleted.', no); return again ?? null }}
+        of={posts} onYes={async (seen) => { const { again, no } = await removeAll(seen); if (!again) say(no ? '' : 'Everything was deleted.', no); return again ?? null }}
       /></div>}
     </>
   )

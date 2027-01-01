@@ -21,7 +21,7 @@ async function open(): Promise<boolean> {
     if (posts.length) return true
     const id = crypto.randomUUID()
     hold(id, file, read.facts.print)
-    store.change(() => [write(newPost(read.facts, id, now()), null, WORDS, now())])
+    await store.change(() => [write(newPost(read.facts, id, now()), null, WORDS, now())])
     window.location.hash = `#/post/${id}/check`
     return true
   } catch { return false }

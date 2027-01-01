@@ -91,7 +91,7 @@ export function Field({ label, note, value, rows, onChange, max = LONGEST, place
  * A button that asks before it does something that cannot be taken back. `of` is what it is about, as it is now.
  * `onYes` gets it as it was when the question was put. If it was changed since, it returns why, and the question is put again.
  */
-export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { label: string; title: string; text: string; yes: string; keep: string; quiet?: boolean; of: T; onYes: (seen: T) => string | null }) {
+export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { label: string; title: string; text: string; yes: string; keep: string; quiet?: boolean; of: T; onYes: (seen: T) => Promise<string | null> }) {
   const box = useRef<HTMLDialogElement>(null)
   const id = useId()
   /** `seen` is null for a moment, until the question is drawn with the newest `of`. */
@@ -110,7 +110,7 @@ export function Ask<T>({ label, title, text, yes, keep, quiet, of, onYes }: { la
         <p>{text}</p>
         <div className="row">
           <button type="button" className="button" onClick={() => box.current?.close()}>{keep}</button>
-          <button type="button" className="button danger" onClick={(e) => { if (tooSoon(e)) return; box.current?.close(); const why = onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
+          <button type="button" className="button danger" onClick={async (e) => { if (tooSoon(e)) return; box.current?.close(); const why = await onYes(asked.seen!.of); if (why) ask(why) }}>{yes}</button>
         </div>
       </dialog>
     </>

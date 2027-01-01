@@ -11,9 +11,9 @@ import { SAMPLE, saveFile, store, useSaved } from './state.ts'
 const listen = (fn: () => void) => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn) }
 
 function Trouble() {
-  const { trouble, damaged } = useSaved()
+  const { trouble, damaged, saving } = useSaved()
   const note = useRef<HTMLDivElement>(null)
-  const stay = trouble === 'full' || trouble === 'refused'
+  const stay = trouble === 'full' || trouble === 'refused' || trouble === 'blocked'
   // The message stays at the top of the window. If it lands on the field that is being typed in, the page moves so both are in sight.
   // It waits a moment, because browsers move the page themselves first when something is added above.
   useEffect(() => {
@@ -26,10 +26,11 @@ function Trouble() {
     }, 60)
     return () => clearTimeout(wait)
   }, [stay])
-  if (!trouble || SAMPLE) return null
+  if (SAMPLE) return null
+  if (!trouble) return saving ? <span className="saving" role="status">Saving changes...</span> : null
   return (
     <div ref={note} className={stay ? 'trouble stay' : 'trouble'} role="alert">
-      {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your posts will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
+      {trouble === 'blocked' && <p><b>This browser is not letting the page save.</b> Your changes will be gone when you close this tab. <a href="#/backup">Save a backup</a> before you leave.</p>}
       {trouble === 'full' && <p><b>This browser’s storage is full, so your last change is not saved.</b> <a href="#/backup">Save a backup</a>, then delete old posts.</p>}
       {trouble === 'refused' && <p><b>Your last change could not be saved, so it was not made.</b> Your posts are as they were.</p>}
       {trouble === 'damaged' && <p><b>Your saved list could not be read.</b> Nothing was thrown away. Save the copy, then load it or a backup in <a href="#/backup">Backup</a>.</p>}
@@ -37,7 +38,7 @@ function Trouble() {
       {damaged !== null && (
         <div className="row">
           <button type="button" className="button" onClick={() => saveFile(new Blob([damaged], { type: 'text/plain' }), 'social-posting-hq-unreadable.txt')}>Save the copy</button>
-          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={(seen) => (store.drop(seen) ? null : 'There is more that could not be read by now. Save the copy again first.')} />}
+          {trouble !== 'blocked' && <Ask quiet label="Delete the copy" title="Delete the copy?" text="What could not be read is gone after this. Your other posts stay." keep="Keep the copy" yes="Delete the copy" of={damaged} onYes={async (seen) => (await store.drop(seen) ? null : 'The copy could not be deleted. Save it again first.')} />}
         </div>
       )}
     </div>
