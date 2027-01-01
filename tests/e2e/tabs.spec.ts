@@ -116,6 +116,7 @@ test('Save the video and Mark as posted look again when they are pressed', async
   await useOther(other)
   await step(other, 'Approve')
   await approve(other, 'Instagram')
+  await expect(region(other).getByText('Approved', { exact: true })).toBeVisible()
   let handed = 0
   page.on('download', () => { handed++ })
   await page.getByRole('button', { name: 'Save the video' }).click()
@@ -132,6 +133,7 @@ test('Save the video and Mark as posted look again when they are pressed', async
   await third.getByRole('button', { name: 'Use this video' }).click()
   await step(third, 'Approve')
   await approve(third, 'Instagram')
+  await expect(region(third).getByText('Approved', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Mark as posted' }).click()
   await expect(page.getByText(MOVED).first()).toBeVisible()
   expect((await spot(page)).posted).toBeNull()
