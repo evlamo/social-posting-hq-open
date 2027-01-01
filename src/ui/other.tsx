@@ -21,7 +21,7 @@ function Said({ post, a }: { post: Post; a: Aside }) {
     return (
       <>
         <p><b>There is another mark for {on}: posted {day(at)}.</b> Two tabs, or this browser and a backup, had different marks.{counts && ` The mark that counts says ${day(counts.at)}.`}</p>
-        <p>What went out then: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
+        <p>What went out on {day(at)}: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
         {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
         {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
       </>
