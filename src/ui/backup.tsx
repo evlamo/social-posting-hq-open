@@ -10,7 +10,7 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** Says when this list was last saved as a file. The year is there only when it is another one. */
 export function LastBackup() {
   const at = store.backup()
-  return at ? `Last backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'No backup date recorded in this browser.'
+  return at ? `Last backup from this browser: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'This browser has no record of a backup.'
 }
 
 type Marks = ReturnType<typeof broughtBack>

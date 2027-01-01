@@ -129,6 +129,25 @@ test('the question says when the text it was posted with goes away too', async (
   await expect(page.getByRole('dialog')).toContainText(GONE)
 })
 
+test('the top of Post names the places that still need approval', async ({ page }) => {
+  await choose(page)
+  await words(page)
+  await step(page, 'Approve')
+  await approve(page, 'Instagram')
+  await step(page, 'Post')
+  const main = page.locator('main')
+  await expect(main).toContainText('Do these steps for each approved place. Still to approve: YouTube and TikTok.')
+  await expect(page.locator('.hand > li').last()).toHaveText('Mark as posted')
+  await page.getByRole('button', { name: 'Mark as posted' }).click()
+  await expect(main).toContainText('Marked as posted: Instagram. Approve YouTube and TikTok to see the steps for posting there.')
+  await expect(page.getByText('Approve it first.')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Approve YouTube and TikTok' }).click()
+  await approve(page, 'YouTube')
+  await approve(page, 'TikTok')
+  await step(page, 'Post')
+  await expect(main).toContainText('You post it yourself. Do these steps for each place.')
+})
+
 test('each step says only what can be done by then', async ({ page }) => {
   const names = () => page.locator('.hand .button').evaluateAll((all) => all.map((e) => e.textContent))
   await choose(page)
@@ -141,11 +160,11 @@ test('each step says only what can be done by then', async ({ page }) => {
   await step(page, 'Post')
   // One text can wait on the clipboard while the site opens.
   await expect(page.locator('.hand')).toContainText('paste the caption')
-  expect(await names()).toEqual(['Save the video', 'Copy caption', 'Open Instagram in a new tab'])
+  expect(await names()).toEqual(['Save the video', 'Copy caption', 'Open Instagram in a new tab', 'Mark as posted'])
   // Of two, the second copy would wipe the first one, so the site has to be open already.
   await page.getByRole('button', { name: 'YouTube Shorts' }).click()
   await expect(page.locator('.hand')).toContainText('one at a time')
-  expect(await names()).toEqual(['Save the video', 'Open YouTube in a new tab', 'Copy title', 'Copy description'])
+  expect(await names()).toEqual(['Save the video', 'Open YouTube in a new tab', 'Copy title', 'Copy description', 'Mark as posted'])
 })
 
 test('a missing title is one press away from the field for it', async ({ page }) => {

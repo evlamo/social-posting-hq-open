@@ -387,9 +387,8 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         {(s.approved.title || !phone) && text}
         {!s.approved.title && site}
         <li><Field label="Link to the post (optional)" value={link} onChange={setLink} max={LONGEST_LINK} placeholder={example} /></li>
+        <li><button type="submit" className="button main">Mark as posted</button><p role="alert" className="refused">{why('mark')}</p></li>
       </ol>
-      <button type="submit" className="button main">Mark as posted</button>
-      <p role="alert" className="refused">{why('mark')}</p>
     </form>
   )
 }
@@ -404,9 +403,18 @@ function PostStep({ post }: { post: Post }) {
   /** After one is posted, the next approved one opens. */
   const finish = (place: PlaceId) => show(on.find((p) => p !== place && post.spots[p].approved && !post.spots[p].posted) ?? place)
   const left = on.filter((p) => !post.spots[p].posted)
+  const drafts = left.filter((p) => !post.spots[p].approved)
+  const gone = on.filter((p) => post.spots[p].posted)
+  const says = () => {
+    if (!on.length) return 'No place is chosen.'
+    if (ready) return drafts.length ? `You post it yourself. Do these steps for each approved place. Still to approve: ${list(drafts)}.` : 'You post it yourself. Do these steps for each place.'
+    if (!left.length) return `All done. You posted this to ${list(on)}.`
+    if (!gone.length) return 'Approve it first. After that, the steps for posting it yourself show here.'
+    return <>Marked as posted: {list(gone)}. <a href={`#/post/${post.id}/approve`}>Approve {list(drafts)}</a> to see the steps for posting there.</>
+  }
   return (
     <>
-      <p>{!on.length ? 'No place is chosen.' : ready ? 'You post it yourself. Do these steps for each place.' : left.length ? 'Approve it first. After that, the steps for posting it yourself show here.' : `All done. You posted this to ${list(on)}.`}</p>
+      <p>{says()}</p>
       <div className="stack">
         {on.map((place) => {
           const s = post.spots[place]

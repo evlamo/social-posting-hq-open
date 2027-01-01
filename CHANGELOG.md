@@ -18,7 +18,7 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 **Your data**
 
 - Two tabs saving together could lose a posted mark or undo a deletion. They now take turns. Reload old tabs first. Without Web Locks the page warns you and keeps changes in the tab only. Simultaneous saves were tested in Chromium only.
-- The page says so when a save takes longer than half a second. On a normal close it leaves queued typing for another tab or the next visit if there is room. A crash can still lose unfinished work.
+- If a save has to wait longer than half a second, the page can say so. On a normal close it leaves queued typing for another tab or the next visit if there is room. A crash can still lose unfinished work.
 - Marks that look alike show the post name and the start of the video fingerprint. Repeated copies of one notice share one button. After you use it, the post heading comes back into view.
 - If your version of a post stays, you can still use the text of the version in the backup. Before, it was dropped without a word. Text that was still waiting in a message in that backup is not shown.
 - When a backup or two tabs leave two marks for one place, the mark from the last edited version of the post counts. The other appears beside the post with its day, text and any file name or link saved with it.
@@ -37,6 +37,7 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
 **Posting**
 
+- Once one place is marked as posted, the page names the places you still have to approve. **Mark as posted** is now the last numbered step.
 - On a small touch screen the steps for Instagram and TikTok start with the caption, and every place names its app.
 - Saving the video says that you can skip it if you still have the video.
 - A pasted link stays after a look at another place or step.
