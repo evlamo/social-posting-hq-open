@@ -333,7 +333,15 @@ function Hand({ post, place, done, undone }: { post: Post; place: PlaceId; done:
         )}
         <p role="alert" className="refused">{why('mark')}</p>
         <Ask quiet label="Mark as not posted" title={`Not posted to ${short}?`} text={`The mark of ${day(posted.at)} goes away${posted.link ? ' with its link' : ''}, and you can post it again. A new mark gets the day you press it. ${sameText ? '' : 'The text you posted goes away too, because the text of this post is different now. '}This does not delete anything on the site.`} keep="Keep the mark" yes="Remove the mark"
-          of={post} onYes={async (seen) => { const says = await attempt(seen, place, (p) => ({ ok: true, post: unpost(p, place, now()) })); if (!says) { keepLink(post, place, posted.link); undone() } return says }} />
+          of={post} onYes={async (seen) => {
+            const says = await attempt(seen, place, (p) => {
+              // The field opens as soon as the store shows the unmarked post.
+              keepLink(p, place, p.spots[place].posted!.link)
+              return { ok: true, post: unpost(p, place, now()) }
+            })
+            if (!says) undone()
+            return says
+          }} />
       </>
     )
   }

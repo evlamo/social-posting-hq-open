@@ -120,6 +120,7 @@ for (const scheme of ['light', 'dark'] as const) test(`what two tabs changed is 
   await approve(page, 'Instagram')
   await step(page, 'Post')
   await page.getByRole('button', { name: 'Mark as posted' }).click()
+  await expect(page.getByText(/^Marked as posted [A-Z]/)).toBeVisible()
   const post = async (aside: unknown[]) => {
     const [one] = await saved(page)
     await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, JSON.stringify({ app: 'social-posting-hq', version: 1, posts: [{ ...one, aside }] })])
@@ -218,8 +219,10 @@ test('everything works from the keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await press('Approve for Instagram')
   await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Instagram Reels' })).toBeFocused()
   await press('Approve for YouTube')
   await page.keyboard.press('Space')
+  await expect(page.getByRole('heading', { name: 'YouTube Shorts' })).toBeFocused()
   await press('Next: post')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Post: Keys only')
