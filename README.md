@@ -10,7 +10,7 @@ What is interesting about how it is built:
 
 - **There is no server.** The page reads the video itself, in the browser: shape, length, format, frame rate, and if there is sound you can hear. Its own security policy blocks every other address, and each browser test fails if the page asks for one.
 - **An approval is tied to the exact words and the exact file.** The file's fingerprint covers every byte. Change one letter and the approval is gone.
-- **Two tabs can share a list.** If both edit the same caption before either sees the other's change, the page shows both texts. [Check links if one tab couldn't save](docs/how-it-works.md#two-tabs-one-list).
+- **Two tabs can share a list.** Saves take turns, even if you press both buttons at once. If both edit the same caption before either sees the other's change, the page shows both texts. [How two tabs save](docs/how-it-works.md#two-tabs-one-list).
 - **"Could not check" is never a pass**, and every platform limit shows where it was read and when.
 
 It is written in TypeScript with React, and uses [Mediabunny](https://mediabunny.dev/) to read video files. [How it works inside](docs/how-it-works.md) has the rest.
@@ -56,6 +56,7 @@ Open <http://localhost:4391/social-posting-hq-open/>. Tests and the other comman
 - It does not post, schedule, or know what happened on the site. "Posted" means you said so, on the day you pressed the button. You can put that day right.
 - It knows a video by its exact file. The same clip saved again from your video app is a new file to it, so look through the list as well.
 - Your video is not kept. After a reload it asks for the video again and checks that it is the same file.
+- Reload older tabs before editing. Saving needs Web Locks, normally available on HTTPS or localhost. Without them, changes stay in the tab and the page warns you. Save a backup before leaving. Wait for **Saving changes...** to clear before closing. Only Chromium was tested for simultaneous saves.
 - Your list lives in one browser on one device. Make a [backup](docs/walkthrough.md#keep-a-backup). Browsers can clear saved data. Safari may do it [after 7 days without a visit](https://webkit.org/tracking-prevention/), which we did not test. The page asks the browser to keep it, and the browser may say no.
 - It can't always tell that the end of a file is missing. Play a downloaded video to the end first.
 - Approval is a clear step, not a lock. Anyone who can use the browser can press the button.

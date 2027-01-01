@@ -35,7 +35,7 @@ Want other words in one place? Press **Change for Instagram**, **Change for YouT
 
 Posting something like last time? While nothing is written yet, press **Start from the last post**. It copies the words and the places of your newest earlier post that has words. It never copies an approval, so you still read and approve them.
 
-The page saves as you type and warns you if it can't save.
+The page saves as you type and warns you if it can't save. Wait for **Saving changes...** to clear before closing the tab.
 
 Press **Next: approve**.
 
@@ -106,6 +106,6 @@ Open **Backup** and press **Save a backup**. You get one small file with your te
 
 To bring it back, or to move to another device, open **Backup** there and press **Load a backup**. New posts join your list. For a post in both lists, the last edited version stays. Open **Write** to see other text from the two versions.
 
-A mark in either version keeps that place marked. If two marks appear, the one from the last edited version of the post counts, even if you posted the other one later. Check both days before you press **Delete this record**: it deletes the other record from your list, with its day, text and link. Loading a backup that has the record brings it back.
+A mark in either version keeps that place marked. If two marks appear, the one from the last edited version of the post counts, even if you posted the other one later. Compare the days first: **Delete this record** removes just that record, with its day, text and link. Loading a backup that has the record brings it back.
 
 If the backup adds a mark to a post already here, the page names the post so you can take the mark back if it is wrong.

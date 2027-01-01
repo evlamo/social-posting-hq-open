@@ -68,7 +68,9 @@
 
 ## Saving
 
-**"This browser is not letting the page save."** Private windows and strict settings can do this. The page still works to the end, but your list is gone when you close the tab. Save a backup first, or use a normal window.
+**"This browser is not letting the page save."** Save a backup before leaving. Your changes stay in this tab only. Check for a private window, strict settings or a browser without Web Locks. Use a current browser on HTTPS or localhost.
+
+**"Saving changes..."** Another tab may be saving first. Wait for this message to go away before closing. Reload any older version of the page before using both tabs.
 
 **"This browser's storage is full."** Your last change is on screen but not saved. Save a backup, then delete old posts.
 
@@ -104,6 +106,8 @@
 
 **"The version of the post in the backup changed last, so its mark counts."** The mark that was here is shown beside the post.
 
-**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The mark from the last edited version of the post counts, even if it has the earlier day. Compare both days before pressing **Delete this record**. It deletes the record in that message from your list, with its day, text and link, and keeps the mark that counts. If there are more such messages, the others stay. Loading a backup that has the record brings it back.
+**"There is another mark for ..."** Two tabs, or this browser and a backup, had different marks for one place. The mark from the last edited version of the post counts, even if it has the earlier day. Compare both days before pressing **Delete this record**. It removes that record, including its text and link, without changing the mark that counts. If there are more such messages, the others stay. Loading a backup that has the record brings it back.
+
+**"These records look alike."** Compare the post names and the start of each video's fingerprint. If you still can't tell, keep both. Repeated copies of the same notice appear once.
 
 **"These are marked as posted here now, because the backup says so."** The backup had a posted mark that your list did not. If one is wrong, open the post and press **Mark as not posted**.

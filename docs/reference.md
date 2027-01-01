@@ -99,6 +99,7 @@ Paste a link to one post on that site's own pages, not a front page, upload page
 | What | Where | How long |
 |---|---|---|
 | Text, approvals, links, dates, and facts about the video, with its file name | This browser's storage | Until you delete it, or the browser clears it |
+| Typing still waiting to save when you leave | A separate copy in this browser, if there is room | Until the page saves it or the browser clears it |
 | The video | This tab only | Until you close or reload the tab |
 | The sample to look around with | This tab only, apart from your posts | Until you close the tab |
 | Backups | Your downloads folder | Until you delete them |

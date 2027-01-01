@@ -39,6 +39,12 @@ These checks use the marks that count, not the notes beside a post. A second tab
 
 ## Two tabs, one list
 
+The tabs take turns. `src/tab.ts` asks for one Web Lock named after the list. Only after getting it does the tab read `localStorage` again, apply the change and write the list. There is no wait between those steps. This covers new posts, edits, deletions, backup loads, the backup date and moving or deleting unreadable data. A storage event updates the screen. It never writes an old list back. A later deletion can be deliberate, so the page does not try to undo it.
+
+Buttons wait for their turn before showing a result. Typing appears right away, with **Saving changes...** while it waits. The page asks the browser to warn before leaving with unsaved work. On `pagehide`, it puts pending edits, with the posts they started from, under a separate `-typing-` key. A tab that sees the key, or the next visit, reads it under the same lock and removes it after saving. The list and backup format have not changed.
+
+Use HTTPS or localhost. If the lock is missing or refused, the page warns and makes no shared saves. Save a backup instead. Reload older tabs: they don't take the lock. The lock does not stop another program from writing, and storage can be full or cleared. A crash or a browser that skips `pagehide` can lose pending work. Wait for saves to finish, especially after pressing a button. Only Chromium was tested for reads across processes under the lock.
+
 Each tab remembers every post as it was saved when the tab last read it. What is different on its screen is what was changed in that tab. A save puts only those fields onto the post as it is saved now (`join` in `src/join.ts`). That goes for the title, the caption, the hashtags, text of its own for one place, the places, the video, the approvals and the posted marks. It works the same when a change waited because storage was full.
 
 If two tabs changed the same field to something different, the text of the tab that saves last is in the field. The page keeps other text in `aside`. You can delete it or, for an editable field, use it instead. For a video only the name of the other file is kept. If one tab removes a mark while the other edits it, the mark stays. When two marks are kept, the mark from the last edited version of the post counts, even if it has the earlier day. The other appears beside the post.

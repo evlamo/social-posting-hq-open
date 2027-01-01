@@ -2,7 +2,7 @@
 
 What changed in Social Posting HQ, newest first.
 
-## 1.2.0, December 30, 2026
+## 1.2.0, not released
 
 Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
@@ -17,6 +17,9 @@ Posts and backups from 1.0.0 and 1.1.0 open as they were.
 
 **Your data**
 
+- Two tabs saving together could lose a posted mark or undo a deletion. They now take turns. Reload old tabs first. Without Web Locks the page warns you and keeps changes in the tab only. Simultaneous saves were tested in Chromium only.
+- The page shows when a save is waiting. On a normal close it leaves queued typing for another tab or the next visit if there is room. A crash can still lose unfinished work.
+- Marks that look alike show the post name and the start of the video fingerprint. Repeated copies of one notice share one button. After you use it, the post heading comes back into view.
 - If your version of a post stays, you can still use the text of the version in the backup. Before, it was dropped without a word. Text that was still waiting in a message in that backup is not shown.
 - When a backup or two tabs leave two marks for one place, the mark from the last edited version of the post counts. The other appears beside the post with its day, text and any file name or link saved with it.
 - The list and the Backup page warn that the browser can clear your list and show the last backup date recorded in this browser. The page asks the browser to keep the list.
