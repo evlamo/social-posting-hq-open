@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { pack, unpack } from '../../src/backup.ts'
-import { exact, markPosted, setDay, twin, write } from '../../src/posts.ts'
+import { exact, markPosted, setDay, twin, unpost, write } from '../../src/posts.ts'
 import { approved, must, posted, ready, T1, T2, T3 } from './make.ts'
 
 const double = 'Tea #mint\n\n#mint'
@@ -26,6 +26,17 @@ test('an old approval counts and compares both tags until edited', () => {
   expect.soft(twin(old, 'instagram', [first])).toBe(first)
   expect.soft(markPosted(old, 'instagram', '', [first], T3).ok).toBe(false)
   expect(write(old, null, { tags: 'mint mint' }, T3).spots.instagram.approved).toBeNull()
+})
+
+test('taking a mark back cannot revive an edited double tag approval', () => {
+  const copy = write(tea(), null, { caption: 'Tea #mint' }, T1)
+  copy.spots.instagram.approved = { at: T2, print: copy.video.print, title: '', text: double }
+  const marked = must(markPosted(copy, 'instagram', '', [], T2))
+  const edited = write(marked, null, { tags: 'mint mint' }, T3)
+  expect(edited.spots.instagram.posted).toEqual(marked.spots.instagram.posted)
+  const back = unpost(edited, 'instagram', T3)
+  expect(back.spots.instagram.approved).toBeNull()
+  expect(exact(back, 'instagram').text).toBe('Tea #mint')
 })
 
 test('a chosen day is not a timestamp, even when confirming today', () => {

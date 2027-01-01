@@ -47,10 +47,12 @@ export function settle(post: Post, ...sources: Post[]): Post {
   const spots = { ...post.spots }
   for (const place of PLACES) {
     const s = spots[place]
-    if (!s.approved || s.posted) continue
+    if (!s.approved) continue
     const print = post.video.print
-    const source = !s.approved.single && sources.find((p) => p.spots[place].approved === s.approved)
+    const source = sources.find((p) => p.spots[place].approved === s.approved)
     const edited = source && JSON.stringify(wordsFor(source, place)) !== JSON.stringify(wordsFor(post, place))
+    // Keep the mark intact, but do not let undo bring an edited approval back.
+    if (s.posted && !edited) continue
     if (!(edited && oldTags(post, place)) && same(s.approved, { ...exact(post, place), print })) continue
     spots[place] = { ...s, approved: null, cleared: s.approved.print === print ? 'text' : 'video' }
   }
