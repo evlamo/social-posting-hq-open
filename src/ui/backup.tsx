@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { broughtBack, keptHere, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
+import { broughtBack, keptHere, markNews, MAX_FILE, merge, pack, sift, unpack } from '../backup.ts'
 import { PLACE } from '../limits.ts'
 import { day, nameOf, type Post } from '../posts.ts'
 import { Ask, Heading, PickFile } from './kit.tsx'
@@ -13,23 +13,31 @@ export function LastBackup() {
   return at ? `Last backup: ${day(at, new Date(at).getFullYear() !== new Date().getFullYear())}.` : 'No backup yet.'
 }
 
+type Marks = ReturnType<typeof broughtBack>
+const NONE: Record<'back' | 'swapped' | 'linked', Marks> = { back: [], swapped: [], linked: [] }
+const MARKS = [
+  ['back', 'These are marked as posted here now, because the backup says so:'],
+  ['swapped', 'Changed later in the backup than here, so its posted mark counts now. The mark that was here is beside it:'],
+  ['linked', 'The mark of these got its link from the backup:'],
+] as const
+
 export function Backup() {
   const { posts, trouble } = useSaved()
   const [said, setSaid] = useState('')
   const [why, setWhy] = useState('')
   /** What can be read of a file that is damaged. It is loaded only after a yes. */
   const [part, setPart] = useState<{ posts: Post[]; left: number } | null>(null)
-  const [marks, setMarks] = useState<ReturnType<typeof broughtBack>>([])
+  const [marks, setMarks] = useState(NONE)
   const [newer, setNewer] = useState<string[]>([])
-  const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks([]); setNewer([]) }
+  const say = (good: string, bad = '') => { setSaid(good); setWhy(bad); setPart(null); setMarks(NONE); setNewer([]) }
 
   const take = (from: Post[], left = 0) => {
     let text = ''
-    let back: typeof marks = []
+    let back = NONE
     let older: string[] = []
     const kept = store.change((here) => {
       const m = merge(here, from)
-      back = broughtBack(here, from)
+      back = { back: broughtBack(here, from), ...markNews(here, from) }
       older = keptHere(here, from)
       const updated = m.updated - older.length
       text = [m.added && `${many(m.added, 'post')} added`, updated && `${many(updated, 'post')} updated`, older.length && `${many(older.length, 'post')} newer here and kept`, m.same && `${many(m.same, 'post')} already here`].filter(Boolean).join(', ')
@@ -69,15 +77,15 @@ export function Backup() {
         <PickFile label="Load a backup" main={!posts.length} accept=".json,.txt,application/json,text/plain" pick={(f) => void load(f)} />
       </div>
       <p role="status">{said}</p>
-      {marks.length > 0 && (
-        <div className="again">
-          <p>These are marked as posted here now, because the backup says so:</p>
-          <ul>{marks.map(({ id, place }) => { const post = newest(id); return post && <li key={id + place}><a href={`#/post/${id}/post`}>{nameOf(post)}, {PLACE[place].short}</a></li> })}</ul>
+      {MARKS.map(([kind, what]) => marks[kind].length > 0 && (
+        <div key={kind} className="again">
+          <p>{what}</p>
+          <ul>{marks[kind].map(({ id, place }) => { const post = newest(id); return post && <li key={id + place}><a href={`#/post/${id}/post`}>{nameOf(post)}, {PLACE[place].short}</a></li> })}</ul>
         </div>
-      )}
+      ))}
       {newer.length > 0 && (
         <div className="again">
-          <p>Changed here after the backup was made, so nothing was replaced. The older text is beside the newer one, to use or delete:</p>
+          <p>Changed here after the backup was made, so nothing was replaced. The older text or mark is beside the newer one:</p>
           <ul>{newer.map((id) => { const post = newest(id); return post && <li key={id}><a href={`#/post/${id}/write`}>{nameOf(post)}</a></li> })}</ul>
         </div>
       )}

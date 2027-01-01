@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PLACE } from '../limits.ts'
-import { type Aside, dropAside, type Post, swapAside } from '../posts.ts'
+import { type Aside, day, dropAside, type Post, swapAside } from '../posts.ts'
 import { bringUp } from './kit.tsx'
 import { now, update } from './state.ts'
 
@@ -15,6 +15,18 @@ function Said({ post, a }: { post: Post; a: Aside }) {
   if (what === 'back') return <p>This post was deleted in one tab and changed in another, so it was kept.</p>
   if (what === 'video') return <p><b>Another video was chosen: {text}.</b> It was changed in two tabs, or by a backup. This post uses {post.video.name}.</p>
   const on = place ? PLACE[place].short : ''
+  if (a.mark) {
+    const { at, file, title, text: words, link } = a.mark
+    const counts = post.spots[place!].posted
+    return (
+      <>
+        <p><b>There is another mark for {on}: posted {day(at)}.</b> Two tabs, or this browser and a backup, had different marks.{counts && ` The mark that counts says ${day(counts.at)}.`}</p>
+        <p>What went out then: {file ?? 'a video (its file name was not kept)'}{title || words ? ', with this text:' : ', without text.'}</p>
+        {(title || words) && <Text>{[title, words].filter(Boolean).join('\n\n')}</Text>}
+        {link ? <><p>Its link:</p><Text>{link}</Text></> : <p>It has no link.</p>}
+      </>
+    )
+  }
   if (what === 'posted') return text && text !== post.spots[place!].posted?.link
     ? <><p><b>There is another link for {on}.</b> It was changed in two tabs, or by a backup.</p><Text>{text}</Text></>
     : <p><b>{on} is still marked as posted.</b> The mark was removed in one tab and changed in another.</p>
@@ -39,7 +51,7 @@ export function Others({ post, show }: { post: Post; show: (a: Aside) => boolean
         const words = what === 'title' || what === 'caption' || what === 'tags'
         const about = words ? <span className="hidden">, {FIELD[what]}{place && ` for ${PLACE[place].short}`}</span> : null
         return (
-          <div key={[what, place, text].join()} className="other" role="status">
+          <div key={[what, place, text, a.mark?.at].join()} className="other" role="status">
             <Said post={post} a={a} />
             <div className="row">
               {words && !(place && post.spots[place].posted) && <button type="button" className="button" onClick={() => act((p) => swapAside(p, a, now()))}>Use this one{about}</button>}
