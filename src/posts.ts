@@ -18,9 +18,9 @@ export type Spot = {
 }
 /**
  * Something that two tabs, or this browser and a backup, had differently. The post can hold one of them, so the other is kept here until the person decides.
- * title, caption, tags: the other text. video: the name of the other file. posted: a mark that stayed, or a second link. back: the post was deleted in one tab only.
+ * title, caption, tags: the other text. video: the name of the other file. posted: a mark that stayed, a second link, or with `mark` another mark as it was. back: the post was deleted in one tab only.
  */
-export type Aside = { what: keyof Words | 'video' | 'posted' | 'back'; place: PlaceId | null; text: string }
+export type Aside = { what: keyof Words | 'video' | 'posted' | 'back'; place: PlaceId | null; text: string; mark?: Mark }
 export type Post = { id: string; made: string; changed: string; video: Facts; words: Words; spots: Record<PlaceId, Spot>; aside?: Aside[] }
 export type Outcome = { ok: true; post: Post } | { ok: false; why: string }
 
@@ -47,7 +47,7 @@ export function settle(post: Post): Post {
     spots[place] = { ...s, approved: null, cleared: s.approved.print === print ? 'text' : 'video' }
   }
   const { aside, ...rest } = post
-  const left = aside?.filter((a) => a.what !== 'posted' || a.text || spots[a.place!].posted)
+  const left = aside?.filter((a) => a.what !== 'posted' || a.text || a.mark || spots[a.place!].posted)
   return { ...rest, spots, ...(left?.length ? { aside: left } : {}) }
 }
 
@@ -74,7 +74,7 @@ export const lastWords = (post: Post, all: Post[]) =>
 export const startFrom = (post: Post, last: Post, now: string): Post =>
   touch({ ...post, words: last.words, spots: Object.fromEntries(PLACES.map((p) => [p, { ...post.spots[p], on: last.spots[p].on, own: last.spots[p].own }])) as Post['spots'] }, now)
 
-const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text
+const isAside = (a: Aside, b: Aside) => a.what === b.what && a.place === b.place && a.text === b.text && a.mark?.at === b.mark?.at
 /** Done with something that was kept beside the post. */
 export function dropAside(post: Post, a: Aside, now: string): Post {
   const { aside = [], ...rest } = post

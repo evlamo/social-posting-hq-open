@@ -68,10 +68,13 @@ describe('the day', () => {
   })
   test.each(['', '2026-13-40', 'soon', '2026-12-21'])('refuses %j', (day) => expect(setDay(buns(), 'instagram', day, LATER).ok).toBe(false))
   test('needs a mark', () => expect(setDay(ready(), 'instagram', '2026-12-01', LATER).ok).toBe(false))
-  test('put right here is not undone by an older backup that has the link', () => {
+  test('put right here is not undone by an older backup that has the link, and the link stays with the day it came with', () => {
     const here = must(setDay(buns(), 'instagram', '2026-12-18', '2026-12-22T15:00:00.000Z'))
-    const { posted: mark } = joinBackup(here, buns('https://www.instagram.com/reel/abc/')).spots.instagram
-    expect(mark).toMatchObject({ link: 'https://www.instagram.com/reel/abc/', at: here.spots.instagram.posted!.at })
+    const older = buns('https://www.instagram.com/reel/abc/')
+    const both = joinBackup(here, older)
+    expect(both.spots.instagram.posted).toEqual(here.spots.instagram.posted)
+    // A backup cannot tell a day that was put right from a second posting, so the link is beside the post, with its day.
+    expect(both.aside).toEqual([{ what: 'posted', place: 'instagram', text: 'https://www.instagram.com/reel/abc/', mark: older.spots.instagram.posted }])
   })
   test('an old backup does not take the file name away', () => {
     expect(joinBackup(old(buns()), { ...buns(), changed: T1 }).spots.instagram.posted?.file).toBe('buns.mp4')

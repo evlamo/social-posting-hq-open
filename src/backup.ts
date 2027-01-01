@@ -1,7 +1,7 @@
 import type { Facts } from './checks.ts'
-import { joinBackup } from './join.ts'
+import { joinBackup, once } from './join.ts'
 import { type PlaceId, PLACES } from './limits.ts'
-import { type Aside, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
+import { type Aside, type Mark, type Post, readLink, type Seal, settle, type Spot } from './posts.ts'
 import { NAME } from './site.ts'
 import { LONGEST, LONGEST_LINK, type Words } from './text.ts'
 
@@ -35,20 +35,18 @@ const video = (v: unknown): Facts => {
     rate: maybe(r.rate, num), type: maybe(r.type, str), codec: maybe(r.codec, str), sound, ...(r.cut === undefined ? {} : { cut: yes(r.cut) }),
   }
 }
+const mark = (v: unknown, place: PlaceId): Mark => {
+  // A link is shown as something to press, so it has to pass the same check as a pasted one.
+  const link = readLink(place, str(rec(v).link, LONGEST_LINK))
+  if ('why' in link) throw new Bad()
+  const { file, name } = rec(v)
+  return { ...seal(v), link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
+}
 const spot = (v: unknown, place: PlaceId): Spot => {
   const r = rec(v)
   const cleared = maybe(r.cleared, (c) => str(c, 10))
   if (cleared !== null && cleared !== 'text' && cleared !== 'video') throw new Bad()
-  return {
-    on: yes(r.on), own: maybe(r.own, words), approved: maybe(r.approved, seal), cleared,
-    posted: maybe(r.posted, (p) => {
-      // A link is shown as something to press, so it has to pass the same check as a pasted one.
-      const link = readLink(place, str(rec(p).link, LONGEST_LINK))
-      if ('why' in link) throw new Bad()
-      const { file, name } = rec(p)
-      return { ...seal(p), link: link.link, ...(file === undefined ? {} : { file: str(file) }), ...(name === undefined ? {} : { name: str(name) }) }
-    }),
-  }
+  return { on: yes(r.on), own: maybe(r.own, words), approved: maybe(r.approved, seal), cleared, posted: maybe(r.posted, (p) => mark(p, place)) }
 }
 const KINDS = ['title', 'caption', 'tags', 'video', 'posted', 'back'] as const
 const kept = (v: unknown): Aside => {
@@ -56,7 +54,7 @@ const kept = (v: unknown): Aside => {
   const what = KINDS.find((k) => k === r.what)
   const place = maybe(r.place, (p) => PLACES.find((q) => q === p) ?? (() => { throw new Bad() })())
   if (!what || (what === 'posted' && !place)) throw new Bad()
-  return { what, place, text: str(r.text) }
+  return { what, place, text: str(r.text), ...(what === 'posted' && r.mark !== undefined ? { mark: mark(r.mark, place!) } : {}) }
 }
 const post = (v: unknown): Post => {
   const r = rec(v)
@@ -144,7 +142,24 @@ export function broughtBack(here: Post[], from: Post[]): { id: string; place: Pl
   })
 }
 
-/** The posts that are newer here than in `from`, where an older text of it goes beside the newer one. */
+/** What loading `from` would do to marks that are here. swapped: a newer one takes its place. linked: it gets its link. */
+export function markNews(here: Post[], from: Post[]) {
+  const byId = new Map(here.map((p) => [p.id, p]))
+  const out: Record<'swapped' | 'linked', { id: string; place: PlaceId }[]> = { swapped: [], linked: [] }
+  for (const b of from) {
+    const a = byId.get(b.id)
+    const next = a && joinBackup(a, b)
+    for (const place of PLACES) {
+      const [was, is] = [a?.spots[place].posted, next?.spots[place].posted]
+      if (!was || !is) continue
+      if (!once(was, is)) out.swapped.push({ id: b.id, place })
+      else if (!was.link && is.link) out.linked.push({ id: b.id, place })
+    }
+  }
+  return out
+}
+
+/** The posts that are newer here than in `from`, where an older text or mark of it goes beside the newer one. */
 export function keptHere(here: Post[], from: Post[]): string[] {
   const byId = new Map(here.map((p) => [p.id, p]))
   return from.flatMap((b) => {

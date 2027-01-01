@@ -1,6 +1,6 @@
 /** Puts two versions of one post together, field by field. What cannot be in the post twice is kept beside it, and the page says so. */
 import { PLACES, type PlaceId } from './limits.ts'
-import { type Aside, type Mark, newPost, type Post, same, settle, type Spot, wordsFor } from './posts.ts'
+import { type Aside, dateOf, type Mark, newPost, type Post, same, settle, type Spot, wordsFor } from './posts.ts'
 import type { Words } from './text.ts'
 
 const FIELDS = ['title', 'caption', 'tags'] as const
@@ -11,6 +11,10 @@ const full = (use: Mark, other: Mark): Mark => {
   const [file, name] = [use.file ?? other.file, use.name ?? other.name]
   return { ...use, link: use.link || other.link, ...(file === undefined ? {} : { file }), ...(name === undefined ? {} : { name }) }
 }
+/** Whether two marks tell of one posting. On another day, or with a link of its own, it went out twice. */
+export const once = (a: Mark, b: Mark) => same(a, b) && dateOf(a.at) === dateOf(b.at) && (!a.link || !b.link || a.link === b.link)
+/** A mark that does not count, kept beside the post as it was. */
+const beside = (place: PlaceId, mark: Mark): Aside => ({ what: 'posted', place, text: mark.link, mark })
 const withAside = (post: Post, all: Aside[]): Post => {
   const { aside: _, ...rest } = post
   return all.length ? { ...rest, aside: all } : rest
@@ -63,9 +67,13 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
     // Both changed the mark. It is never lost: posting twice is worse than a mark too many.
     if (!eq(m.posted, b.posted) && !eq(t.posted, b.posted) && !eq(m.posted, t.posted)) {
       if (m.posted && t.posted) {
-        posted = m.posted.link ? m.posted : t.posted
         // One put the day right and the other added the link. Both count.
-        if (b.posted && same(m.posted, t.posted)) posted = { ...full(m.posted, t.posted), at: pick(b.posted.at, m.posted.at, t.posted.at), link: pick(b.posted.link, m.posted.link, t.posted.link) }
+        if (b.posted && same(m.posted, t.posted) && [m.posted.at, t.posted.at].includes(b.posted.at)) posted = { ...full(m.posted, t.posted), at: pick(b.posted.at, m.posted.at, t.posted.at), link: pick(b.posted.link, m.posted.link, t.posted.link) }
+        else {
+          const [use, other] = mine.changed < there.changed ? [t.posted, m.posted] : [m.posted, t.posted]
+          posted = once(use, other) ? full(use, other) : use
+          if (!once(use, other)) keep(beside(place, other))
+        }
       }
       else {
         posted = m.posted ?? t.posted
@@ -85,7 +93,7 @@ export function join(before: Post | undefined, mine: Post, there: Post): Post {
   }
 
   // One tab marked it and the other chose another video meanwhile. The mark stays with the video that went out.
-  const sent = [there, mine].find((p) => PLACES.some((q) => p.spots[q].posted?.print === p.video.print))
+  const sent = [there, mine].find((p) => PLACES.some((q) => next.spots[q].posted?.print === p.video.print))
   if (sent && next.video.print !== sent.video.print) {
     keep({ what: 'video', place: null, text: next.video.name })
     next.video = sent.video
@@ -114,16 +122,18 @@ export function joinBackup(here: Post, from: Post): Post {
   const newer = from.changed > here.changed
   const [use, other] = newer ? [from, here] : [here, from]
   const spots = { ...use.spots }
+  const marks: Aside[] = []
   for (const place of PLACES) {
     const [a, b] = [use.spots[place].posted, other.spots[place].posted]
-    // A mark that says posted always survives, and so does its link, so an old backup can never lead to posting something twice.
-    const posted = a && b && same(a, b) ? full(a, b) : a?.link || !b?.link ? (a ?? b) : b
+    // A mark that only one of them has stays, so an old backup can never lead to posting something twice. Of two, the one of the version changed last counts.
+    const posted = a && b && once(a, b) ? full(a, b) : (a ?? b)
+    if (a && b && !once(a, b)) marks.push(beside(place, b))
     if (posted) spots[place] = { ...use.spots[place], posted }
   }
   const next = { ...use, spots }
   const aside = [...(use.aside ?? [])]
-  // What waits beside an older backup was answered here since, or it is still here.
-  if (newer) for (const a of here.aside ?? []) if (!has(aside, a)) aside.push(a)
+  // What waits beside an older backup was answered here since, or it is still here. A mark is shown once more rather than lost, unless it is the one that counts.
+  for (const a of [...(other.aside ?? []), ...marks]) if ((newer || a.mark) && !has(aside, a) && !(a.mark && eq(a.mark, next.spots[a.place!].posted))) aside.push(a)
   for (const a of texts(other)) if (!shows(next, a) && !within(aside, a)) aside.push(a)
   // The video of an older backup is not in the file, so there would be nothing to go back to.
   if (newer && here.video.print !== from.video.print) aside.push({ what: 'video', place: null, text: here.video.name })
